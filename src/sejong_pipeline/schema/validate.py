@@ -5,6 +5,9 @@
     # 정답셋: 폴더 안 *.json(라벨)만 검사하고 같은 이름 .txt(원문)는 라벨로 보지 않는다.
     # --check-quotes는 근거 quote가 옆 .txt 원문(공백 정규화 후)에 있는지까지 본다.
     uv run python -m sejong_pipeline.schema.validate --kind eligibility --check-quotes eval/goldset
+    # 라벨링 도구 라벨(채점 5필드). 원문이 다른 폴더면 --source-dir, 미완료 라벨까지 막으려면 --require-complete
+    uv run python -m sejong_pipeline.schema.validate --kind goldset-label --check-quotes \\
+        --source-dir eval/goldset eval/goldset-pilot/<이름>
 """
 
 import argparse
@@ -17,8 +20,10 @@ from functools import cache
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
+from sejong_pipeline.schema import goldset_label
+
 SCHEMA_DIR = pathlib.Path(__file__).resolve().parents[3] / "schema"
-KINDS = ("eligibility", "profile", "judgment-fixture")
+KINDS = ("eligibility", "profile", "judgment-fixture", "goldset-label")
 
 
 def load_schema(name: str) -> dict:
@@ -50,6 +55,39 @@ def validate(kind: str, doc: dict) -> list[str]:
     """오류가 없으면 `[]`, 있으면 `"<JSON 경로>: <메시지>"` 목록."""
     errors = sorted(_validator(kind).iter_errors(doc), key=lambda e: list(map(str, e.path)))
     return [f"{e.json_path}: {e.message}" for e in errors]
+
+
+ELIGIBILITY_ID = ("https://github.com/sejong-scholarship/sejong-scholarship-pipeline/schema/"
+                  "eligibility.v1.schema.json")
+
+
+def condition_errors(cond: dict, path: str) -> list[str]:
+    """조건 하나(또는 any_of 묶음)를 해당 타입 정의로만 검증한다.
+
+    `conditions` 항목은 anyOf/oneOf라 전체 검증 오류가 "어느 스키마에도 맞지 않음"뿐이다. 이 함수는
+    타입별 정의(`GpaCondition` 등)로 검증해 어떤 필드가 문제인지 알려 준다 (라벨링 도구 화면용)."""
+    if not isinstance(cond, dict):
+        return [f"{path}: 객체여야 한다"]
+    if "type" not in cond and "any_of" in cond:
+        # 묶음 안 조건 오류는 아래에서 타입별로 다시 구하므로 "어느 스키마에도 안 맞음"은 버린다
+        errors = [e for e in _def_errors("AnyOf", cond, path) if ".any_of[" not in e.partition(": ")[0]]
+        groups = cond.get("any_of")
+        if isinstance(groups, list):
+            for gi, group in enumerate(groups):
+                for ci, member in enumerate(group if isinstance(group, list) else []):
+                    errors += condition_errors(member, f"{path}.any_of[{gi}][{ci}]")
+        return errors
+    name = "".join(w.capitalize() for w in str(cond.get("type", "")).split("_")) + "Condition"
+    if name not in load_schema("eligibility")["$defs"]:
+        return [f"{path}.type: 알 수 없는 조건 타입: {cond.get('type')!r}"]
+    return _def_errors(name, cond, path)
+
+
+def _def_errors(name: str, doc: dict, path: str) -> list[str]:
+    v = Draft202012Validator({"$ref": f"{ELIGIBILITY_ID}#/$defs/{name}"}, registry=_registry(),
+                             format_checker=FormatChecker())
+    return [f"{path}{e.json_path[1:]}: {e.message}"
+            for e in sorted(v.iter_errors(doc), key=lambda e: list(map(str, e.path)))]
 
 
 def parse_record(doc: dict):
@@ -96,6 +134,14 @@ def quote_errors(doc: dict, source_path: pathlib.Path) -> list[str]:
             if normalize_ws(q) not in source]
 
 
+def source_path_for(label_path: pathlib.Path, source_dir: pathlib.Path | None) -> pathlib.Path:
+    """라벨의 원문 .txt 위치: 같은 폴더의 같은 이름, 없으면 `<source_dir>/<출처 폴더>/<이름>.txt`."""
+    own = label_path.with_suffix(".txt")
+    if source_dir is None or own.exists():
+        return own
+    return source_dir / label_path.parent.name / own.name
+
+
 def department_errors(doc: dict) -> list[str]:
     from sejong_pipeline.schema.departments import unknown_department_codes
 
@@ -117,10 +163,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("paths", nargs="+", help="파일 또는 폴더 (폴더면 하위 *.json 전부)")
     parser.add_argument("--check-quotes", action="store_true",
                         help="eligibility: 근거 quote가 같은 이름 .txt 원문에 있는지 검사")
+    parser.add_argument("--source-dir", type=pathlib.Path,
+                        help="--check-quotes 때 원문 .txt를 찾을 폴더 (예: eval/goldset). "
+                             "라벨 옆에 .txt가 없을 때만 쓴다")
+    parser.add_argument("--require-complete", action="store_true",
+                        help="goldset-label: 미확정 필드가 있는 application 라벨도 실패로 본다")
     args = parser.parse_args(argv)
 
     failed = 0
     checked = 0
+    status_counts = {"complete": 0, "incomplete": 0, "excluded": 0}
     for path in _iter_files(args.paths):
         checked += 1
         try:
@@ -129,16 +181,27 @@ def main(argv: list[str] | None = None) -> int:
             errors = [f"$: 파일을 읽을 수 없음 ({e})"]
         else:
             errors = validate(args.kind, doc)
-            if args.kind == "eligibility" and isinstance(doc, dict):
+            if args.kind in ("eligibility", "goldset-label") and isinstance(doc, dict):
                 errors += department_errors(doc)
                 if args.check_quotes:
-                    errors += quote_errors(doc, path.with_suffix(".txt"))
+                    errors += quote_errors(doc, source_path_for(path, args.source_dir))
+            if args.kind == "goldset-label" and isinstance(doc, dict) and not errors:
+                errors += goldset_label.semantic_errors(doc)
+                status = goldset_label.label_status(doc)
+                status_counts[status] += 1
+                if status == "incomplete" and args.require_complete:
+                    miss = ", ".join(goldset_label.FIELD_NAMES[k]
+                                     for k in goldset_label.missing_fields(doc))
+                    errors.append(f"$: 미확정 필드: {miss}")
         if errors:
             failed += 1
             print(f"{path}:")
             for err in errors:
                 print(f"  {err}")
     print(f"{checked}개 파일 검사, {failed}개 실패", file=sys.stderr)
+    if args.kind == "goldset-label":
+        print(f"완료 {status_counts['complete']} · 미완료 {status_counts['incomplete']} · "
+              f"제외(application 아님) {status_counts['excluded']}", file=sys.stderr)
     return 1 if failed else 0
 
 

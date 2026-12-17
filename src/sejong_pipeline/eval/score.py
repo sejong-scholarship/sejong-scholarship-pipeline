@@ -8,6 +8,8 @@
   OR에 섞여 있어도 이 필드 채점에 영향 없음, 스키마 §9)
 - 소득분위: `income`의 `basis`·`max`가 같음 (둘 다 없음도 정답)
 - 신청기간: `is_deadline` 단계의 `end` 날짜와 첫 단계 `start` 날짜가 같음
+라벨은 전체 스키마 레코드와 라벨링 도구 형식(`goldset-label`, `none`에 든 필드 = "조건 없음"이 정답) 둘 다 읽는다.
+라벨링 도구 라벨이 미완료(미확정 필드 있음)이거나 `notice_type`이 application이 아닌 라벨은 채점에서 빼고 개수만 보고한다.
 라벨과 예측은 `(source.type, source.source_id)`(없으면 폴더 이름·파일 이름)로 짝짓는다. 비교에서 `evidence`는 본다고 하지 않는다.
 """
 
@@ -18,6 +20,7 @@ import pathlib
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from sejong_pipeline.schema import goldset_label
 from sejong_pipeline.schema.validate import collect_quotes, normalize_ws
 
 FIELDS = ("학년", "학과", "성적", "소득분위", "신청기간")
@@ -47,7 +50,7 @@ def _select(record: dict, types: set[str], keep: Callable[[dict], dict] | None =
     shape = (lambda c: keep(c) if keep else c)
     out = set()
     for cond in record.get("conditions") or []:
-        if "any_of" in cond:
+        if "type" not in cond and "any_of" in cond:  # special_status도 any_of 키를 쓴다
             groups = [[shape(c) for c in g if c.get("type") in types] for g in cond["any_of"]]
             groups = [g for g in groups if g]
             if groups:
@@ -92,7 +95,9 @@ class Case:
 
 @dataclass
 class Report:
-    labels: int = 0
+    labels: int = 0  # 채점 대상 라벨 수 (완료·application만)
+    incomplete: list[tuple[str, str]] = field(default_factory=list)  # 미완료로 뺀 라벨
+    excluded: list[tuple[str, str]] = field(default_factory=list)  # application이 아니라 뺀 라벨
     scored: int = 0
     missing_pred: list[tuple[str, str]] = field(default_factory=list)  # (source.type, source_id)
     extra_pred: list[tuple[str, str]] = field(default_factory=list)
@@ -148,12 +153,38 @@ def _raw_quote_stats(preds: dict[Key, dict], labels: dict[Key, dict]) -> tuple[i
     return total, failed
 
 
+def label_status(doc: dict) -> str:
+    """채점에 쓸 수 있는 라벨인가. 전체 스키마 라벨은 notice_type만 본다."""
+    if goldset_label.is_goldset_label(doc):
+        return goldset_label.label_status(doc)
+    if doc.get("notice_type", "application") != "application":
+        return goldset_label.EXCLUDED
+    return goldset_label.COMPLETE
+
+
+def split_labels(all_labels: dict[Key, dict]) -> tuple[dict[Key, dict], list[Key], list[Key]]:
+    """(채점 대상, 미완료 키, 제외 키)."""
+    usable: dict[Key, dict] = {}
+    incomplete: list[Key] = []
+    excluded: list[Key] = []
+    for key, lab in all_labels.items():
+        status = label_status(lab["doc"])
+        if status == goldset_label.COMPLETE:
+            usable[key] = lab
+        elif status == goldset_label.INCOMPLETE:
+            incomplete.append(key)
+        else:
+            excluded.append(key)
+    return usable, sorted(incomplete), sorted(excluded)
+
+
 def score(labels_dir: pathlib.Path, pred_dir: pathlib.Path) -> Report:
-    labels = _load_json_files(labels_dir)
+    all_labels = _load_json_files(labels_dir)
+    labels, incomplete, excluded = split_labels(all_labels)
     preds = _load_json_files(pred_dir)
-    report = Report(labels=len(labels))
+    report = Report(labels=len(labels), incomplete=incomplete, excluded=excluded)
     report.missing_pred = sorted(set(labels) - set(preds))
-    report.extra_pred = sorted(set(preds) - set(labels))
+    report.extra_pred = sorted(set(preds) - set(all_labels))
     for key, lab in labels.items():
         stype, sid = key
         pred = preds.get(key)
@@ -201,7 +232,15 @@ def _fmt(v) -> str:
 def format_report(r: Report, *, max_cases: int = 10) -> str:
     head = (f"라벨 {r.labels}건 · 예측 매칭 {r.scored}건 · 예측 없음 {len(r.missing_pred)}건 · "
             f"라벨 없는 예측 {len(r.extra_pred)}건")
-    lines = [head, "", "필드별 정확도 (공고 단위)"]
+    lines = [head]
+    if r.incomplete or r.excluded:
+        lines.append(f"채점에서 뺀 라벨: 미완료 {len(r.incomplete)}건 · 제외(application 아님) "
+                     f"{len(r.excluded)}건")
+        if r.incomplete:
+            lines.append("  미완료: " + ", ".join("/".join(k) for k in r.incomplete[:20]))
+        if r.excluded:
+            lines.append("  제외: " + ", ".join("/".join(k) for k in r.excluded[:20]))
+    lines += ["", "필드별 정확도 (공고 단위)"]
     for f in FIELDS:
         lines.append(f"  {f}: {r.accuracy(f):6.1%}  ({r.correct[f]}/{r.labels})")
     lines.append(f"  평균: {r.mean:6.1%}  (목표 85%, 추가 목표 90%)")
@@ -222,4 +261,75 @@ def format_report(r: Report, *, max_cases: int = 10) -> str:
                 lines.append(f"  - {c.key}\n      정답: {_fmt(c.label)}\n      예측: {_fmt(c.pred)}")
             if len(r.wrong[f]) > max_cases:
                 lines.append(f"  … 외 {len(r.wrong[f]) - max_cases}건")
+    return "\n".join(lines)
+
+
+def summarize(value) -> str:
+    """사람이 읽는 한 줄 요약 (불일치 목록용)."""
+    text = _fmt(value)
+    return "없음" if text in ("[]", '[null, null]') else text
+
+
+@dataclass
+class Disagreement:
+    field: str
+    key: Key
+    a: str
+    b: str
+
+
+@dataclass
+class AgreeReport:
+    compared: int = 0
+    only_a: list[Key] = field(default_factory=list)
+    only_b: list[Key] = field(default_factory=list)
+    skipped: list[tuple[Key, str]] = field(default_factory=list)  # (키, 이유)
+    agree: dict[str, int] = field(default_factory=lambda: dict.fromkeys(FIELDS, 0))
+    diffs: list[Disagreement] = field(default_factory=list)
+
+
+def agree(a_dir: pathlib.Path, b_dir: pathlib.Path) -> AgreeReport:
+    """두 라벨러의 라벨을 5필드별로 비교 (labeling-guide §5-3). 둘 다 완료·application인 공고만 비교."""
+    a_all, b_all = _load_json_files(a_dir), _load_json_files(b_dir)
+    report = AgreeReport(only_a=sorted(set(a_all) - set(b_all)), only_b=sorted(set(b_all) - set(a_all)))
+    for key in sorted(set(a_all) & set(b_all)):
+        a, b = a_all[key]["doc"], b_all[key]["doc"]
+        sa, sb = label_status(a), label_status(b)
+        if a.get("notice_type") != b.get("notice_type"):
+            report.skipped.append((key, f"notice_type 다름: {a.get('notice_type')} / {b.get('notice_type')}"))
+            continue
+        if sa != goldset_label.COMPLETE or sb != goldset_label.COMPLETE:
+            why = "제외(application 아님)" if sa == goldset_label.EXCLUDED else \
+                "미완료: " + ", ".join(f"{n}={s}" for n, s in (("A", sa), ("B", sb)))
+            report.skipped.append((key, why))
+            continue
+        report.compared += 1
+        for f in FIELDS:
+            va, vb = extract(a, f), extract(b, f)
+            if va == vb:
+                report.agree[f] += 1
+            else:
+                report.diffs.append(Disagreement(f, key, summarize(va), summarize(vb)))
+    return report
+
+
+def format_agree(r: AgreeReport) -> str:
+    head = (f"비교 {r.compared}건 · A만 {len(r.only_a)}건 · B만 {len(r.only_b)}건 · "
+            f"비교 제외 {len(r.skipped)}건")
+    lines = [head]
+    lines += ["", "필드별 일치 (공고 단위)"]
+    for f in FIELDS:
+        lines.append(f"  {f}: {r.agree[f]}/{r.compared}")
+    lines.append(f"불일치 {len(r.diffs)}건")
+    for f in FIELDS:
+        rows = [d for d in r.diffs if d.field == f]
+        if rows:
+            lines += ["", f"[{f}] 불일치 {len(rows)}건"]
+            for d in rows:
+                lines.append(f"  - {'/'.join(d.key)}\n      A: {d.a}\n      B: {d.b}")
+    if r.skipped:
+        lines += ["", "비교 제외"] + [f"  - {'/'.join(k)}: {why}" for k, why in r.skipped]
+    for name, keys in (("A에만 있음", r.only_a), ("B에만 있음", r.only_b)):
+        if keys:
+            lines += ["", f"{name}: " + ", ".join("/".join(k) for k in keys)]
     return "\n".join(lines)

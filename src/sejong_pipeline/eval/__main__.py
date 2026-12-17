@@ -1,6 +1,7 @@
 """평가 CLI.
 
     uv run python -m sejong_pipeline.eval score --labels eval/goldset --pred eval/runs/<시각>
+    uv run python -m sejong_pipeline.eval agree --a eval/goldset-pilot/이름A --b eval/goldset-pilot/이름B
     uv run python -m sejong_pipeline.eval run --goldset eval/goldset --out eval/runs/<시각> --dry-run
 
 `score`는 API를 부르지 않는다. `run`은 `structure`와 같은 안전장치(`--dry-run` · `--yes` · `--max-cost-usd`
@@ -30,6 +31,9 @@ def _parser() -> argparse.ArgumentParser:
     s.add_argument("--labels", type=pathlib.Path, required=True, help="라벨 폴더 (예: eval/goldset)")
     s.add_argument("--pred", type=pathlib.Path, required=True, help="예측 폴더 (eval run의 --out)")
     s.add_argument("--max-cases", type=int, default=10, help="필드별 틀린 사례 출력 수")
+    g = sub.add_parser("agree", help="라벨 대 라벨 비교: 시범 10건 두 사람 라벨의 5필드 불일치 (API 없음)")
+    g.add_argument("--a", type=pathlib.Path, required=True, help="라벨러 A 폴더")
+    g.add_argument("--b", type=pathlib.Path, required=True, help="라벨러 B 폴더")
     r = sub.add_parser("run", help="정답셋 원문을 구조화해 예측 저장")
     r.add_argument("--goldset", type=pathlib.Path, default=pathlib.Path("eval/goldset"))
     r.add_argument("--out", type=pathlib.Path, help="기본: eval/runs/<현재 시각>")
@@ -48,10 +52,19 @@ def cmd_score(args) -> int:
         return 2
     report = eval_score.score(args.labels, args.pred)
     if report.labels == 0:
-        print(f"라벨(JSON)이 없다: {args.labels} — 라벨은 사람이 `<source_id>.json`으로 단다 "
+        print(f"채점할 라벨이 없다: {args.labels} (미완료 {len(report.incomplete)}건·제외 "
+              f"{len(report.excluded)}건 제외) — 라벨은 사람이 `<source_id>.json`으로 단다 "
               "(eval/goldset/README.md)", file=sys.stderr)
         return 2
     print(eval_score.format_report(report, max_cases=args.max_cases))
+    return 0
+
+
+def cmd_agree(args) -> int:
+    if not args.a.is_dir() or not args.b.is_dir():
+        print("--a와 --b는 폴더여야 한다", file=sys.stderr)
+        return 2
+    print(eval_score.format_agree(eval_score.agree(args.a, args.b)))
     return 0
 
 
@@ -109,7 +122,7 @@ def cmd_run(args) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    return cmd_score(args) if args.cmd == "score" else cmd_run(args)
+    return {"score": cmd_score, "agree": cmd_agree, "run": cmd_run}[args.cmd](args)
 
 
 if __name__ == "__main__":
