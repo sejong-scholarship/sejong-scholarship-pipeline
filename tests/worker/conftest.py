@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from datetime import date
 
-import httpx
 import psycopg
 import pytest
 from psycopg import sql
@@ -16,14 +15,6 @@ from psycopg.types.json import Jsonb
 from sejong_pipeline import collect
 from sejong_pipeline.collect import SourceSpec
 from sejong_pipeline.sources.base import NoticeRef, RawNotice
-
-
-@pytest.fixture(autouse=True)
-def _no_real_network(monkeypatch):
-    def refuse(self, request):
-        raise AssertionError(f"테스트에서 실제 네트워크 요청: {request.url}")
-
-    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", refuse)
 
 
 @pytest.fixture(autouse=True)

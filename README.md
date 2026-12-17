@@ -98,6 +98,35 @@ uv run python -m sejong_pipeline.worker --poll 10 --data-dir data/raw
 
 자격요건 스키마 원본은 `schema/eligibility.v1.schema.json`, 설계는 docs `tech/eligibility-schema-v1.md`.
 
+## 공고 구조화 (Claude Haiku 5.5)
+
+`notices.status = collected`인 신청 공고를 공고당 LLM 1회로 구조화해 `scholarship_records`에 새 버전(`structured_by = llm`)으로 저장하고 `notices.current_record_id`를 갱신, `status = published`(자동 게시)로 바꾼다.
+계약: docs `tech/structuring.md` · ADR-005 · 스키마 `tech/eligibility-schema-v1.md`. 모델 `claude-haiku-5-5`, `output_config = {effort: low, format: json_schema}`, 시스템 지시문은 `cache_control`(프롬프트 캐싱).
+
+**실제 API 호출은 사람만 한다.** 테스트·CI·AI 에이전트는 `LLM_MOCK=true`(규칙 기반 가짜 응답, 비용 0, 키 불필요)로만 돌린다. mock 결과를 DB에 쓰려면 `--allow-mock-db`가 필요하고, 그때도 `model = 'mock'`·`status = structured`(게시 안 함)로만 저장한다 (실제 모델 이름·`published`로 개발 DB에 섞이지 않게). `.env`에는 `ANTHROPIC_API_KEY=`(실제 키)와 `LLM_MOCK=false`를 둔다 (`.env.example`).
+
+```bash
+# 사람이 실행하는 순서 (DATABASE_URL은 BE 마이그레이션이 적용된 개발 DB)
+uv run python -m sejong_pipeline.structure --dry-run                  # 1. 대상·예상 토큰·예상 비용만 (API 호출 없음)
+uv run python -m sejong_pipeline.structure --limit 10 --yes           # 2. 소량 (일반 호출)
+uv run python -m sejong_pipeline.eval run --goldset eval/goldset --out eval/runs/<시각> --yes   # 3. 정답셋 구조화 (라벨은 사람이 달아 둔 뒤)
+uv run python -m sejong_pipeline.eval score --labels eval/goldset --pred eval/runs/<시각>        #    채점 (API 없음)
+uv run python -m sejong_pipeline.structure --batch --limit 2000 --yes # 4. 전체 (Message Batches, 50% 할인)
+uv run python -m sejong_pipeline.structure --resume <batch_id>        #    Ctrl+C로 끊었으면 결과만 수거
+```
+
+- 옵션: `--source kosaf_api|sejong_board|manual` · `--limit`(기본 10) · `--batch` · `--resume <batch_id>` · `--max-cost-usd`(기본 2, **최악 비용** 기준) · `--yes` · `--dry-run` · `--retry-failed`(failed 공고 재처리) · `--allow-mock-db`(LLM_MOCK 결과의 DB 쓰기 허용)
+- **안전장치**: 시작할 때 대상 건수·예상 입력/출력 토큰·**예상 비용과 최악 비용**을 출력한다. `--yes`가 없으면 거기서 끝 (종료 코드 1), **최악 비용**이 `--max-cost-usd`를 넘으면 `--yes`가 있어도 거부 (종료 코드 3). 입력 추정이 100K 토큰을 넘는 공고는 고가 단가 구간이라 대상에서 빼고 목록을 출력한다. 아직 수거하지 않은 배치(`data/llm-batches/*.json`의 `collected: false`)에 같은 공고가 있으면 중복 제출을 거부하고 `--resume <id>`를 안내한다 (종료 코드 4). mock 결과를 `--allow-mock-db` 없이 DB에 쓰려 하면 거부 (종료 코드 5). `--dry-run`·`--yes` 확인 전에는 API 키도 읽지 않는다. API 오류가 3번 연속 나면 중단한다. 실행 후 실제 usage를 `data/llm-usage.jsonl`에 쌓고 이번 합계와 누적(실제 호출분)을 출력한다.
+- **비용 추정식** (로컬 계산, `structuring/cost.py`): 토큰 ≈ 한글·한자 1글자당 1, 공백 0.25, 그 밖 0.3. 단가: 입력 $0.10/MTok, 출력 $0.50/MTok (프롬프트 100K 토큰 초과는 고가 구간 입력 $0.50 · 출력 $2.50), 캐시 읽기 ×0.1, 캐시 쓰기 ×1.25, Batch는 합계 ×0.5.
+  - **예상**: 입력 = (시스템 지시문+스키마 `P` 토큰) 첫 건 캐시 쓰기, 이후 캐시 읽기 + 공고별 입력 `U_i`(원문+30). 출력 = 건당 3,000 토큰 가정.
+  - **최악**: 캐시 없음(건마다 `P+U_i` 전액) + 출력 = `max_tokens` 4,000 (단가 구간 적용). `--max-cost-usd`는 이 값과 비교한다. `max_tokens` 4,000의 근거: 예시 레코드 3개(`examples/records`)의 JSON 추정치가 700~820 토큰이라 5배 가까운 여유이고, 넘으면 `truncated`로 실패 처리(재처리 대기)한다.
+  - 정답셋 표본 평균 길이(공고 입력 약 850 토큰, 고정 부분 약 7,800 토큰)로 외삽한 **1,224건 Batch: 예상 약 $1.02 · 최악 약 $1.75**, **1,500건 Batch: 예상 약 $1.25 · 최악 약 $2.15** (기본 상한 $2는 1,500건 최악에서 넘으므로 `--max-cost-usd 3` 등으로 올려야 한다. 실제와 다를 수 있다).
+- Batches: 제출하면 `data/llm-batches/<batch_id>.json`에 공고 id·공고별 `content_hash`(제출 시점 원문)·`collected`를 적어 두고 30초마다 상태를 확인한다 (`--poll-seconds`). Ctrl+C면 batch id를 알려 주고 종료(코드 130), `--resume <batch_id>`로 결과를 `custom_id`(= notice id)로 맞춰 저장한다. 이미 처리된 공고는 건너뛰고, 제출 이후 원문(`content_hash`)이 바뀐 공고의 결과는 버린다 (`skipped_changed`, 공고는 `collected` 그대로 → 다시 구조화). 수거를 마치면 `collected: true`.
+- 후처리 (`structuring/postprocess.py`): 근거 `quote`가 원문(공백 정규화)에 없거나 공백 제외 6자 미만이거나 조건의 기준값(수치·금액·비율·일정 날짜; "100만원"·"80%"·"3학년" 같은 표기 차이는 허용)이 quote 안에 없는 조건·규칙(원래 quote는 `unparsed` text에 남긴다), 학과 코드 목록에 없는 조건, 조건 단위 스키마 위반은 그 항목만 `unparsed`(근거 null)로 옮긴다. 레코드 전체가 무효면 `failed`/`invalid_output`, `stop_reason = refusal`이면 `refusal`, `max_tokens`면 `truncated` (재처리 대기). `source`·`schema_version`은 공고 정보로 덮어쓴다. 신청 공고인데 조건·`unparsed`가 모두 비면 `unparsed`에 "자격요건이 추출되지 않음 — 원문 확인 필요"를 넣고 게시한다 (학생에게 확인 필요로 보인다). 공고 원문은 `<notice>`…`</notice>`로 감싸 데이터로만 다룬다 (프롬프트 인젝션 방어). 관리자 수정본이 있는 공고는 건너뛰고, 원문이 구조화 중 바뀌었으면 저장하지 않는다.
+- LLM 출력용 스키마 `schema/eligibility.v1.llm.schema.json`: 원 스키마에서 `oneOf`→`anyOf`, `if/then/else/not/allOf`·숫자 범위·길이/개수 제약 제거, 모든 object `additionalProperties: false`. `uv run python scripts/gen_llm_schema.py`로 생성 (CI가 최신 여부 검사). 빠진 제약은 받은 뒤 원 스키마 검증이 다시 잡는다.
+- 정확도 평가 (`python -m sejong_pipeline.eval score`): 라벨(`eval/goldset/**/<source_id>.json`)과 예측을 `(source.type, source.source_id)`로 짝지어 핵심 필드 5개(스키마 §9, 필드마다 해당 타입 조건만 비교 — AnyOf 안에서도) 정확도·평균, 근거 검증 실패율, unparsed 비율, 필드별 틀린 사례를 출력한다. `eval run`은 정답셋 `.txt`를 구조화해 `<out>/<source_id>.json` + `_run.json`(실행 통계)을 저장한다 (안전장치는 위와 같다).
+- 로컬 확인 (에이전트도 가능): `LLM_MOCK=true uv run python -m sejong_pipeline.eval run --out /tmp/x --yes` → `eval score`.
+
 ## 브랜치
 
 - `main`: 배포 기준

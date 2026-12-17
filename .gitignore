@@ -12,3 +12,7 @@ build/
 .cache/
 !.env.example
 data/raw/
+
+# LLM 구조화: 사용량 로그·배치 상태 (로컬 전용)
+data/llm-usage.jsonl
+data/llm-batches/

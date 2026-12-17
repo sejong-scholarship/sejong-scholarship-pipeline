@@ -34,6 +34,8 @@ def _registry() -> Registry:
     resources = []
     for path in sorted(SCHEMA_DIR.glob("*.schema.json")):
         schema = json.loads(path.read_text(encoding="utf-8"))
+        if "$id" not in schema:  # LLM 출력용 단순화 스키마(*.llm.schema.json)는 $ref 대상이 아니다
+            continue
         resources.append((schema["$id"], Resource.from_contents(schema)))
     return Registry().with_resources(resources)
 
