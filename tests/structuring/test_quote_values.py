@@ -30,7 +30,7 @@ def cond(type_, quote, **body):
     return {"type": type_, **body, "evidence": {"quote": quote}}
 
 
-GPA = dict(term="prev", scale=4.5)
+GPA = {"term": "prev", "scale": 4.5}
 
 # (조건, quote) — 표기 차이를 허용하며 통과해야 한다
 GOOD = [
