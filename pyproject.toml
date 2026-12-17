@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "anthropic>=2.22.0",
     "beautifulsoup4>=4.15.0",
     "httpx>=0.29.0",
     "jsonschema[format-nongpl]>=4.26.0",
