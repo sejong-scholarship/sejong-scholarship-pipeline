@@ -20,6 +20,9 @@
   - `.env`는 읽거나 출력하지 않는다 (공공데이터포털 키 등). 키 이름은 `.env.example`에.
 - LLM 호출은 공고당 1회. 테스트·CI는 `LLM_MOCK=true`로 외부 API를 부르지 않는다.
   - **에이전트는 실제 Anthropic API를 부르지 않는다.** 구조화 CLI(`python -m sejong_pipeline.structure`)·`eval run`은 항상 `LLM_MOCK=true`로만 실행 (`--help`·`--dry-run`은 가능). 실제 실행은 사람이 한다. `ANTHROPIC_API_KEY`가 든 `.env`는 읽지도 출력하지도 않는다. 명령·예상 비용은 README "공고 구조화".
+  - 비용은 "예상"과 **"최악"**(캐시 없음·출력=max_tokens 4000·100K 초과 고가 단가)을 같이 보여 주고 `--max-cost-usd`는 최악값과 비교한다. 입력 추정 100K 토큰 초과 공고는 제외. 미수거 배치와 겹치는 공고는 제출하지 않는다(`--resume`).
+  - **mock 결과는 DB에 쓰지 않는 게 기본**이다. 필요하면 `--allow-mock-db` (`model='mock'`, status `structured`, 게시 안 함).
+  - 후처리는 quote 안에 조건의 기준값(수치·금액·날짜)이 있는지도 검증하고, 어긋나면 `unparsed`로 보낸다. 모르면 unparsed — 잘못된 "지원 가능"이 가장 나쁜 실패다.
   - 모델 ID는 `claude-haiku-5-5` 그대로(날짜 접미사 금지). `temperature` 등 샘플링 파라미터는 보내지 않는다. 거절은 `stop_reason == "refusal"`. SDK 사용법은 추측하지 말고 `.venv/.../anthropic/` 타입에서 확인.
   - **LLM 출력용 스키마** `schema/eligibility.v1.llm.schema.json`은 원 스키마에서 `scripts/gen_llm_schema.py`로 생성한다 (손으로 고치지 않는다, CI가 최신 여부 검사). 원 스키마를 바꾸면 `bash scripts/gen_models.sh`와 함께 `uv run python scripts/gen_llm_schema.py`도 돌린다.
   - 프롬프트(`structuring/prompt.py`)의 시스템 지시문은 공고마다 같은 고정 문자열이다 (캐시 대상). 공고별 내용을 섞지 않는다. 학과 코드 목록은 `data/departments.json`에서 생성.
