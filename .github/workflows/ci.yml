@@ -15,6 +15,10 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run pytest
+      - name: 생성 모델 최신 여부
+        run: |
+          bash scripts/gen_models.sh
+          git diff --exit-code src/sejong_pipeline/schema/models.py
   gitleaks:
     runs-on: ubuntu-latest
     steps:
