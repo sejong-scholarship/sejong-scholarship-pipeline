@@ -128,6 +128,38 @@ uv run python -m sejong_pipeline.structure --resume <batch_id>        #    Ctrl+
 - 정확도 평가 (`python -m sejong_pipeline.eval score`): 라벨(`eval/goldset/**/<source_id>.json`)과 예측을 `(source.type, source.source_id)`로 짝지어 핵심 필드 5개(스키마 §9, 필드마다 해당 타입 조건만 비교 — AnyOf 안에서도) 정확도·평균, 근거 검증 실패율, unparsed 비율, 필드별 틀린 사례를 출력한다. `eval run`은 정답셋 `.txt`를 구조화해 `<out>/<source_id>.json` + `_run.json`(실행 통계)을 저장한다 (안전장치는 위와 같다).
 - 로컬 확인 (에이전트도 가능): `LLM_MOCK=true uv run python -m sejong_pipeline.eval run --out /tmp/x --yes` → `eval score`.
 
+## 정답셋 라벨링 도구 (로컬 웹)
+
+채점 핵심 필드 5개(학년·학과·성적·소득·신청기간)만 사람이 원문을 보며 라벨링하는 도구. 파이썬 표준 라이브러리 서버(`127.0.0.1`에만 바인딩)이고 **LLM·외부 네트워크를 쓰지 않으며 LLM 출력을 미리 채우지 않는다.** 라벨 형식은 `schema/goldset-label.v1.schema.json`(자격요건 스키마 `$ref` 재사용, 부분 집합), 기준은 docs `process/labeling-guide.md`.
+
+```bash
+# 맥 · Linux (저장소 루트)
+uv sync
+uv run python -m sejong_pipeline.label serve --labeler 이름            # 라벨을 eval/goldset/<출처>/<id>.json에 저장
+# Windows (PowerShell) — 같은 명령이다
+uv sync
+uv run python -m sejong_pipeline.label serve --labeler 이름
+# 옵션: --goldset eval/goldset  --out <저장 폴더>  --port 8765  --no-browser (브라우저 자동 열기 끄기)
+```
+
+- 화면: 왼쪽 공고 목록(상태 배지·검색), 가운데 원문(근거로 쓴 구절 노란 표시), 오른쪽 5개 필드 폼. 원문에서 구절을 **드래그 → 조건 카드를 클릭해 선택 → "근거로 넣기"(Ctrl+Enter)**. 저장은 명시적(Ctrl+S), 자동 저장 없음. 서버가 스키마·학과 코드·근거(quote가 원문에 있는지)를 검사해 오류를 항목 옆에 보여 준다.
+- 필드마다 조건을 달거나 "원문에 없음"을 체크해야 **완료**. 신청 공고가 아니면 유형만 바꿔 저장(**제외**, 표본 교체 대상).
+- 원문 `.txt`는 쓰지 않는다. 라벨은 임시 파일에 쓴 뒤 `os.replace`로 바꾼다 (실패해도 기존 파일 유지).
+- 라벨 검증: `uv run python -m sejong_pipeline.schema.validate --kind goldset-label --check-quotes eval/goldset` (`--source-dir eval/goldset`: 시범 폴더처럼 옆에 `.txt`가 없을 때, `--require-complete`: 미확정 필드도 실패).
+
+### 시범 10건 (labeling-guide §5)
+
+```bash
+# 각자 자기 폴더에 (커밋하지 않음, .gitignore). 시범 10건 = manifest.csv 위에서부터 출처별 5건
+uv run python -m sejong_pipeline.label serve --labeler 이규형 --out eval/goldset-pilot/이규형
+uv run python -m sejong_pipeline.label serve --labeler 박서현 --out eval/goldset-pilot/박서현 --port 8766
+# 검증 후 두 사람 라벨 비교 → 불일치 목록으로 함께 원문 보고 결정
+uv run python -m sejong_pipeline.schema.validate --kind goldset-label --check-quotes --source-dir eval/goldset eval/goldset-pilot/이규형
+uv run python -m sejong_pipeline.eval agree --a eval/goldset-pilot/이규형 --b eval/goldset-pilot/박서현
+```
+
+최종 라벨 1벌만 `eval/goldset/`에 커밋한다. `eval score`는 전체 스키마 라벨과 이 도구의 라벨을 모두 읽고, 미완료·application 아닌 라벨은 채점에서 빼고 개수를 보고한다.
+
 ## 브랜치
 
 - `main`: 배포 기준
