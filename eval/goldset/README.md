@@ -7,21 +7,24 @@ eval/goldset/
 ├─ manifest.csv                  원문 목록 (출처, source_id, 제목, URL/행번호, 게시일, 구분 추정, 선택 이유)
 ├─ sejong_board/<articleNo>.txt  세종대 장학 게시판 본문 (25건)
 ├─ kosaf_csv/<번호>.txt          한국장학재단 학자금지원정보 CSV 행 (50건)
-└─ */<source_id>.json            라벨 (사람이 단다, 아직 없음)
+└─ */<source_id>.json            라벨 (사람이 라벨링 도구로 단다, 5필드 형식 `goldset-label`)
 ```
 
 - 원문 `.txt`는 수집 스크립트가 만든다. 손으로 고치지 않는다.
-- 라벨은 `<source_id>.json`으로 `.txt` 옆에 둔다.
+- 라벨은 `<source_id>.json`으로 `.txt` 옆에 둔다. 형식은 `schema/goldset-label.v1.schema.json`(`label_version: "1"`): 채점 5필드(학년·학과·성적·소득분위·신청기간)만 담는다.
+  - `conditions`: 채점 대상 타입 조건을 빠짐없이 (`grade_level`·`completed_semesters`·`department`·`gpa`·`percentile_score`·`credits`·`income`, `overrides` 포함). `schedule`: 첫 단계 `start`와 `is_deadline` 단계 `end`. 모든 조건·단계에 `evidence.quote`(원문 부분 문자열, 공백뿐인 quote는 거부).
+  - `none`: 원문에 없다고 확인한 필드(`grade`·`department`·`grades`·`income`·`schedule`). 필드마다 조건이 있거나 `none`에 있어야 완료이고, `none`에 든 필드에 조건·일정(시작일만 있는 단계 포함)이 있으면 오류.
+  - `notice_type`이 `application`이 아니면 조건·일정 없이 저장하고 표본에서 교체한다.
+  - 라벨링 도구(`python -m sejong_pipeline.label serve`)로 단다. 전체 스키마 라벨(`label_version` 없음)은 도구에서 읽기 전용이다.
 - `manifest.csv`의 `category_guess`는 제목·추천 여부로 추정한 값이다. 라벨의 `category`는 원문을 보고 다시 정한다.
 
 ## 검증
 
 ```bash
-uv run python -m sejong_pipeline.schema.validate --kind eligibility eval/goldset
-uv run python -m sejong_pipeline.schema.validate --kind eligibility --check-quotes eval/goldset
+uv run python -m sejong_pipeline.schema.validate --kind goldset-label --check-quotes --require-complete eval/goldset
 ```
 
-폴더 안 `*.json`만 검사한다 (`.txt`·`manifest.csv`·이 파일은 무시). 학과 코드가 `data/departments.json`에 없으면 실패, `--check-quotes`는 근거 `quote`가 같은 이름 `.txt`(공백 정규화 후)에 없으면 실패.
+폴더 안 `*.json`만 검사한다 (`.txt`·`manifest.csv`·이 파일은 무시). 학과 코드가 `data/departments.json`에 없으면 실패, `--check-quotes`는 근거 `quote`가 같은 이름 `.txt`(공백 정규화 후)에 없으면 실패, `--require-complete`는 미확정 필드가 있는 라벨도 실패. 최종 보고 전 채점은 `eval score --strict`(미완료·깨진 라벨이 있으면 종료 코드 1)로 한다.
 
 ## 출처 1. 세종대 장학 게시판
 
