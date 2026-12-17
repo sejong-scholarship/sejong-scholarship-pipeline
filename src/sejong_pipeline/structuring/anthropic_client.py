@@ -26,17 +26,20 @@ MAX_RETRIES = 1  # SDK 기본(2회)보다 줄여 실패 때 재시도 폭주·�
 EFFORT = "low"  # 추출 작업이라 생각 토큰을 줄인다. 정확도가 모자라면 medium (structuring.md)
 
 
-def build_params(notice: Notice, schema: dict | None = None) -> dict[str, Any]:
-    """`messages.create` 인자 (배치 `params`와 같은 모양)."""
+def build_params(notice: Notice, schema: dict | None = None,
+                 structured: bool = True) -> dict[str, Any]:
+    """`messages.create` 인자 (배치 `params`와 같은 모양).
+
+    `structured=False`(`LLM_STRUCTURED_OUTPUT=false`): `output_config.format`을 빼고 프롬프트로만 JSON을 요청한다."""
+    output_config: dict[str, Any] = {"effort": EFFORT}
+    if structured:
+        output_config["format"] = {"type": "json_schema", "schema": schema or load_llm_schema()}
     return {
         "model": MODEL,
         "max_tokens": MAX_OUTPUT_TOKENS,
-        "system": system_blocks(),
+        "system": system_blocks(structured),
         "messages": [{"role": "user", "content": build_user_message(notice)}],
-        "output_config": {
-            "effort": EFFORT,
-            "format": {"type": "json_schema", "schema": schema or load_llm_schema()},
-        },
+        "output_config": output_config,
     }
 
 
@@ -57,7 +60,8 @@ class AnthropicClient:
 
     model = MODEL
 
-    def __init__(self, api_key: str | None = None, sdk: Any | None = None):
+    def __init__(self, api_key: str | None = None, sdk: Any | None = None,
+                 structured: bool = True):
         if sdk is None:
             import anthropic  # 실제 클라이언트가 필요할 때만 불러온다
 
@@ -65,14 +69,15 @@ class AnthropicClient:
                                   timeout=REQUEST_TIMEOUT_SECONDS)
         self.sdk = sdk
         self._schema = load_llm_schema()
+        self.structured = structured
 
     def structure(self, notice: Notice) -> LlmResult:
-        return to_result(self.sdk.messages.create(**build_params(notice, self._schema)))
+        return to_result(self.sdk.messages.create(**build_params(notice, self._schema, self.structured)))
 
     # --- Message Batches (50% 할인) ---
     def submit_batch(self, notices: list[Notice]) -> str:
         batch = self.sdk.messages.batches.create(requests=[
-            {"custom_id": n.id, "params": build_params(n, self._schema)} for n in notices],
+            {"custom_id": n.id, "params": build_params(n, self._schema, self.structured)} for n in notices],
             timeout=BATCH_SUBMIT_TIMEOUT_SECONDS)
         return batch.id
 

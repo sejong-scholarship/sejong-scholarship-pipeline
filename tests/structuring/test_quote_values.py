@@ -7,6 +7,7 @@ import pytest
 from helpers import sample_notice
 
 from sejong_pipeline.schema.validate import normalize_ws, validate
+from sejong_pipeline.structuring.flat import record_to_flat
 from sejong_pipeline.structuring.mock import build_record
 from sejong_pipeline.structuring.postprocess import process
 from sejong_pipeline.structuring.prompt import source_text
@@ -14,7 +15,8 @@ from sejong_pipeline.structuring.types import LlmResult
 
 
 def run(notice, record):
-    return process(notice, LlmResult(json.dumps(record, ensure_ascii=False), "end_turn"),
+    return process(notice, LlmResult(json.dumps(record_to_flat(record), ensure_ascii=False),
+                                    "end_turn"),
                    normalize_ws(source_text(notice)))
 
 

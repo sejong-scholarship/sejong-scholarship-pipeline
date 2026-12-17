@@ -24,7 +24,7 @@
   - **mock 결과는 DB에 쓰지 않는 게 기본**이다. 필요하면 `--allow-mock-db` (`model='mock'`, status `structured`, 게시 안 함).
   - 후처리는 quote 안에 조건의 기준값(수치·금액·날짜)이 있는지도 검증하고, 어긋나면 `unparsed`로 보낸다. 모르면 unparsed — 잘못된 "지원 가능"이 가장 나쁜 실패다.
   - 모델 ID는 `claude-haiku-5-5` 그대로(날짜 접미사 금지). `temperature` 등 샘플링 파라미터는 보내지 않는다. 거절은 `stop_reason == "refusal"`. SDK 사용법은 추측하지 말고 `.venv/.../anthropic/` 타입에서 확인.
-  - **LLM 출력용 스키마** `schema/eligibility.v1.llm.schema.json`은 원 스키마에서 `scripts/gen_llm_schema.py`로 생성한다 (손으로 고치지 않는다, CI가 최신 여부 검사). 원 스키마를 바꾸면 `bash scripts/gen_models.sh`와 함께 `uv run python scripts/gen_llm_schema.py`도 돌린다.
+  - **LLM 출력용 스키마** `schema/eligibility.v1.llm.schema.json`은 원 스키마에서 `scripts/gen_llm_schema.py`로 생성한다 (손으로 고치지 않는다, CI가 최신 여부 검사). 원 스키마를 바꾸면 `bash scripts/gen_models.sh`와 함께 `uv run python scripts/gen_llm_schema.py`도 돌린다. 스키마는 **평평하게**(`anyOf` 없음) 만들고 모델 출력은 `structuring/flat.py`의 `flat_to_record`로 원 스키마 레코드로 바꾼 뒤 기존 검증을 거친다. 조건·규칙 타입이나 필드를 바꾸면 `flat.py`의 필드 표도 같이 고친다 (표가 원 스키마와 어긋나면 생성이 실패한다). `LLM_STRUCTURED_OUTPUT=false`면 `output_config.format` 없이 프롬프트로만 JSON을 요청한다 (비교용, 기본 true).
   - 프롬프트(`structuring/prompt.py`)의 시스템 지시문은 공고마다 같은 고정 문자열이다 (캐시 대상). 공고별 내용을 섞지 않는다. 학과 코드 목록은 `data/departments.json`에서 생성.
   - 구조화 DB 저장(`structuring/db.py`)은 공고당 1트랜잭션, 관리자 수정본(`structured_by = admin`)이 있는 공고는 건너뛴다. 실제 usage는 `data/llm-usage.jsonl`(커밋 안 함)에 쌓는다.
 - `eval/goldset/`의 라벨(JSON)은 사람이 직접 단다. 에이전트가 라벨을 만들거나 고치지 않는다 (정확도 평가 기준).

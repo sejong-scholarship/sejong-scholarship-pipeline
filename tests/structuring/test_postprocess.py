@@ -6,6 +6,7 @@ import json
 from helpers import sample_notice
 
 from sejong_pipeline.schema.validate import normalize_ws, validate
+from sejong_pipeline.structuring.flat import record_to_flat
 from sejong_pipeline.structuring.mock import build_record
 from sejong_pipeline.structuring.postprocess import process
 from sejong_pipeline.structuring.prompt import source_text
@@ -14,7 +15,7 @@ from sejong_pipeline.structuring.types import LlmResult
 
 def run(notice, record=None, *, text=None, stop="end_turn"):
     if text is None:
-        text = json.dumps(record, ensure_ascii=False)
+        text = json.dumps(record_to_flat(record), ensure_ascii=False)
     return process(notice, LlmResult(text, stop), normalize_ws(source_text(notice)))
 
 
@@ -101,10 +102,12 @@ def test_unknown_department_code_moves_to_unparsed():
 def test_schema_violation_in_one_condition_moves_only_it():
     n = sample_notice()
     rec = build_record(n)
-    gpa = next(c for c in rec["conditions"] if c["type"] == "gpa")
-    gpa["scale"] = 5.0  # LLM 스키마는 모르지만 원 스키마는 안다 (값 검증은 통과하는 위반)
+    # min·max가 모두 없는 completed_semesters: 평평한 스키마는 모르지만 원 스키마(if/then)는 안다
+    rec["conditions"].append({"type": "completed_semesters",
+                              "evidence": {"quote": "② 징계사실이 없는 자"}})
     out = run(n, rec)
-    assert out.ok and all(c["type"] != "gpa" for c in out.record["conditions"])
+    assert out.ok and all(c["type"] != "completed_semesters" for c in out.record["conditions"])
+    assert any(c["type"] == "gpa" for c in out.record["conditions"])
     assert "스키마 검증 실패" in out.record["unparsed"][-1]["text"]
 
 
@@ -169,3 +172,24 @@ def test_non_application_without_conditions_gets_no_placeholder():
     rec = {"schema_version": "1", "source": {"type": "sejong_board", "source_id": "1"},
            "notice_type": "result", "name": "선발 결과"}
     assert not run(n, rec).record.get("unparsed")
+
+
+def test_flat_output_with_wrong_field_for_type_goes_to_unparsed():
+    """모델이 gpa 조건에 grade_level 값을 넣은 경우 — 조건은 unparsed, 나머지는 살아남는다."""
+    n = sample_notice()
+    flat = record_to_flat(build_record(n))
+    gpa = next(c for c in flat["conditions"] if c["type"] == "gpa")
+    gpa["values"] = [2]
+    out = run(n, text=json.dumps(flat, ensure_ascii=False))
+    assert out.ok
+    assert all(c["type"] != "gpa" for c in out.record["conditions"])
+    assert "gpa 조건에 쓸 수 없는 필드" in out.record["unparsed"][-1]["text"]
+    assert validate("eligibility", out.record) == []
+
+
+def test_code_fenced_json_is_accepted_and_garbage_is_invalid_output():
+    n = sample_notice()
+    body = json.dumps(record_to_flat(build_record(n)), ensure_ascii=False)
+    assert run(n, text=f"```json\n{body}\n```").ok
+    assert run(n, text=f"JSON은 다음과 같습니다: {body}").reason == "invalid_output"
+    assert run(n, text='{"notice_type": "application", "conditions": "x"}').reason == "invalid_output"

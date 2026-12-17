@@ -1,5 +1,6 @@
 """LLM 출력 후처리 (docs `tech/structuring.md` §4).
 
+0. 평평한 LLM 출력을 원 스키마 레코드로 변환 (`flat.flat_to_record`; 타입에 안 맞는 필드가 채워진 조건은 `unparsed`).
 1. JSON 파싱, `source`·`schema_version`은 공고 정보로 덮어쓴다 (모델 출력을 믿지 않는다).
 2. 근거 `quote`가 원문(공백 정규화)에 없거나 너무 짧은(공백 제외 6자 미만) 조건·규칙·자가확인, quote 안에
    기준값(숫자·금액·비율·날짜)이 나타나지 않는 항목, 목록에 없는 학과 코드를 쓴 조건은 그 항목을 빼고
@@ -17,6 +18,7 @@ from dataclasses import dataclass, field
 
 from sejong_pipeline.schema.departments import load_departments
 from sejong_pipeline.schema.validate import _validator, normalize_ws, parse_record
+from sejong_pipeline.structuring.flat import flat_to_record
 from sejong_pipeline.structuring.quote_values import (
     MIN_QUOTE_CHARS,
     schedule_problems,
@@ -197,6 +199,15 @@ def _fix_by_schema(doc: dict, moved: list[str]) -> tuple[dict, list[str]]:
     return doc, moved
 
 
+def _strip_fence(text: str) -> str:
+    """구조화 출력을 끈 경로(`LLM_STRUCTURED_OUTPUT=false`)에서 모델이 붙이는 ```json 펜스를 벗긴다."""
+    t = text.strip()
+    if t.startswith("```"):
+        t = t.split("\n", 1)[1] if "\n" in t else ""
+        t = t.rsplit("```", 1)[0] if t.rstrip().endswith("```") else t
+    return t
+
+
 def process(notice: Notice, result: LlmResult, haystack: str) -> Outcome:
     """LLM 결과 → 저장할 레코드 또는 실패 사유. `haystack`은 공백 정규화한 원문."""
     if result.stop_reason == "refusal":
@@ -206,15 +217,18 @@ def process(notice: Notice, result: LlmResult, haystack: str) -> Outcome:
     if not result.record_json:
         return Outcome(False, reason=REASON_INVALID, detail="빈 출력")
     try:
-        doc = json.loads(result.record_json)
+        doc = json.loads(_strip_fence(result.record_json))
     except json.JSONDecodeError as e:
         return Outcome(False, reason=REASON_INVALID, detail=f"JSON 파싱 실패: {e}")
     if not isinstance(doc, dict):
         return Outcome(False, reason=REASON_INVALID, detail="최상위가 객체가 아님")
 
-    doc["schema_version"] = "1"
-    doc["source"] = {"type": notice.record_source_type, "source_id": notice.source_id,
-                     **({"url": notice.url} if notice.url and notice.url.startswith("http") else {})}
+    source = {"type": notice.record_source_type, "source_id": notice.source_id,
+              **({"url": notice.url} if notice.url and notice.url.startswith("http") else {})}
+    try:  # 평평한 출력 → 원 스키마 레코드 (바꿀 수 없는 항목은 unparsed). 이후는 기존 검증 그대로
+        doc = flat_to_record(doc, source)
+    except (TypeError, AttributeError, KeyError, ValueError) as e:
+        return Outcome(False, reason=REASON_INVALID, detail=f"평평한 출력 변환 실패: {e}"[:500])
     doc, moved, total, failed = sanitize(doc, haystack)
     doc, moved = _fix_by_schema(doc, moved)
     if doc.get("notice_type") == "application" and not doc.get("conditions") \

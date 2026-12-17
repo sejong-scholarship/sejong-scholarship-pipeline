@@ -11,6 +11,7 @@ from sejong_pipeline.structuring.mock import MockClient
 
 MOCK_ENV = "LLM_MOCK"
 KEY_ENV = "ANTHROPIC_API_KEY"
+STRUCTURED_ENV = "LLM_STRUCTURED_OUTPUT"  # 기본 true. false면 output_config.format 없이 프롬프트로만 JSON 요청
 
 
 class MissingApiKey(RuntimeError):
@@ -25,6 +26,16 @@ def is_mock(env_file: pathlib.Path) -> bool:
     return env_flag(raw)
 
 
+def structured_output(env_file: pathlib.Path) -> bool:
+    """`LLM_STRUCTURED_OUTPUT` (환경변수 → `.env` 한 줄). 없으면 true, `0/false/no/off`면 false."""
+    raw = os.environ.get(STRUCTURED_ENV)
+    if raw is None:
+        raw = read_env_value(env_file, STRUCTURED_ENV)
+    if raw is None or not raw.strip():
+        return True
+    return env_flag(raw)
+
+
 def make_client(env_file: pathlib.Path, state_dir: pathlib.Path):
     """`(client, mock 여부)`. 실제 클라이언트에 필요한 키는 mock이 아닐 때만 읽고, 출력하지 않는다.
 
@@ -36,4 +47,4 @@ def make_client(env_file: pathlib.Path, state_dir: pathlib.Path):
         raise MissingApiKey(f"{KEY_ENV}가 없다 — 환경변수나 .env에 넣는다 (.env.example 참고)")
     from sejong_pipeline.structuring.anthropic_client import AnthropicClient
 
-    return AnthropicClient(api_key=key), False
+    return AnthropicClient(api_key=key, structured=structured_output(env_file)), False

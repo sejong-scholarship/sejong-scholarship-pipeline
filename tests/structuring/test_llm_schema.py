@@ -1,4 +1,4 @@
-"""LLM 출력용 단순화 스키마: 원 스키마에서 생성되고, 원 스키마로 유효한 예시는 LLM 스키마로도 유효."""
+"""LLM 출력용 평평한 스키마: 원 스키마에서 생성되고, `anyOf` 없이 문법이 작다."""
 
 import json
 import pathlib
@@ -7,26 +7,41 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from sejong_pipeline.schema.validate import load_schema
+from sejong_pipeline.structuring.flat import (
+    CONDITION_FIELDS,
+    GROUP_TYPE,
+    RULE_FIELDS,
+    record_to_flat,
+)
 from sejong_pipeline.structuring.llm_schema import (
     LLM_SCHEMA_PATH,
-    REMOVED_KEYWORDS,
     build_llm_schema,
     dump_llm_schema,
+    schema_metrics,
 )
 
 ROOT = pathlib.Path(__file__).parents[2]
 EXAMPLES = sorted((ROOT / "examples/records").glob("*.json"))
+FORBIDDEN = {"anyOf", "oneOf", "allOf", "not", "if", "then", "else", "minimum", "maximum",
+             "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minLength", "maxLength",
+             "minItems", "maxItems", "uniqueItems", "minProperties", "maxProperties", "$schema",
+             "$id", "title", "format"}
 
 
-def _walk(node, in_properties=False):
-    """스키마 키워드 노드만 돈다 (properties의 속성 이름은 키워드가 아니다)."""
+def _schema():
+    return build_llm_schema(load_schema("eligibility"))
+
+
+def _keywords(node, in_properties=False):
+    """스키마 키워드만 돈다 (properties의 속성 이름은 키워드가 아니다)."""
     if isinstance(node, dict):
         for k, v in node.items():
-            yield k, v, in_properties
-            yield from _walk(v, in_properties=(k in ("properties", "$defs") and not in_properties))
+            if not in_properties:
+                yield k
+            yield from _keywords(v, in_properties=(k in ("properties", "$defs") and not in_properties))
     elif isinstance(node, list):
         for v in node:
-            yield from _walk(v)
+            yield from _keywords(v)
 
 
 def test_three_examples_exist():
@@ -34,26 +49,44 @@ def test_three_examples_exist():
 
 
 def test_committed_file_is_up_to_date():
-    assert LLM_SCHEMA_PATH.read_text(encoding="utf-8") == dump_llm_schema(
-        build_llm_schema(load_schema("eligibility")))
+    assert LLM_SCHEMA_PATH.read_text(encoding="utf-8") == dump_llm_schema(_schema())
 
 
-@pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: p.stem)
-def test_examples_valid_for_both_schemas(path):
-    doc = json.loads(path.read_text(encoding="utf-8"))
-    Draft202012Validator(load_schema("eligibility")).validate(doc)
-    Draft202012Validator(build_llm_schema(load_schema("eligibility"))).validate(doc)
+def test_no_anyof_and_no_unsupported_keywords():
+    assert FORBIDDEN.isdisjoint(_keywords(_schema()))
+    assert schema_metrics(_schema())["anyOf"] == 0
 
 
-def test_no_unsupported_keywords():
-    schema = build_llm_schema(load_schema("eligibility"))
-    found = {k for k, _, in_props in _walk(schema) if k in REMOVED_KEYWORDS and not in_props}
-    assert found == set()
+def test_no_recursion():
+    schema = _schema()
+    defs = schema["$defs"]
+
+    def refs(node):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k == "$ref":
+                    yield v.rsplit("/", 1)[-1]
+                else:
+                    yield from refs(v)
+        elif isinstance(node, list):
+            for v in node:
+                yield from refs(v)
+
+    def visit(name, stack):
+        assert name not in stack, f"재귀: {stack} -> {name}"
+        for r in refs(defs[name]):
+            visit(r, (*stack, name))
+
+    for r in refs({k: v for k, v in schema.items() if k != "$defs"}):
+        visit(r, ())
+    # OR 묶음 멤버는 groups가 없는 별도 정의다
+    assert "groups" not in defs["FlatMember"]["properties"]
+    assert "groups" in defs["FlatCondition"]["properties"]
+    assert defs["FlatMember"]["properties"]["type"]["enum"] == list(CONDITION_FIELDS)
+    assert defs["FlatCondition"]["properties"]["type"]["enum"] == [*CONDITION_FIELDS, GROUP_TYPE]
 
 
 def test_every_object_forbids_additional_properties():
-    schema = build_llm_schema(load_schema("eligibility"))
-
     def objects(node):
         if isinstance(node, dict):
             if node.get("type") == "object":
@@ -64,23 +97,38 @@ def test_every_object_forbids_additional_properties():
             for v in node:
                 yield from objects(v)
 
-    objs = list(objects(schema))
-    assert len(objs) > 20
+    objs = list(objects(_schema()))
+    assert len(objs) >= 8
     assert all(o.get("additionalProperties") is False for o in objs)
 
 
-def test_oneof_became_anyof_and_no_recursion():
-    schema = build_llm_schema(load_schema("eligibility"))
-    assert schema["$defs"]["Condition"].keys() == {"anyOf"}
-    assert schema["$defs"]["DuplicateRule"].keys() == {"anyOf"}
-    # AnyOf 그룹 안은 Condition만 — AnyOf가 자기 자신으로 돌아오지 않는다
-    assert "AnyOf" not in json.dumps(schema["$defs"]["AnyOf"])
+def test_much_smaller_than_the_old_anyof_schema():
+    m = schema_metrics(_schema())
+    # 이전(oneOf→anyOf) 스키마: 속성 138개, anyOf 5개(가지 25개+), 22,761 bytes
+    assert m["anyOf"] == 0
+    assert m["properties"] < 138
+    assert m["bytes"] < 22761
 
 
-def test_schema_unchanged_semantics_for_required_and_enums():
-    schema = build_llm_schema(load_schema("eligibility"))
+@pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: p.stem)
+def test_examples_flattened_are_valid_for_flat_schema(path):
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    Draft202012Validator(load_schema("eligibility")).validate(doc)
+    Draft202012Validator(_schema()).validate(record_to_flat(doc))
+
+
+def test_enums_come_from_original_schema():
+    schema, original = _schema(), load_schema("eligibility")
+    assert schema["properties"]["notice_type"] == original["properties"]["notice_type"]
+    assert schema["required"] == ["notice_type", "name"]
+    tags = schema["$defs"]["FlatCondition"]["properties"]["tags"]["items"]["enum"]
+    assert set(tags) >= set(original["$defs"]["SpecialStatusCondition"]["properties"]["any_of"]
+                            ["items"]["enum"])
+    assert schema["$defs"]["FlatDuplicateRule"]["properties"]["type"]["enum"] == list(RULE_FIELDS)
+
+
+def test_drift_between_tables_and_original_schema_is_caught():
     original = load_schema("eligibility")
-    assert schema["required"] == original["required"]
-    assert schema["$defs"]["Track"]["required"] == original["$defs"]["Track"]["required"]
-    assert (schema["$defs"]["SpecialStatusCondition"]["properties"]["any_of"]["items"]["enum"]
-            == original["$defs"]["SpecialStatusCondition"]["properties"]["any_of"]["items"]["enum"])
+    original["$defs"]["AgeCondition"]["properties"]["extra_field"] = {"type": "integer"}
+    with pytest.raises(ValueError, match="age"):
+        build_llm_schema(original)

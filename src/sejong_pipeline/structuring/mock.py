@@ -1,4 +1,4 @@
-"""`LLM_MOCK=true`용 가짜 클라이언트 — 네트워크·API 키 없이 결정적인 가짜 응답.
+"""`LLM_MOCK=true`용 가짜 클라이언트 — 네트워크·API 키 없이 결정적인 가짜 응답. 출력은 실제 모델처럼 **평평한 형태**(`flat.py`)다.
 
 공고 원문에서 간단한 규칙(정규식)으로 레코드를 만든다. 근거 `quote`는 원문에서 실제로 잘라 쓴다.
 테스트에서는 `scenarios={notice_id: 시나리오}`로 일부러 틀린 출력을 낼 수 있다:
@@ -17,6 +17,7 @@ from collections.abc import Mapping
 
 from sejong_pipeline.structuring import MODEL
 from sejong_pipeline.structuring.cost import estimate_tokens, fixed_prefix_tokens
+from sejong_pipeline.structuring.flat import record_to_flat
 from sejong_pipeline.structuring.prompt import build_user_message
 from sejong_pipeline.structuring.types import LlmResult, LlmUsage, Notice
 
@@ -135,7 +136,7 @@ def _apply_scenario(record: dict, scenario: str) -> str:
     elif scenario == "not_application":
         record = {"schema_version": "1", "source": record["source"], "notice_type": "result",
                   "name": record["name"]}
-    text = json.dumps(record, ensure_ascii=False)
+    text = json.dumps(record_to_flat(record), ensure_ascii=False)  # 모델은 평평한 형태로 낸다
     if scenario == "invalid_json":
         return text[: len(text) // 2]
     return text

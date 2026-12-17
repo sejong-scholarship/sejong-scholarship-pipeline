@@ -1,13 +1,7 @@
 {
-  "description": "장학 공고 자격요건 레코드 v1 (sejong-scholarship-docs/tech/eligibility-schema-v1.md)",
+  "description": "장학 공고 자격요건 — 평평한 LLM 출력 (원 스키마 v1로 변환해 검증한다)",
   "type": "object",
   "properties": {
-    "schema_version": {
-      "const": "1"
-    },
-    "source": {
-      "$ref": "#/$defs/Source"
-    },
     "notice_type": {
       "type": "string",
       "enum": [
@@ -16,9 +10,6 @@
         "payment",
         "other"
       ]
-    },
-    "target_term": {
-      "$ref": "#/$defs/Term"
     },
     "name": {
       "type": "string"
@@ -42,16 +33,20 @@
         "both"
       ]
     },
+    "target_year": {
+      "type": "integer"
+    },
+    "target_semester": {
+      "type": "integer",
+      "enum": [
+        1,
+        2
+      ]
+    },
     "schedule": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/ScheduleStep"
-      }
-    },
-    "tracks": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/Track"
+        "$ref": "#/$defs/FlatSchedule"
       }
     },
     "track_selection": {
@@ -61,29 +56,28 @@
         "one_of"
       ]
     },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FlatTrack"
+      }
+    },
     "conditions": {
       "type": "array",
       "items": {
-        "anyOf": [
-          {
-            "$ref": "#/$defs/Condition"
-          },
-          {
-            "$ref": "#/$defs/AnyOf"
-          }
-        ]
+        "$ref": "#/$defs/FlatCondition"
       }
     },
     "self_checks": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/SelfCheck"
+        "$ref": "#/$defs/FlatSelfCheck"
       }
     },
     "unparsed": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/Unparsed"
+        "$ref": "#/$defs/FlatUnparsed"
       }
     },
     "documents": {
@@ -97,81 +91,12 @@
     }
   },
   "required": [
-    "schema_version",
-    "source",
     "notice_type",
     "name"
   ],
   "additionalProperties": false,
   "$defs": {
-    "Source": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "type": "string",
-          "enum": [
-            "sejong_board",
-            "kosaf_csv",
-            "gov24_api",
-            "hissf",
-            "manual"
-          ]
-        },
-        "source_id": {
-          "type": "string"
-        },
-        "url": {
-          "type": "string",
-          "format": "uri"
-        },
-        "fetched_at": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "type",
-        "source_id"
-      ],
-      "additionalProperties": false
-    },
-    "Term": {
-      "type": "object",
-      "properties": {
-        "year": {
-          "type": "integer"
-        },
-        "semester": {
-          "type": "integer",
-          "enum": [
-            1,
-            2
-          ]
-        }
-      },
-      "required": [
-        "year",
-        "semester"
-      ],
-      "additionalProperties": false
-    },
-    "Evidence": {
-      "type": "object",
-      "properties": {
-        "quote": {
-          "type": "string"
-        },
-        "source_field": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "quote"
-      ],
-      "additionalProperties": false,
-      "description": "원문 근거. quote는 공백 정규화 후 원문의 정확한 부분 문자열"
-    },
-    "ScheduleStep": {
+    "FlatSchedule": {
       "type": "object",
       "properties": {
         "step": {
@@ -179,38 +104,38 @@
         },
         "start": {
           "type": "string",
-          "format": "date"
+          "description": "YYYY-MM-DD"
         },
         "end": {
-          "anyOf": [
-            {
-              "type": "string",
-              "format": "date"
-            },
-            {
-              "type": "string",
-              "format": "date-time"
-            }
-          ]
+          "type": "string",
+          "description": "YYYY-MM-DD 또는 YYYY-MM-DDTHH:MM:SS+09:00"
         },
         "is_deadline": {
           "type": "boolean"
         },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
+        "quote": {
+          "type": "string",
+          "description": "원문에서 한 글자도 바꾸지 않고 복사한 근거 문장"
+        },
+        "source_field": {
+          "type": "string",
+          "description": "근거가 나온 컬럼명(한국장학재단) · body · 첨부파일 이름"
         }
       },
       "required": [
         "step",
         "is_deadline",
-        "evidence"
+        "quote"
       ],
       "additionalProperties": false
     },
-    "Amount": {
+    "FlatTrack": {
       "type": "object",
       "properties": {
-        "kind": {
+        "name": {
+          "type": "string"
+        },
+        "amount_kind": {
           "type": "string",
           "enum": [
             "fixed_krw",
@@ -220,23 +145,9 @@
             "unknown"
           ]
         },
-        "value": {
-          "type": "number"
-        }
-      },
-      "required": [
-        "kind"
-      ],
-      "additionalProperties": false
-    },
-    "Track": {
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string"
-        },
-        "amount": {
-          "$ref": "#/$defs/Amount"
+        "amount_value": {
+          "type": "number",
+          "description": "fixed_krw: 원 / tuition_ratio: 0~1"
         },
         "nature": {
           "type": "string",
@@ -250,241 +161,169 @@
         "duplicate_rules": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/DuplicateRule"
+            "$ref": "#/$defs/FlatDuplicateRule"
           }
         },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
+        "quote": {
+          "type": "string",
+          "description": "원문에서 한 글자도 바꾸지 않고 복사한 근거 문장"
+        },
+        "source_field": {
+          "type": "string",
+          "description": "근거가 나온 컬럼명(한국장학재단) · body · 첨부파일 이름"
         }
       },
       "required": [
-        "amount",
+        "amount_kind",
         "nature",
         "duplicate_rules",
-        "evidence"
+        "quote"
       ],
       "additionalProperties": false
     },
-    "DuplicateRule": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/AllowedRule"
-        },
-        {
-          "$ref": "#/$defs/TuitionCapDifferenceRule"
-        },
-        {
-          "$ref": "#/$defs/ExcludeIfOtherCoverageRule"
-        },
-        {
-          "$ref": "#/$defs/ExcludeIfReceivedRule"
-        },
-        {
-          "$ref": "#/$defs/NoDoubleSupportRule"
-        },
-        {
-          "$ref": "#/$defs/LivingCapRule"
-        },
-        {
-          "$ref": "#/$defs/OtherRule"
-        }
-      ]
-    },
-    "AllowedRule": {
+    "FlatDuplicateRule": {
       "type": "object",
       "properties": {
         "type": {
-          "const": "allowed"
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "evidence"
-      ],
-      "additionalProperties": false,
-      "description": "중복지원 허용"
-    },
-    "TuitionCapDifferenceRule": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "tuition_cap_difference"
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "evidence"
-      ],
-      "additionalProperties": false,
-      "description": "등록금 범위 내 차액 지급"
-    },
-    "ExcludeIfOtherCoverageRule": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "exclude_if_other_coverage"
+          "type": "string",
+          "enum": [
+            "allowed",
+            "tuition_cap_difference",
+            "no_double_support",
+            "exclude_if_other_coverage",
+            "exclude_if_received",
+            "living_cap",
+            "other"
+          ]
         },
         "min_ratio": {
-          "type": "number"
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "min_ratio",
-        "evidence"
-      ],
-      "additionalProperties": false,
-      "description": "타장학 수혜 비율이 min_ratio 이상이면 제외 (1.0 = 전액)"
-    },
-    "ExcludeIfReceivedRule": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "exclude_if_received"
+          "type": "number",
+          "description": "exclude_if_other_coverage: 0~1 (1 = 전액)"
         },
         "names": {
           "type": "array",
           "items": {
             "type": "string"
-          }
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "names",
-        "evidence"
-      ],
-      "additionalProperties": false,
-      "description": "해당 장학금 수혜자 제외"
-    },
-    "NoDoubleSupportRule": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "no_double_support"
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "evidence"
-      ],
-      "additionalProperties": false,
-      "description": "등록금 초과 이중지원 제외"
-    },
-    "LivingCapRule": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "living_cap"
+          },
+          "description": "exclude_if_received: 장학금 이름"
         },
         "max_krw": {
-          "type": "integer"
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "max_krw",
-        "evidence"
-      ],
-      "additionalProperties": false,
-      "description": "생활비성 수혜 상한"
-    },
-    "OtherRule": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "other"
+          "type": "integer",
+          "description": "living_cap"
         },
         "text": {
-          "type": "string"
+          "type": "string",
+          "description": "other"
         },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
+        "quote": {
+          "type": "string",
+          "description": "원문에서 한 글자도 바꾸지 않고 복사한 근거 문장"
+        },
+        "source_field": {
+          "type": "string",
+          "description": "근거가 나온 컬럼명(한국장학재단) · body · 첨부파일 이름"
         }
       },
       "required": [
         "type",
-        "text",
-        "evidence"
+        "quote"
       ],
-      "additionalProperties": false,
-      "description": "표현 못 한 중복 규칙 → 확인 필요"
+      "additionalProperties": false
     },
-    "TermBasis": {
-      "type": "string",
-      "enum": [
-        "prev",
-        "prev2",
-        "cumulative",
-        "each_regular",
-        "specific"
-      ]
-    },
-    "Condition": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/EnrollmentCondition"
+    "FlatOverride": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "number"
         },
-        {
-          "$ref": "#/$defs/GradeLevelCondition"
+        "max": {
+          "type": "number"
         },
-        {
-          "$ref": "#/$defs/CompletedSemestersCondition"
-        },
-        {
-          "$ref": "#/$defs/DepartmentCondition"
-        },
-        {
-          "$ref": "#/$defs/GpaCondition"
-        },
-        {
-          "$ref": "#/$defs/PercentileScoreCondition"
-        },
-        {
-          "$ref": "#/$defs/CreditsCondition"
-        },
-        {
-          "$ref": "#/$defs/IncomeCondition"
-        },
-        {
-          "$ref": "#/$defs/SpecialStatusCondition"
-        },
-        {
-          "$ref": "#/$defs/ResidenceCondition"
-        },
-        {
-          "$ref": "#/$defs/AgeCondition"
-        },
-        {
-          "$ref": "#/$defs/UniversityCondition"
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
         }
-      ]
+      },
+      "required": [],
+      "additionalProperties": false,
+      "description": "예외 = 기준값 덮어쓰기. 그 조건 타입의 기준값 필드만 쓴다 (학점·평점·점수 min / 학년 values / 소득 max / 학기·나이 min·max)"
     },
-    "EnrollmentCondition": {
+    "FlatMember": {
       "type": "object",
       "properties": {
         "type": {
-          "const": "enrollment"
+          "type": "string",
+          "enum": [
+            "enrollment",
+            "grade_level",
+            "completed_semesters",
+            "department",
+            "gpa",
+            "percentile_score",
+            "credits",
+            "income",
+            "special_status",
+            "residence",
+            "age",
+            "university"
+          ]
         },
-        "statuses": {
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "grade_level: 학년 목록"
+        },
+        "min": {
+          "type": "number",
+          "description": "gpa·percentile_score·credits·completed_semesters·age"
+        },
+        "max": {
+          "type": "number",
+          "description": "income·completed_semesters·age"
+        },
+        "term": {
+          "type": "string",
+          "enum": [
+            "prev",
+            "prev2",
+            "cumulative",
+            "each_regular",
+            "specific"
+          ],
+          "description": "gpa·percentile_score·credits의 기준 학기"
+        },
+        "year": {
+          "type": "integer",
+          "description": "term = specific일 때만"
+        },
+        "semester": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ],
+          "description": "term = specific일 때만"
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "current",
+            "next_term",
+            "kosaf_bracket",
+            "median_income_pct",
+            "student",
+            "guardian",
+            "high_school",
+            "all",
+            "graded_only"
+          ],
+          "description": "grade_level: current·next_term / income: kosaf_bracket·median_income_pct / residence: student·guardian·high_school / credits: all·graded_only"
+        },
+        "tags": {
           "type": "array",
           "items": {
             "type": "string",
@@ -492,286 +331,7 @@
               "enrolled",
               "on_leave",
               "graduating",
-              "exceeded_term"
-            ]
-          }
-        },
-        "within_regular_semesters": {
-          "type": "boolean"
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "statuses",
-        "evidence"
-      ],
-      "additionalProperties": false
-    },
-    "GradeLevelCondition": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "grade_level"
-        },
-        "values": {
-          "type": "array",
-          "items": {
-            "type": "integer"
-          }
-        },
-        "basis": {
-          "type": "string",
-          "enum": [
-            "current",
-            "next_term"
-          ]
-        },
-        "overrides": {
-          "$ref": "#/$defs/ValuesOverrides"
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "values",
-        "basis",
-        "evidence"
-      ],
-      "additionalProperties": false
-    },
-    "CompletedSemestersCondition": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "completed_semesters"
-        },
-        "min": {
-          "type": "integer"
-        },
-        "max": {
-          "type": "integer"
-        },
-        "overrides": {
-          "$ref": "#/$defs/MinMaxOverrides"
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "evidence"
-      ],
-      "additionalProperties": false
-    },
-    "DepartmentCondition": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "department"
-        },
-        "include": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "data/departments.json 의 학과 코드"
-        },
-        "fields": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
-              "humanities",
-              "social",
-              "natural",
-              "engineering",
-              "arts_sports",
-              "medical",
-              "education"
-            ]
-          }
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "evidence"
-      ],
-      "additionalProperties": false
-    },
-    "GpaCondition": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "gpa"
-        },
-        "min": {
-          "type": "number"
-        },
-        "scale": {
-          "const": 4.5
-        },
-        "term": {
-          "$ref": "#/$defs/TermBasis"
-        },
-        "year": {
-          "type": "integer"
-        },
-        "semester": {
-          "type": "integer",
-          "enum": [
-            1,
-            2
-          ]
-        },
-        "overrides": {
-          "$ref": "#/$defs/MinOverrides"
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "min",
-        "scale",
-        "term",
-        "evidence"
-      ],
-      "additionalProperties": false
-    },
-    "PercentileScoreCondition": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "percentile_score"
-        },
-        "min": {
-          "type": "number"
-        },
-        "term": {
-          "$ref": "#/$defs/TermBasis"
-        },
-        "year": {
-          "type": "integer"
-        },
-        "semester": {
-          "type": "integer",
-          "enum": [
-            1,
-            2
-          ]
-        },
-        "overrides": {
-          "$ref": "#/$defs/MinOverrides"
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "min",
-        "term",
-        "evidence"
-      ],
-      "additionalProperties": false
-    },
-    "CreditsCondition": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "credits"
-        },
-        "min": {
-          "type": "number"
-        },
-        "scope": {
-          "type": "string",
-          "enum": [
-            "all",
-            "graded_only"
-          ]
-        },
-        "term": {
-          "$ref": "#/$defs/TermBasis"
-        },
-        "year": {
-          "type": "integer"
-        },
-        "semester": {
-          "type": "integer",
-          "enum": [
-            1,
-            2
-          ]
-        },
-        "overrides": {
-          "$ref": "#/$defs/MinOverrides"
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "min",
-        "scope",
-        "term",
-        "evidence"
-      ],
-      "additionalProperties": false
-    },
-    "IncomeCondition": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "income"
-        },
-        "basis": {
-          "type": "string",
-          "enum": [
-            "kosaf_bracket",
-            "median_income_pct"
-          ]
-        },
-        "max": {
-          "type": "number"
-        },
-        "overrides": {
-          "$ref": "#/$defs/MaxOverrides"
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "basis",
-        "max",
-        "evidence"
-      ],
-      "additionalProperties": false
-    },
-    "SpecialStatusCondition": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "special_status"
-        },
-        "any_of": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
+              "exceeded_term",
               "disabled",
               "veteran_family",
               "basic_livelihood",
@@ -780,293 +340,253 @@
               "single_parent",
               "north_korean_defector",
               "foreign_student",
-              "orphan_or_facility"
-            ]
-          }
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "any_of",
-        "evidence"
-      ],
-      "additionalProperties": false
-    },
-    "Region": {
-      "type": "object",
-      "properties": {
-        "sido": {
-          "type": "string"
-        },
-        "sigungu": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "sido"
-      ],
-      "additionalProperties": false
-    },
-    "ResidenceCondition": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "residence"
-        },
-        "regions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Region"
-          }
-        },
-        "basis": {
-          "type": "string",
-          "enum": [
-            "student",
-            "guardian",
-            "high_school"
-          ]
-        },
-        "min_years": {
-          "type": "number"
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "regions",
-        "basis",
-        "evidence"
-      ],
-      "additionalProperties": false
-    },
-    "AgeCondition": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "age"
-        },
-        "min": {
-          "type": "integer"
-        },
-        "max": {
-          "type": "integer"
-        },
-        "overrides": {
-          "$ref": "#/$defs/MinMaxOverrides"
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "type",
-        "evidence"
-      ],
-      "additionalProperties": false
-    },
-    "UniversityCondition": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "university"
-        },
-        "types": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
+              "orphan_or_facility",
+              "humanities",
+              "social",
+              "natural",
+              "engineering",
+              "arts_sports",
+              "medical",
+              "education",
               "four_year",
               "junior_college",
               "graduate",
               "cyber"
             ]
-          }
+          },
+          "description": "enrollment: 재학 상태 / special_status: 특수 자격 / department: 계열 / university: 대학 유형"
         },
-        "regions": {
+        "within_regular_semesters": {
+          "type": "boolean",
+          "description": "enrollment만"
+        },
+        "names": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "department: 학과 코드 / university: 시도 / residence: \"시도\" 또는 \"시도 시군구\""
         },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
+        "min_years": {
+          "type": "number",
+          "description": "residence만"
+        },
+        "overrides_final_year": {
+          "$ref": "#/$defs/FlatOverride"
+        },
+        "overrides_five_year": {
+          "$ref": "#/$defs/FlatOverride"
+        },
+        "quote": {
+          "type": "string",
+          "description": "원문에서 한 글자도 바꾸지 않고 복사한 근거 문장"
+        },
+        "source_field": {
+          "type": "string",
+          "description": "근거가 나온 컬럼명(한국장학재단) · body · 첨부파일 이름"
         }
       },
       "required": [
         "type",
-        "evidence"
-      ],
-      "additionalProperties": false
-    },
-    "AnyOf": {
-      "type": "object",
-      "properties": {
-        "any_of": {
-          "type": "array",
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/Condition"
-            }
-          }
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "any_of",
-        "evidence"
+        "quote"
       ],
       "additionalProperties": false,
-      "description": "OR 묶음 (한 단계만). 그룹 안은 AND, 그룹 원소는 Condition만"
+      "description": "OR 묶음 안의 조건 (any_of 불가). 값 필드는 type에 해당하는 것만 채운다"
     },
-    "SelfCheck": {
+    "FlatCondition": {
       "type": "object",
       "properties": {
-        "text": {
-          "type": "string"
-        },
-        "evidence": {
-          "$ref": "#/$defs/Evidence"
-        }
-      },
-      "required": [
-        "text",
-        "evidence"
-      ],
-      "additionalProperties": false
-    },
-    "Unparsed": {
-      "type": "object",
-      "properties": {
-        "text": {
-          "type": "string"
-        },
-        "evidence": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Evidence"
-            },
-            {
-              "type": "null"
-            }
+        "type": {
+          "type": "string",
+          "enum": [
+            "enrollment",
+            "grade_level",
+            "completed_semesters",
+            "department",
+            "gpa",
+            "percentile_score",
+            "credits",
+            "income",
+            "special_status",
+            "residence",
+            "age",
+            "university",
+            "any_of"
           ]
-        }
-      },
-      "required": [
-        "text",
-        "evidence"
-      ],
-      "additionalProperties": false
-    },
-    "ValuesOverride": {
-      "type": "object",
-      "properties": {
+        },
         "values": {
           "type": "array",
           "items": {
             "type": "integer"
-          }
-        }
-      },
-      "required": [],
-      "additionalProperties": false
-    },
-    "ValuesOverrides": {
-      "type": "object",
-      "properties": {
-        "final_year": {
-          "$ref": "#/$defs/ValuesOverride"
+          },
+          "description": "grade_level: 학년 목록"
         },
-        "five_year": {
-          "$ref": "#/$defs/ValuesOverride"
-        }
-      },
-      "required": [],
-      "additionalProperties": false,
-      "description": "예외 = 기준값 덮어쓰기. final_year: 학생이 최종학년일 때, five_year: 학생 주전공 학과의 수업연한(departments.json program_years)이 5년일 때"
-    },
-    "MinOverride": {
-      "type": "object",
-      "properties": {
         "min": {
-          "type": "number"
-        }
-      },
-      "required": [],
-      "additionalProperties": false
-    },
-    "MinOverrides": {
-      "type": "object",
-      "properties": {
-        "final_year": {
-          "$ref": "#/$defs/MinOverride"
-        },
-        "five_year": {
-          "$ref": "#/$defs/MinOverride"
-        }
-      },
-      "required": [],
-      "additionalProperties": false,
-      "description": "예외 = 기준값 덮어쓰기. final_year: 학생이 최종학년일 때, five_year: 학생 주전공 학과의 수업연한(departments.json program_years)이 5년일 때"
-    },
-    "MinMaxOverride": {
-      "type": "object",
-      "properties": {
-        "min": {
-          "type": "number"
+          "type": "number",
+          "description": "gpa·percentile_score·credits·completed_semesters·age"
         },
         "max": {
-          "type": "number"
+          "type": "number",
+          "description": "income·completed_semesters·age"
+        },
+        "term": {
+          "type": "string",
+          "enum": [
+            "prev",
+            "prev2",
+            "cumulative",
+            "each_regular",
+            "specific"
+          ],
+          "description": "gpa·percentile_score·credits의 기준 학기"
+        },
+        "year": {
+          "type": "integer",
+          "description": "term = specific일 때만"
+        },
+        "semester": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ],
+          "description": "term = specific일 때만"
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "current",
+            "next_term",
+            "kosaf_bracket",
+            "median_income_pct",
+            "student",
+            "guardian",
+            "high_school",
+            "all",
+            "graded_only"
+          ],
+          "description": "grade_level: current·next_term / income: kosaf_bracket·median_income_pct / residence: student·guardian·high_school / credits: all·graded_only"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "enrolled",
+              "on_leave",
+              "graduating",
+              "exceeded_term",
+              "disabled",
+              "veteran_family",
+              "basic_livelihood",
+              "near_poverty",
+              "multicultural",
+              "single_parent",
+              "north_korean_defector",
+              "foreign_student",
+              "orphan_or_facility",
+              "humanities",
+              "social",
+              "natural",
+              "engineering",
+              "arts_sports",
+              "medical",
+              "education",
+              "four_year",
+              "junior_college",
+              "graduate",
+              "cyber"
+            ]
+          },
+          "description": "enrollment: 재학 상태 / special_status: 특수 자격 / department: 계열 / university: 대학 유형"
+        },
+        "within_regular_semesters": {
+          "type": "boolean",
+          "description": "enrollment만"
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "department: 학과 코드 / university: 시도 / residence: \"시도\" 또는 \"시도 시군구\""
+        },
+        "min_years": {
+          "type": "number",
+          "description": "residence만"
+        },
+        "overrides_final_year": {
+          "$ref": "#/$defs/FlatOverride"
+        },
+        "overrides_five_year": {
+          "$ref": "#/$defs/FlatOverride"
+        },
+        "quote": {
+          "type": "string",
+          "description": "원문에서 한 글자도 바꾸지 않고 복사한 근거 문장"
+        },
+        "source_field": {
+          "type": "string",
+          "description": "근거가 나온 컬럼명(한국장학재단) · body · 첨부파일 이름"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/FlatMember"
+            }
+          },
+          "description": "type = any_of만: OR 그룹 목록 (그룹 안은 AND)"
         }
       },
-      "required": [],
+      "required": [
+        "type",
+        "quote"
+      ],
+      "additionalProperties": false,
+      "description": "조건 하나 (전부 AND). 값 필드는 type에 해당하는 것만 채운다. OR 묶음은 type = any_of + groups"
+    },
+    "FlatSelfCheck": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "quote": {
+          "type": "string",
+          "description": "원문에서 한 글자도 바꾸지 않고 복사한 근거 문장"
+        },
+        "source_field": {
+          "type": "string",
+          "description": "근거가 나온 컬럼명(한국장학재단) · body · 첨부파일 이름"
+        }
+      },
+      "required": [
+        "text",
+        "quote"
+      ],
       "additionalProperties": false
     },
-    "MinMaxOverrides": {
+    "FlatUnparsed": {
       "type": "object",
       "properties": {
-        "final_year": {
-          "$ref": "#/$defs/MinMaxOverride"
+        "text": {
+          "type": "string"
         },
-        "five_year": {
-          "$ref": "#/$defs/MinMaxOverride"
+        "quote": {
+          "type": "string",
+          "description": "원문에서 한 글자도 바꾸지 않고 복사한 근거 문장 (찾지 못하면 생략)"
+        },
+        "source_field": {
+          "type": "string",
+          "description": "근거가 나온 컬럼명(한국장학재단) · body · 첨부파일 이름"
         }
       },
-      "required": [],
-      "additionalProperties": false,
-      "description": "예외 = 기준값 덮어쓰기. final_year: 학생이 최종학년일 때, five_year: 학생 주전공 학과의 수업연한(departments.json program_years)이 5년일 때"
-    },
-    "MaxOverride": {
-      "type": "object",
-      "properties": {
-        "max": {
-          "type": "number"
-        }
-      },
-      "required": [],
+      "required": [
+        "text"
+      ],
       "additionalProperties": false
-    },
-    "MaxOverrides": {
-      "type": "object",
-      "properties": {
-        "final_year": {
-          "$ref": "#/$defs/MaxOverride"
-        },
-        "five_year": {
-          "$ref": "#/$defs/MaxOverride"
-        }
-      },
-      "required": [],
-      "additionalProperties": false,
-      "description": "예외 = 기준값 덮어쓰기. final_year: 학생이 최종학년일 때, five_year: 학생 주전공 학과의 수업연한(departments.json program_years)이 5년일 때"
     }
   }
 }
