@@ -98,12 +98,11 @@ def cmd_reapply(args) -> int:
     changed = 0
     for f in sorted(args.pred.glob("*.json")):
         doc = json.loads(f.read_text(encoding="utf-8"))
-        if f.name != "_run.json" and isinstance(doc, dict):
-            if drop_all_field_departments(doc):
-                changed += 1
-                errs = validate("eligibility", doc)
-                if errs:
-                    print(f"{f.name}: 정규화 뒤 스키마 오류 {errs[:1]}", file=sys.stderr)
+        if f.name != "_run.json" and isinstance(doc, dict) and drop_all_field_departments(doc):
+            changed += 1
+            errs = validate("eligibility", doc)
+            if errs:
+                print(f"{f.name}: 정규화 뒤 스키마 오류 {errs[:1]}", file=sys.stderr)
         (args.out / f.name).write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"재적용: {changed}건 변경 → {args.out}")
     return 0
