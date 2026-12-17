@@ -70,8 +70,9 @@ class FakeBatches:
     def __init__(self):
         self.requests = None
 
-    def create(self, requests):
+    def create(self, requests, **kw):
         self.requests = requests
+        self.kw = kw
         return NS(id="msgbatch_x")
 
     def retrieve(self, bid):
@@ -169,3 +170,20 @@ def test_estimate_run():
     assert abs(batch.cost_usd - est.cost_usd / 2) < 1e-9
     assert estimate_run(notices * 2, batch=False).cost_usd > est.cost_usd
     assert estimate_tokens("가나다") == 3 and estimate_tokens("") == 0
+
+
+def test_sdk_is_built_with_one_retry_and_explicit_timeout(monkeypatch):
+    """재시도 폭주·무한 대기 방지: max_retries=1, 일반 호출 timeout 120초 (배치 제출만 더 길게)."""
+    import anthropic
+
+    seen = {}
+
+    def fake_ctor(**kw):
+        seen.update(kw)
+        return NS(messages=FakeMessages())
+
+    monkeypatch.setattr(anthropic, "Anthropic", fake_ctor)
+    client = AnthropicClient(api_key="sk-test-not-real")
+    assert seen["max_retries"] == 1 and seen["timeout"] == 120.0
+    client.submit_batch([sample_notice("n1")])
+    assert client.sdk.messages.batches.kw["timeout"] > 120

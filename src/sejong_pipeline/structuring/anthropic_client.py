@@ -19,6 +19,10 @@ from sejong_pipeline.structuring.llm_schema import load_llm_schema
 from sejong_pipeline.structuring.prompt import build_user_message, system_blocks
 from sejong_pipeline.structuring.types import LlmResult, LlmUsage, Notice
 
+REQUEST_TIMEOUT_SECONDS = 120.0  # 일반 호출 (무한 대기 방지)
+BATCH_SUBMIT_TIMEOUT_SECONDS = 600.0  # 배치 제출은 요청 본문이 커서 더 길게
+MAX_RETRIES = 1  # SDK 기본(2회)보다 줄여 실패 때 재시도 폭주·중복 과금을 막는다
+
 EFFORT = "low"  # 추출 작업이라 생각 토큰을 줄인다. 정확도가 모자라면 medium (structuring.md)
 
 
@@ -57,7 +61,8 @@ class AnthropicClient:
         if sdk is None:
             import anthropic  # 실제 클라이언트가 필요할 때만 불러온다
 
-            sdk = anthropic.Anthropic(api_key=api_key)
+            sdk = anthropic.Anthropic(api_key=api_key, max_retries=MAX_RETRIES,
+                                  timeout=REQUEST_TIMEOUT_SECONDS)
         self.sdk = sdk
         self._schema = load_llm_schema()
 
@@ -67,7 +72,8 @@ class AnthropicClient:
     # --- Message Batches (50% 할인) ---
     def submit_batch(self, notices: list[Notice]) -> str:
         batch = self.sdk.messages.batches.create(requests=[
-            {"custom_id": n.id, "params": build_params(n, self._schema)} for n in notices])
+            {"custom_id": n.id, "params": build_params(n, self._schema)} for n in notices],
+            timeout=BATCH_SUBMIT_TIMEOUT_SECONDS)
         return batch.id
 
     def batch_status(self, batch_id: str) -> str:
