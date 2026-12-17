@@ -35,3 +35,11 @@ def test_unknown_codes_in_record():
                       "evidence": {"quote": "z"}}]],
          "evidence": {"quote": "w"}}]}
     assert sorted(unknown_department_codes(rec)) == ["nope", "zzz"]
+
+
+def test_program_years():
+    deps = load_departments()
+    assert all(d.program_years in (4, 5) for d in deps.values())
+    assert deps["architecture"].program_years == 5
+    assert deps["architectural_engineering"].program_years == 4
+    assert deps["computer_science"].program_years == 4

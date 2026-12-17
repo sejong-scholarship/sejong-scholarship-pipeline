@@ -15,6 +15,7 @@ class Department:
     name: str
     college: str
     field: str | None
+    program_years: int  # 수업연한 (4 또는 5). 5면 조건의 overrides.five_year 적용
     aliases: tuple[str, ...]
 
 
@@ -29,7 +30,7 @@ def load_departments() -> dict[str, Department]:
     deps: dict[str, Department] = {}
     for item in raw:
         dep = Department(item["code"], item["name"], item["college"], item["field"],
-                         tuple(item["aliases"]))
+                         item["program_years"], tuple(item["aliases"]))
         if dep.code in deps:
             raise ValueError(f"학과 코드 중복: {dep.code}")
         deps[dep.code] = dep

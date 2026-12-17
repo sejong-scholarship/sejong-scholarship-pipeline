@@ -67,7 +67,8 @@
       "type": "grade_level",
       "values": [3],
       "basis": "next_term",
-      "evidence": { "quote": "2027학년도 3학년 1학기 진학예정인 재학생" }
+      "overrides": { "five_year": { "values": [4] } },
+      "evidence": { "quote": "2027학년도 3학년 1학기 진학예정인 재학생 (5년제는 4학년 1학기 진급예정인 자)" }
     },
     {
       "type": "credits",
@@ -86,12 +87,7 @@
   "self_checks": [
     { "text": "학칙에 의한 징계사실 없음", "evidence": { "quote": "학칙에 의한 징계사실이 없는 자" } }
   ],
-  "unparsed": [
-    {
-      "text": "5년제 학과는 2027학년도 4학년 1학기 진급예정인 자 (학과 수업연한 정보가 없어 정형화하지 못함)",
-      "evidence": { "quote": "(5년제는 4학년 1학기 진급예정인 자)" }
-    }
-  ],
+  "unparsed": [],
   "documents": [
     "장학생지원서",
     "지도교수추천서",

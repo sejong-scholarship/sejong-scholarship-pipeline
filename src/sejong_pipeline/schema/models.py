@@ -183,21 +183,6 @@ class TermBasis(StrEnum):
     specific = 'specific'
 
 
-class FinalYear(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    min: Annotated[float | None, Field(ge=0.0)] = None
-    max: Annotated[float | None, Field(ge=0.0)] = None
-
-
-class Overrides(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    final_year: FinalYear | None = None
-
-
 class Status(StrEnum):
     enrolled = 'enrolled'
     on_leave = 'on_leave'
@@ -212,7 +197,6 @@ class EnrollmentCondition(BaseModel):
     type: Literal['enrollment']
     statuses: Annotated[list[Status], Field(min_length=1)]
     within_regular_semesters: bool | None = None
-    overrides: Overrides | None = None
     evidence: Evidence
 
 
@@ -223,28 +207,6 @@ class Value(RootModel[int]):
 class Basis(StrEnum):
     current = 'current'
     next_term = 'next_term'
-
-
-class GradeLevelCondition(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    type: Literal['grade_level']
-    values: Annotated[list[Value], Field(min_length=1)]
-    basis: Basis
-    overrides: Overrides | None = None
-    evidence: Evidence
-
-
-class CompletedSemestersCondition(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    type: Literal['completed_semesters']
-    min: Annotated[int | None, Field(ge=0)] = None
-    max: Annotated[int | None, Field(ge=0)] = None
-    overrides: Overrides | None = None
-    evidence: Evidence
 
 
 class IncludeItem(RootModel[str]):
@@ -271,34 +233,6 @@ class DepartmentCondition(BaseModel):
         Field(description='data/departments.json 의 학과 코드', min_length=1),
     ] = None
     fields: Annotated[list[FieldModel] | None, Field(min_length=1)] = None
-    overrides: Overrides | None = None
-    evidence: Evidence
-
-
-class GpaCondition(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    type: Literal['gpa']
-    min: Annotated[float, Field(ge=0.0, le=4.5)]
-    scale: float
-    term: TermBasis
-    year: Annotated[int | None, Field(ge=2000)] = None
-    semester: Semester | None = None
-    overrides: Overrides | None = None
-    evidence: Evidence
-
-
-class PercentileScoreCondition(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    type: Literal['percentile_score']
-    min: Annotated[float, Field(ge=0.0, le=100.0)]
-    term: TermBasis
-    year: Annotated[int | None, Field(ge=2000)] = None
-    semester: Semester | None = None
-    overrides: Overrides | None = None
     evidence: Evidence
 
 
@@ -307,34 +241,9 @@ class Scope(StrEnum):
     graded_only = 'graded_only'
 
 
-class CreditsCondition(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    type: Literal['credits']
-    min: Annotated[float, Field(ge=0.0)]
-    scope: Scope
-    term: TermBasis
-    year: Annotated[int | None, Field(ge=2000)] = None
-    semester: Semester | None = None
-    overrides: Overrides | None = None
-    evidence: Evidence
-
-
 class Basis1(StrEnum):
     kosaf_bracket = 'kosaf_bracket'
     median_income_pct = 'median_income_pct'
-
-
-class IncomeCondition(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    type: Literal['income']
-    basis: Basis1
-    max: Annotated[float, Field(ge=0.0)]
-    overrides: Overrides | None = None
-    evidence: Evidence
 
 
 class AnyOfEnum(StrEnum):
@@ -355,7 +264,6 @@ class SpecialStatusCondition(BaseModel):
     )
     type: Literal['special_status']
     any_of: Annotated[list[AnyOfEnum], Field(min_length=1)]
-    overrides: Overrides | None = None
     evidence: Evidence
 
 
@@ -381,18 +289,6 @@ class ResidenceCondition(BaseModel):
     regions: Annotated[list[Region], Field(min_length=1)]
     basis: Basis2
     min_years: Annotated[float | None, Field(ge=0.0)] = None
-    overrides: Overrides | None = None
-    evidence: Evidence
-
-
-class AgeCondition(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    type: Literal['age']
-    min: Annotated[int | None, Field(ge=0)] = None
-    max: Annotated[int | None, Field(ge=0)] = None
-    overrides: Overrides | None = None
     evidence: Evidence
 
 
@@ -414,7 +310,6 @@ class UniversityCondition(BaseModel):
     type: Literal['university']
     types: Annotated[list[Type1] | None, Field(min_length=1)] = None
     regions: Annotated[list[Region1] | None, Field(min_length=1)] = None
-    overrides: Overrides | None = None
     evidence: Evidence
 
 
@@ -432,6 +327,67 @@ class Unparsed(BaseModel):
     )
     text: Annotated[str, Field(min_length=1)]
     evidence: Evidence | None
+
+
+class ValuesOverride(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    values: Annotated[list[Value] | None, Field(min_length=1)] = None
+
+
+class ValuesOverrides(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    final_year: ValuesOverride | None = None
+    five_year: ValuesOverride | None = None
+
+
+class MinOverride(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    min: Annotated[float | None, Field(ge=0.0)] = None
+
+
+class MinOverrides(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    final_year: MinOverride | None = None
+    five_year: MinOverride | None = None
+
+
+class MinMaxOverride(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    min: Annotated[float | None, Field(ge=0.0)] = None
+    max: Annotated[float | None, Field(ge=0.0)] = None
+
+
+class MinMaxOverrides(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    final_year: MinMaxOverride | None = None
+    five_year: MinMaxOverride | None = None
+
+
+class MaxOverride(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    max: Annotated[float | None, Field(ge=0.0)] = None
+
+
+class MaxOverrides(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    final_year: MaxOverride | None = None
+    five_year: MaxOverride | None = None
 
 
 class DuplicateRule(
@@ -454,6 +410,102 @@ class DuplicateRule(
         | LivingCapRule
         | OtherRule
     )
+
+
+class GradeLevelCondition(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    type: Literal['grade_level']
+    values: Annotated[list[Value], Field(min_length=1)]
+    basis: Basis
+    overrides: ValuesOverrides | None = None
+    evidence: Evidence
+
+
+class CompletedSemestersCondition(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    type: Literal['completed_semesters']
+    min: Annotated[int | None, Field(ge=0)] = None
+    max: Annotated[int | None, Field(ge=0)] = None
+    overrides: MinMaxOverrides | None = None
+    evidence: Evidence
+
+
+class GpaCondition(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    type: Literal['gpa']
+    min: Annotated[float, Field(ge=0.0, le=4.5)]
+    scale: float
+    term: TermBasis
+    year: Annotated[int | None, Field(ge=2000)] = None
+    semester: Semester | None = None
+    overrides: MinOverrides | None = None
+    evidence: Evidence
+
+
+class PercentileScoreCondition(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    type: Literal['percentile_score']
+    min: Annotated[float, Field(ge=0.0, le=100.0)]
+    term: TermBasis
+    year: Annotated[int | None, Field(ge=2000)] = None
+    semester: Semester | None = None
+    overrides: MinOverrides | None = None
+    evidence: Evidence
+
+
+class CreditsCondition(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    type: Literal['credits']
+    min: Annotated[float, Field(ge=0.0)]
+    scope: Scope
+    term: TermBasis
+    year: Annotated[int | None, Field(ge=2000)] = None
+    semester: Semester | None = None
+    overrides: MinOverrides | None = None
+    evidence: Evidence
+
+
+class IncomeCondition(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    type: Literal['income']
+    basis: Basis1
+    max: Annotated[float, Field(ge=0.0)]
+    overrides: MaxOverrides | None = None
+    evidence: Evidence
+
+
+class AgeCondition(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    type: Literal['age']
+    min: Annotated[int | None, Field(ge=0)] = None
+    max: Annotated[int | None, Field(ge=0)] = None
+    overrides: MinMaxOverrides | None = None
+    evidence: Evidence
+
+
+class Track(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    name: Annotated[str | None, Field(min_length=1)] = None
+    amount: Amount
+    nature: Nature
+    duplicate_rules: list[DuplicateRule]
+    evidence: Evidence
 
 
 class Condition(
@@ -497,17 +549,6 @@ class AnyOf(BaseModel):
         extra='forbid',
     )
     any_of: Annotated[list[AnyOfItem], Field(min_length=2)]
-    evidence: Evidence
-
-
-class Track(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    name: Annotated[str | None, Field(min_length=1)] = None
-    amount: Amount
-    nature: Nature
-    duplicate_rules: list[DuplicateRule]
     evidence: Evidence
 
 

@@ -67,9 +67,30 @@ def test_specific_term_requires_year_semester():
     assert validate("eligibility", doc) != []
 
 
-def test_overrides_only_final_year():
+def test_overrides_only_final_year_and_five_year():
     doc = load("merit-improvement-2026-2.json")
+    doc["conditions"][1]["overrides"] = {"transfer": {"min": 12}}
+    assert validate("eligibility", doc) != []
     doc["conditions"][1]["overrides"] = {"five_year": {"min": 12}}
+    assert validate("eligibility", doc) == []
+
+
+def test_grade_level_five_year_override():
+    doc = load("leader-foundation-2027.json")
+    cond = next(c for c in doc["conditions"] if c.get("type") == "grade_level")
+    assert cond["overrides"] == {"five_year": {"values": [4]}}
+    assert validate("eligibility", doc) == []
+
+
+@pytest.mark.parametrize("cond, overrides", [
+    ({"type": "grade_level", "values": [3], "basis": "current"}, {"five_year": {"min": 4}}),
+    ({"type": "credits", "term": "prev", "min": 15, "scope": "all"},
+     {"final_year": {"values": [4]}}),
+    ({"type": "enrollment", "statuses": ["enrolled"]}, {"final_year": {"statuses": ["on_leave"]}}),
+])
+def test_override_fields_match_condition_type(cond, overrides):
+    doc = load("merit-improvement-2026-2.json")
+    doc["conditions"].append({**cond, "overrides": overrides, "evidence": {"quote": "x"}})
     assert validate("eligibility", doc) != []
 
 
