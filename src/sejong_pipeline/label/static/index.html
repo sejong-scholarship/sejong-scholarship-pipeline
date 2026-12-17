@@ -71,15 +71,20 @@ details ul { margin:4px 0; padding-left:18px; }
 .mute { color:var(--mute); font-size:12px; }
 #status { font-size:12px; color:var(--mute); }
 #banner { background:#fff3dd; color:var(--warn); border-bottom:1px solid #f0d8a0; padding:5px 14px; font-weight:600; }
+.mbadge { font-size:12px; font-weight:600; padding:2px 8px; border-radius:10px; border:1px solid var(--line); }
+.mbadge.pilot { background:#e9efff; color:#2a4fb0; border-color:#9fb6f2; }
+.mbadge.final { background:#fff3dd; color:var(--warn); border-color:#f0d8a0; }
 #banner[hidden] { display:none; }
 </style>
 </head>
 <body>
 <header>
   <h1>정답셋 라벨링</h1>
+  <span id="modebadge" class="mbadge"></span>
   <span id="progress"></span>
   <span class="grow"></span>
-  <label>라벨러 <input id="labeler" size="10" placeholder="이름"></label>
+  <label>라벨러 <input id="labeler" size="10" placeholder="이름" maxlength="20" list="labelers" autocomplete="off"></label>
+  <datalist id="labelers"></datalist>
   <span id="outdir" class="mute"></span>
 </header>
 <div id="banner" hidden></div>
@@ -95,6 +100,6 @@ details ul { margin:4px 0; padding-left:18px; }
   <section id="center" class="col"><pre id="text">왼쪽에서 공고를 고르세요.</pre></section>
   <section id="right" class="col"><div id="form"></div></section>
 </main>
-<script src="/app.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

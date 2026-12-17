@@ -31,6 +31,7 @@
   - 라벨링 도구(`python -m sejong_pipeline.label serve`)와 라벨 형식 `schema/goldset-label.v1.schema.json`(채점 5필드 부분 집합, 자격요건 스키마 `$ref`). **LLM 출력을 라벨에 미리 채우는 기능·외부 네트워크 호출을 넣지 않는다.** 서버는 `127.0.0.1` 전용, 원문 목록(whitelist) 밖 경로 거부, 원문 `.txt`는 쓰지 않고 라벨은 임시 파일 + `os.replace`. 프런트는 `label/static/` 정적 HTML+JS 한 쌍(빌드 도구·새 의존성 없음). 시범 라벨은 `eval/goldset-pilot/<이름>/`(gitignore).
   - 저장은 `PUT {"base_hash", "label"}`: 공고를 열 때 받은 `label_hash`와 지금 파일 해시가 다르면 409(덮어쓰기 방지, 화면에 "다른 곳에서 저장됨 — 다시 불러오기"). 전체 스키마 라벨·깨진 JSON은 읽기 전용(403). `--out`이 `--goldset`과 같으면(공용 폴더) 콘솔·화면에 경고.
   - 채점: 예측 `notice_type != application`은 5필드 오답, 날짜는 KST, `term != specific`이면 `year`·`semester`와 `grade_level.basis`(스키마 §5-1, 결정 사항)는 비교에서 뺀다. 읽지 못한 JSON은 오류(종료 코드 2), 최종 보고는 `eval score --strict`(미완료·깨진 라벨이 있으면 종료 코드 1).
+  - FR 관리자 페이지(`/admin/labeling`)가 이 도구를 iframe으로 띄운다(프록시 `/labeling-tool`, Host는 `127.0.0.1:8765`로 바뀌어 온다). 그래서 **정적 페이지의 요청은 모두 상대 경로**(`api/...`, `app.js`)로 두고 절대 `/api`를 쓰지 않는다. `serve --mode pilot|final`(기본 final): pilot은 요청마다 `?labeler=이름`(한글·영문·숫자·`-_` 1~20자, 정규식 `fullmatch`)으로 `eval/goldset-pilot/<이름>/`를 정하고 그 이름의 라벨만 보이며 목록은 시범 10건(manifest 위에서부터 출처별 5건)뿐. `--out`·`--labeler`는 계속 우선. `--allowed-host`는 Host 허용만 늘리고 바인딩은 127.0.0.1 고정(`--bind` 만들지 않는다). 명령은 README "관리자 페이지에서 쓰기".
   - 서버 테스트는 실제 서버를 임의 포트로 띄워 urllib로 호출한다. 프런트 변경은 헤드리스 브라우저(playwright 등을 레포 밖에 설치)로 한 건 라벨링 → 저장 → 파일 확인까지 직접 보고 스크린샷으로 확인한다.
 
 ## 명령
