@@ -1,0 +1,56 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810768",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810768"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "percentile_score",
+      "term": "specific",
+      "year": 2021,
+      "semester": 1,
+      "min": 85,
+      "evidence": {
+        "quote": "2021-1학기 평균점수 85점(백분위 점수) 이상"
+      }
+    },
+    {
+      "type": "grade_level",
+      "values": [
+        2
+      ],
+      "basis": "next_term",
+      "evidence": {
+        "quote": "2022-1학기 2학년 진학예정인"
+      }
+    },
+    {
+      "type": "department",
+      "fields": [
+        "humanities",
+        "natural"
+      ],
+      "evidence": {
+        "quote": "인문계열 및 자연계열 재학생"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "학생지원과 제출",
+      "end": "2022-01-19T12:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2022년 1월 19일 12시까지"
+      }
+    }
+  ],
+  "none": [
+    "income"
+  ],
+  "note": "판단: '인문계열 및 자연계열'을 원문 그대로 humanities·natural(사회·공학 계열 포함 여부는 원문으로 확정 불가). 판단(§4-9 성적): '학업석차 10% 이내'는 석차 비율이라 표현 불가(unparsed), 함께 AND로 걸린 '2021-1학기 평균점수 85점(백분위)'은 그대로 담. '가정형편이 곤란'은 기준값 없어 income=none."
+}

@@ -1,0 +1,29 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1527"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-08-27",
+      "end": "2026-09-17",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-09-17",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: 효행상이지만 상품구분 장학금·모집기간이 있어 application. 나이(만 11~24세)는 채점 필드 아님."
+}

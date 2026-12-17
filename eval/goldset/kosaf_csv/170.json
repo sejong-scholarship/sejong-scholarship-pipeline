@@ -1,0 +1,29 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "170"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-01-02",
+      "end": "2026-02-04",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-02-04",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: '생활 및 학업 환경이 어려운 저소득층(자녀)'은 기준값 없음 → 소득 none(unparsed). '잔여 학기가 2학기 이상'은 학년 타입 아님(재학 조건)."
+}

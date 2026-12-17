@@ -1,0 +1,29 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "15"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-01-27",
+      "end": "2025-02-17",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2025-02-17",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: '성적이 우수한 자'는 기준값 없음 → 성적 none(unparsed)."
+}

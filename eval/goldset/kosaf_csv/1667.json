@@ -1,0 +1,29 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1667"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-03-23",
+      "end": "2026-04-10",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-04-10",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: '5가지 전형 중 어느 하나'(소득 1~8분위+직전학기 평점 3.0 / 장애인 가정 / 다자녀 / 대학생 2명 이상 / 기초수급) — 다자녀·대학생 2명 이상 가정은 타입으로 표현 불가라 any_of를 달 수 없음 → 성적·소득 none. 학년구분 학부 전체 → 학년 none."
+}

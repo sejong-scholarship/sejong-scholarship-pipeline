@@ -1,0 +1,67 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "892116",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=892116"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "any_of": [
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "disabled"
+            ],
+            "evidence": {
+              "quote": "장애인복지법에 의거 장애등급판정을 받은 학생"
+            }
+          }
+        ],
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "veteran_family",
+              "north_korean_defector"
+            ],
+            "evidence": {
+              "quote": "국가유공자 본인 및 자녀 , 북한이탈주민 본인 및 자녀"
+            }
+          },
+          {
+            "type": "percentile_score",
+            "term": "prev",
+            "min": 70,
+            "evidence": {
+              "quote": "직전학기 백분율 70 점 이상"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "1. 장학종류별 세부사항"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "학생지원과 방문 제출",
+      "start": "2026-09-01",
+      "end": "2026-09-18T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "제출기한 : 2026년 9월 1일(화) ~ 9월 18일(금) 오후4시까지 기한엄수"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단(§4-9 여러 유형): 장애인장학금(성적기준 학사경고 제외만)과 보훈장학금(직전학기 백분율 70점)의 조건이 달라 유형별 any_of로 표현(원문에 '또는'은 없음). 두 유형의 차이(special_status)는 타입으로 표현 가능. 공통 채점 조건 없음."
+}

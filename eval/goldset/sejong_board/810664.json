@@ -1,0 +1,36 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810664",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810664"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "max": 0,
+      "evidence": {
+        "quote": "2020학년 신입생중"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "서류 제출",
+      "start": "2020-03-16",
+      "end": "2020-04-17",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "03.16(월)~04.17(금)까지"
+      }
+    }
+  ],
+  "none": [
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단(§4-9 학년): 본문의 '신입생' → completed_semesters max 0. 판단(§4-9 계속지원): 4개 장학(세종가족·재직자녀·장애인·보훈)의 '성적기준'(직전학기 15학점/평점 2.0/백분율 70 등)은 신입생에게 직전학기가 없어 신청 자격이 아니라 다음 학기 유지 기준으로 보고 grades=none. 여러 유형이지만 유형별 차이(가족 재적·교직원 자녀·장애·보훈)는 채점 필드가 아님."
+}

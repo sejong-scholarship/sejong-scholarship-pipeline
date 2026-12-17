@@ -1,0 +1,28 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "855189",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=855189"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "학생지원과 방문 제출",
+      "end": "2025-09-19T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "제출기한 : 2025년 9월 19일(금) 오후4시까지 기한엄수"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단(§4-9 여러 유형): 장학 5종(세종가족·재직자녀·장애인·보훈·국가고시)의 성적기준이 유형마다 다르고 모든 유형 공통 성적 조건은 없음. 세종가족(가족 재적)·재직자녀(교직원 자녀)·국가고시(시험 합격) 유형의 차이 조건을 타입으로 표현할 수 없어 유형별 any_of를 달지 않고 grades=none. 시작일 없음(마감만)."
+}

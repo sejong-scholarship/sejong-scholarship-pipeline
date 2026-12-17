@@ -1,0 +1,43 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810632",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810632"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "credits",
+      "min": 10,
+      "scope": "all",
+      "term": "prev",
+      "overrides": {
+        "final_year": {
+          "min": 3
+        }
+      },
+      "evidence": {
+        "quote": "직전학기 10학점(최종학년 3학점)이상 취득자"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "학생지원과 방문 제출",
+      "start": "2019-09-02",
+      "end": "2019-10-11",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "신청기간 및 장소 : 2019. 09.02(월) ~ 10.11(금)까지"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "수상 실적 조건·학사경고자 제외는 채점 대상 아님."
+}

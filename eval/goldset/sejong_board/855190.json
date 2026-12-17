@@ -1,0 +1,43 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "855190",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=855190"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "credits",
+      "term": "prev",
+      "min": 10,
+      "scope": "all",
+      "overrides": {
+        "final_year": {
+          "min": 3
+        }
+      },
+      "evidence": {
+        "quote": "직전학기 10학점(직전학기가 최종학년일경우 3학점)이상 취득자"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "학생지원과 방문 제출",
+      "start": "2025-09-01",
+      "end": "2025-10-13T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "제출기한 : 2025년 9월 1일(월) ~ 10월 13일(월) 오후4시까지 기한엄수"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단: '직전학기가 최종학년일경우 3학점'은 final_year 덮어쓰기로 표현."
+}

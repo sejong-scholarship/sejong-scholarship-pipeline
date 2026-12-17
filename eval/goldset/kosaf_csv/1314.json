@@ -1,0 +1,38 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1314"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "percentile_score",
+      "term": "prev",
+      "min": 90,
+      "evidence": {
+        "quote": "재학생은 직전학기 성적이 90점(백분율 환산점수) 이상인 자",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-09-01",
+      "end": "2025-09-19",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2025-09-19",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단: '재학생은 직전학기 성적이 90점(백분율 환산점수) 이상' → percentile_score prev 90. 원문에 신입생 기준은 없어 별도 트랙으로 보지 않음(신입생은 직전학기 없음 → unknown). 학년구분 학부 전체 → 학년 none."
+}

@@ -1,0 +1,46 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1214"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "min": 1,
+      "evidence": {
+        "quote": "신입생/편입생(편입1년생)/대학원생",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "type": "gpa",
+      "term": "each_regular",
+      "min": 3.0,
+      "scale": 4.5,
+      "evidence": {
+        "quote": "각 학기마다 평점 B0이상인 자",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-09-18",
+      "end": "2026-10-16",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-10-16",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "department",
+    "income"
+  ],
+  "note": "판단: 자격제한의 '신입생/편입생(편입1년생)' 제외를 학년 문장으로 보고 completed_semesters min 1 (편입생 제외는 표현 불가). '각 학기마다 평점 B0이상' → gpa each_regular 3.0. 복학생 성적 산정 예외는 달지 않음."
+}

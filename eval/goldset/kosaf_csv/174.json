@@ -1,0 +1,55 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "174"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "min": 2,
+      "max": 4,
+      "evidence": {
+        "quote": "27년 3월 기준 21/22/31 진학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "type": "department",
+      "fields": [
+        "engineering"
+      ],
+      "evidence": {
+        "quote": "공학계열특정학과",
+        "source_field": "학과구분"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 4,
+      "evidence": {
+        "quote": "한국장학재단 소득 분위 4분위 이내",
+        "source_field": "소득기준 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-10-01",
+      "end": "2026-11-04",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-11-04",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grades"
+  ],
+  "note": "판단: '21/22/31 진학생'(2-1·2-2·3-1 진학 = 2~4학기 이수) → §4-9 학년-학기 표기 규칙으로 completed_semesters 2~4 (학년구분 대학3~5학기와 일치). 판단: 지원가능 전공(화학공학·재료공학 등)이 세종대 학과명과 정확히 일치하지 않음 → 계열 engineering만. 판단: '소득 분위 4분위'를 학자금 지원구간 4구간으로."
+}

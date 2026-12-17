@@ -1,0 +1,37 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "95"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "min": 1,
+      "evidence": {
+        "quote": "대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상",
+        "source_field": "학년구분"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-09-28",
+      "end": "2026-10-23",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-10-23",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: 상세내용에 학년 문장 없음 → 학년구분(대학2학기~8학기이상, 신입생만 빠짐)으로 completed_semesters min 1 (§4-9 CSV 학년구분)."
+}

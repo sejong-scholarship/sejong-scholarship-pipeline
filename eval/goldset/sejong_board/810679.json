@@ -1,0 +1,42 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810679",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810679"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "min": 7,
+      "max": 7,
+      "overrides": {
+        "five_year": {
+          "min": 9,
+          "max": 9
+        }
+      },
+      "evidence": {
+        "quote": "최종학기 재학생 (건축학 10학기, 이외학과 8학기 재학생)"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "이메일 제출",
+      "end": "2020-06-05",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "제출날짜 : 2020.06.05.(금)까지"
+      }
+    }
+  ],
+  "none": [
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: '8학기 재학생'(건축학 10학기)=최종학기 → completed_semesters 7(5년제 9)로 표현. 어학 점수 조건은 채점 대상 아님(unparsed)."
+}

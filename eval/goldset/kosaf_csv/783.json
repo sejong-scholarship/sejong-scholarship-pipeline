@@ -1,0 +1,29 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "783"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-04-01",
+      "end": "2026-04-30",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-04-30",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: 기초수급·차상위·한부모 등은 special_status(채점 외)이고 지원구간과 '또는'으로 묶이지 않음 → 소득 none. 학년구분 학부 전체 → 학년 none."
+}

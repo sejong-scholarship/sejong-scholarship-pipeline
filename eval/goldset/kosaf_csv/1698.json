@@ -1,0 +1,61 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1698"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        3,
+        4,
+        5
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "대학교의 경우 3학년 이상 신청가능",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "type": "department",
+      "fields": [
+        "engineering",
+        "natural"
+      ],
+      "evidence": {
+        "quote": "공학계열자연계열특정학과",
+        "source_field": "학과구분"
+      }
+    },
+    {
+      "type": "gpa",
+      "term": "cumulative",
+      "min": 3.0,
+      "scale": 4.5,
+      "evidence": {
+        "quote": "학업성적 평균 B학점 이상",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-06-01",
+      "end": "2026-06-19",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-06-19",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "income"
+  ],
+  "note": "판단: 학년은 특정자격 '3학년 이상'(grade_level [3,4,5], 5는 5년제)으로 달고, 학년구분(대학6학기~8학기이상)은 본문과 어긋나 쓰지 않음. 학과는 기초과학·미래산업 관련 → 세종대 학과로 특정 불가, fields [engineering, natural]. '학업성적 평균'은 학기 표시가 없어 cumulative."
+}

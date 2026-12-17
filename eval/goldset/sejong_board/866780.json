@@ -1,0 +1,36 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "866780",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=866780"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "max": 0,
+      "evidence": {
+        "quote": "2026학년도 신입생"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "학생지원처 방문제출",
+      "start": "2026-05-06",
+      "end": "2026-05-22T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "신청기간 : 2026년 5월 6일(수) ~ 5월 22일(금) 오후 4시까지 기한엄수"
+      }
+    }
+  ],
+  "none": [
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단(§4-9 학년): 본문의 '신입생' → completed_semesters max 0. 다문화·북한이탈·장애 special_status는 채점 타입과 any_of로 묶이지 않아 생략."
+}

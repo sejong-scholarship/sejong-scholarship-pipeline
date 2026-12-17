@@ -1,0 +1,29 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "100"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-02-12",
+      "end": "2026-03-06",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-03-06",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: 성적은 신입생(수능 백분위·고교 성적)/재학생(25학년도 2학기 평점 3.0) 트랙별로 다르고 신입생 트랙은 대학 성적 타입으로 표현 불가 → §4-9 여러 트랙 규칙대로 any_of 달지 않음, 성적 none. 학년구분 학부 전체 + '신입생 또는 재학생' → 학년 none."
+}

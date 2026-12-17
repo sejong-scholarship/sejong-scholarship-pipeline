@@ -1,0 +1,29 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810756",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810756"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "학생지원과 서류 제출",
+      "start": "2021-11-01",
+      "end": "2021-11-19T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2021년 11월 1일(월) ~ 19일(금) 오후 4시까지"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "부모 실직·폐업 요건은 소득 구간 기준이 아니므로 income 아님(unparsed)."
+}
