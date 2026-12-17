@@ -101,7 +101,8 @@ def cmd_reapply(args) -> int:
         if f.name != "_run.json" and isinstance(doc, dict):
             if drop_all_field_departments(doc):
                 changed += 1
-                if errs := validate("eligibility", doc):
+                errs = validate("eligibility", doc)
+                if errs:
                     print(f"{f.name}: 정규화 뒤 스키마 오류 {errs[:1]}", file=sys.stderr)
         (args.out / f.name).write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"재적용: {changed}건 변경 → {args.out}")

@@ -253,3 +253,10 @@ def test_structured_output_env(tmp_path, monkeypatch):
     monkeypatch.delenv(STRUCTURED_ENV)
     env.write_text(f"{STRUCTURED_ENV}=false\n", encoding="utf-8")
     assert structured_output(env) is False
+
+
+def test_prompt_has_labeling_supplement_rules():
+    from sejong_pipeline.structuring.prompt import build_system_prompt
+    text = build_system_prompt()
+    for must in ("학년구분", "`max` 0", "N~5", "직전학년 중 한 학기", "처음 직접 해야 하는", "A+ 4.5"):
+        assert must in text
