@@ -194,7 +194,7 @@ def flat_to_record(flat: dict, source: dict | None = None) -> dict:
 
     for key in ("notice_type", "name", "organization", "category", "apply_route", "track_selection",
                 "selection_note"):
-        if key in flat and flat[key] is not None:
+        if key in flat and _filled(flat[key]):  # 빈 문자열은 키를 뺀다 (선택 필드 minLength 위반 방지)
             rec[key] = flat[key]
     if flat.get("target_year") is not None and flat.get("target_semester") is not None:
         rec["target_term"] = {"year": flat["target_year"], "semester": flat["target_semester"]}
@@ -207,8 +207,16 @@ def flat_to_record(flat: dict, source: dict | None = None) -> dict:
         return out
 
     if "schedule" in flat:
-        rec["schedule"] = [with_evidence(s, ("step", "start", "end", "is_deadline"))
-                           for s in _items(flat["schedule"]) if isinstance(s, dict)]
+        steps = []
+        for s in _items(flat["schedule"]):
+            if not isinstance(s, dict):
+                continue
+            blanked = [k for k in ("start", "end") if k in s and not _filled(s[k])]
+            if len(blanked) == sum(k in s for k in ("start", "end")) and blanked:
+                continue  # 날짜 칸이 모두 빈 값뿐인 단계는 버린다
+            steps.append(with_evidence({k: v for k, v in s.items() if k not in blanked},
+                                       ("step", "start", "end", "is_deadline")))
+        rec["schedule"] = steps
     if "tracks" in flat:
         tracks = []
         for t in _items(flat["tracks"]):
