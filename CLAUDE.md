@@ -13,6 +13,8 @@
   - 수집 CLI(`python -m sejong_pipeline.collect`)는 **사람이 실행한다.** 에이전트는 실행하지 않는다 (`--help`만 가능). 명령·예상 소요는 README "공고 수집".
   - 수집기 테스트는 `tests/fixtures/sejong_board/`의 최소 HTML과 `httpx.MockTransport`만 쓴다. 실제 네트워크 요청은 conftest가 막는다.
   - 첨부 스위치(`SEJONG_ATTACHMENTS_ENABLED`, `--attachments`)는 학교 허가 전 운영 금지, 로컬 개발은 지도교수 승인 범위. 첨부 요청은 세종대 호스트만.
+  - 수집 워커(`python -m sejong_pipeline.worker`, ADR-010)도 세종대에 요청하므로 **사람이 켠다.** 에이전트는 실제 세종대 대상(`sejong_board` 요청이 있는 DB)으로 실행하지 않는다 (`--help`만 가능). 워커 테스트는 가짜 출처(`tests/worker/conftest.py`)와 임시 DB(`sejong_scholarship_worker_test_<랜덤>`, 끝나면 그 DB만 지움)로만.
+  - 워커는 DDL을 실행하지 않는다 (ADR-004). 테스트용 DDL 사본 `tests/sql/collection_runs.sql`은 BE `prisma/migrations`가 바뀌면 같이 고친다. SQL은 파라미터 바인딩만.
   - `.env`는 읽거나 출력하지 않는다 (공공데이터포털 키 등). 키 이름은 `.env.example`에.
 - LLM 호출은 공고당 1회. 테스트·CI는 `LLM_MOCK=true`로 외부 API를 부르지 않는다.
 - `eval/goldset/`의 라벨(JSON)은 사람이 직접 단다. 에이전트가 라벨을 만들거나 고치지 않는다 (정확도 평가 기준).
@@ -25,4 +27,5 @@
 | 테스트 · 린트 | `uv run pytest` · `uv run ruff check .` |
 | 모델 재생성 | `bash scripts/gen_models.sh` |
 | 수집 (사람만) | `uv run python -m sejong_pipeline.collect sejong-board --max-pages 1 --only-new` |
+| 수집 워커 (사람만) | `uv run python -m sejong_pipeline.worker` (`--once`: 1건만) |
 | 검증 | `uv run python -m sejong_pipeline.schema.validate --kind eligibility <파일·폴더>` |
