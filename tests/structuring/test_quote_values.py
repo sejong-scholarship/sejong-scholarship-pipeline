@@ -121,7 +121,7 @@ def test_amount_notations(value, quote):
     n, rec = with_conditions([quote], [])
     rec["tracks"] = [track(quote, {"kind": "fixed_krw", "value": value})]
     out = run(n, rec)
-    assert out.ok and out.record["tracks"][0]["amount"]["value"] == value and out.moved == []
+    assert out.ok and out.record["tracks"][0]["amount"]["value"] == value and out.quotes_failed == 0
 
 
 def test_wrong_amount_drops_track_to_unparsed():

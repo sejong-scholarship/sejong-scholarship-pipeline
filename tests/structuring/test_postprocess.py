@@ -138,3 +138,34 @@ def test_non_application_is_hidden():
            "notice_type": "result", "name": "선발 결과"}
     out = run(n, rec)
     assert out.ok and out.hidden and out.reason == "not_application"
+
+
+def test_application_without_conditions_or_unparsed_is_published_with_check_flag():
+    """조건·unparsed가 모두 비면 '조건 없음 = 누구나 지원 가능'으로 보이지 않도록 확인 필요 항목을 넣는다."""
+    n = sample_notice()
+    rec = build_record(n)
+    rec["conditions"], rec["unparsed"], rec["self_checks"] = [], [], []
+    out = run(n, rec)
+    assert out.ok and not out.hidden
+    assert out.record["conditions"] == []
+    assert out.record["unparsed"] == [{"text": "자격요건이 추출되지 않음 — 원문 확인 필요",
+                                       "evidence": None}]
+    assert validate("eligibility", out.record) == []
+
+
+def test_all_conditions_dropped_also_leaves_unparsed_so_no_placeholder_needed():
+    n = sample_notice()
+    rec = build_record(n)
+    rec["unparsed"] = []
+    for c in rec["conditions"]:
+        c["evidence"]["quote"] = "원문에 없는 문장입니다"
+    out = run(n, rec)
+    assert out.record["conditions"] == [] and len(out.record["unparsed"]) == len(rec["conditions"])
+    assert all("추출되지 않음" not in u["text"] for u in out.record["unparsed"])
+
+
+def test_non_application_without_conditions_gets_no_placeholder():
+    n = sample_notice()
+    rec = {"schema_version": "1", "source": {"type": "sejong_board", "source_id": "1"},
+           "notice_type": "result", "name": "선발 결과"}
+    assert not run(n, rec).record.get("unparsed")

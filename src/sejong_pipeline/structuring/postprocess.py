@@ -29,6 +29,7 @@ REASON_INVALID = "invalid_output"
 REASON_REFUSAL = "refusal"
 REASON_TRUNCATED = "truncated"
 REASON_NOT_APPLICATION = "not_application"
+NO_CONDITIONS_TEXT = "자격요건이 추출되지 않음 — 원문 확인 필요"
 
 
 @dataclass
@@ -216,6 +217,11 @@ def process(notice: Notice, result: LlmResult, haystack: str) -> Outcome:
                      **({"url": notice.url} if notice.url and notice.url.startswith("http") else {})}
     doc, moved, total, failed = sanitize(doc, haystack)
     doc, moved = _fix_by_schema(doc, moved)
+    if doc.get("notice_type") == "application" and not doc.get("conditions") \
+            and not doc.get("unparsed"):
+        # 조건이 하나도 없는 신청 공고를 그대로 게시하면 "누구나 지원 가능"으로 보인다 → 확인 필요로 표시
+        doc["unparsed"] = [{"text": NO_CONDITIONS_TEXT, "evidence": None}]
+        moved = [*moved, "자격요건 없음"]
     try:
         parse_record(doc)
     except ValueError as e:
