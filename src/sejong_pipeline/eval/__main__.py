@@ -31,6 +31,8 @@ def _parser() -> argparse.ArgumentParser:
     s.add_argument("--labels", type=pathlib.Path, required=True, help="라벨 폴더 (예: eval/goldset)")
     s.add_argument("--pred", type=pathlib.Path, required=True, help="예측 폴더 (eval run의 --out)")
     s.add_argument("--max-cases", type=int, default=10, help="필드별 틀린 사례 출력 수")
+    s.add_argument("--strict", action="store_true",
+                   help="미완료 라벨이나 읽지 못한 JSON이 하나라도 있으면 종료 코드 1 (최종 보고용)")
     g = sub.add_parser("agree", help="라벨 대 라벨 비교: 시범 10건 두 사람 라벨의 5필드 불일치 (API 없음)")
     g.add_argument("--a", type=pathlib.Path, required=True, help="라벨러 A 폴더")
     g.add_argument("--b", type=pathlib.Path, required=True, help="라벨러 B 폴더")
@@ -57,6 +59,13 @@ def cmd_score(args) -> int:
               "(eval/goldset/README.md)", file=sys.stderr)
         return 2
     print(eval_score.format_report(report, max_cases=args.max_cases))
+    if args.strict and (report.incomplete or report.load_errors):
+        print(f"--strict: 미완료 {len(report.incomplete)}건 · 읽지 못한 JSON {len(report.load_errors)}건 "
+              "— 최종 보고로 쓸 수 없다", file=sys.stderr)
+        return 1
+    if report.load_errors:
+        print(f"읽지 못한 JSON {len(report.load_errors)}건 — 채점에서 빠졌다 (종료 코드 2)", file=sys.stderr)
+        return 2
     return 0
 
 
@@ -64,7 +73,11 @@ def cmd_agree(args) -> int:
     if not args.a.is_dir() or not args.b.is_dir():
         print("--a와 --b는 폴더여야 한다", file=sys.stderr)
         return 2
-    print(eval_score.format_agree(eval_score.agree(args.a, args.b)))
+    report = eval_score.agree(args.a, args.b)
+    print(eval_score.format_agree(report))
+    if report.load_errors:
+        print(f"읽지 못한 JSON {len(report.load_errors)}건 — 비교에서 빠졌다 (종료 코드 2)", file=sys.stderr)
+        return 2
     return 0
 
 
