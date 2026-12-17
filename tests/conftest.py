@@ -61,3 +61,40 @@ def connect(database_url):
     yield _connect
     for c in opened:
         c.close()
+
+
+# --- 전역 네트워크·LLM 가드: 모든 테스트에 자동 적용 (하위 폴더 conftest에서 따로 막지 않는다) ---
+
+def _refuse_transport(self, request):
+    raise AssertionError(f"테스트에서 실제 네트워크 요청: {request.url}")
+
+
+async def _refuse_async_transport(self, request):
+    raise AssertionError(f"테스트에서 실제 네트워크 요청: {request.url}")
+
+
+@pytest.fixture(autouse=True)
+def _no_real_network(monkeypatch):
+    """`httpx`·`httpx2`(anthropic SDK가 쓴다)의 실제 전송을 막는다. `MockTransport`는 영향 없다."""
+    import httpx
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", _refuse_transport)
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", _refuse_async_transport)
+    try:
+        import httpx2
+    except ImportError:  # pragma: no cover
+        return
+    monkeypatch.setattr(httpx2.HTTPTransport, "handle_request", _refuse_transport)
+    monkeypatch.setattr(httpx2.AsyncHTTPTransport, "handle_async_request", _refuse_async_transport)
+
+
+@pytest.fixture(autouse=True)
+def _no_anthropic_client(monkeypatch):
+    """실제 Anthropic 클라이언트 생성 자체를 막는다 (SDK는 자체 HTTP 계층을 쓴다)."""
+    import anthropic
+
+    def refuse(*a, **k):
+        raise AssertionError("테스트에서 실제 Anthropic 클라이언트 생성")
+
+    monkeypatch.setattr(anthropic, "Anthropic", refuse)
+    monkeypatch.setattr(anthropic, "AsyncAnthropic", refuse)

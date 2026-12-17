@@ -1,17 +1,8 @@
 """DB 저장소 테스트 공용: 임시 DB(`tests/conftest.py`) + 네트워크 차단."""
 
-import httpx
 import pytest
 
 from sejong_pipeline.store_db import DbNoticeStore
-
-
-@pytest.fixture(autouse=True)
-def _no_real_network(monkeypatch):
-    def refuse(self, request):
-        raise AssertionError(f"테스트에서 실제 네트워크 요청: {request.url}")
-
-    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", refuse)
 
 
 @pytest.fixture(autouse=True)

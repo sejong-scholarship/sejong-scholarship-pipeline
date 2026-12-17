@@ -90,15 +90,6 @@ class FakeSejong:
 
 
 @pytest.fixture(autouse=True)
-def _no_real_network(monkeypatch):
-    """테스트에서 실제 네트워크 요청이 나가면 실패시킨다 (가짜 transport만 허용)."""
-    def refuse(self, request):
-        raise AssertionError(f"테스트에서 실제 네트워크 요청: {request.url}")
-
-    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", refuse)
-
-
-@pytest.fixture(autouse=True)
 def _isolated_cwd(tmp_path, monkeypatch):
     """CLI가 `.env`·`DATABASE_URL`로 개발 DB에 쓰지 않도록: 빈 폴더에서 실행하고 환경변수를 지운다."""
     monkeypatch.chdir(tmp_path)
