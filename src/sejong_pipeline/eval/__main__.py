@@ -36,6 +36,9 @@ def _parser() -> argparse.ArgumentParser:
     g = sub.add_parser("agree", help="라벨 대 라벨 비교: 시범 10건 두 사람 라벨의 5필드 불일치 (API 없음)")
     g.add_argument("--a", type=pathlib.Path, required=True, help="라벨러 A 폴더")
     g.add_argument("--b", type=pathlib.Path, required=True, help="라벨러 B 폴더")
+    a = sub.add_parser("reapply", help="저장된 예측에 후처리 정규화를 다시 적용해 새 폴더에 저장 (API 호출 없음)")
+    a.add_argument("--pred", type=pathlib.Path, required=True)
+    a.add_argument("--out", type=pathlib.Path, required=True)
     r = sub.add_parser("run", help="정답셋 원문을 구조화해 예측 저장")
     r.add_argument("--goldset", type=pathlib.Path, default=pathlib.Path("eval/goldset"))
     r.add_argument("--out", type=pathlib.Path, help="기본: eval/runs/<현재 시각>")
@@ -78,6 +81,30 @@ def cmd_agree(args) -> int:
     if report.load_errors:
         print(f"읽지 못한 JSON {len(report.load_errors)}건 — 비교에서 빠졌다 (종료 코드 2)", file=sys.stderr)
         return 2
+    return 0
+
+
+def cmd_reapply(args) -> int:
+    """저장된 레코드에 레코드 단위 정규화(전 계열 학과 조건 제거)만 다시 적용한다. 모델 출력 원본이 아니므로
+    빈 값 정리처럼 flat 단계 규칙은 적용할 수 없다."""
+    import json
+
+    from sejong_pipeline.schema.validate import validate
+    from sejong_pipeline.structuring.postprocess import drop_all_field_departments
+    if not args.pred.is_dir():
+        print("--pred는 폴더여야 한다", file=sys.stderr)
+        return 2
+    args.out.mkdir(parents=True, exist_ok=True)
+    changed = 0
+    for f in sorted(args.pred.glob("*.json")):
+        doc = json.loads(f.read_text(encoding="utf-8"))
+        if f.name != "_run.json" and isinstance(doc, dict) and drop_all_field_departments(doc):
+            changed += 1
+            errs = validate("eligibility", doc)
+            if errs:
+                print(f"{f.name}: 정규화 뒤 스키마 오류 {errs[:1]}", file=sys.stderr)
+        (args.out / f.name).write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"재적용: {changed}건 변경 → {args.out}")
     return 0
 
 
@@ -135,7 +162,7 @@ def cmd_run(args) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    return {"score": cmd_score, "agree": cmd_agree, "run": cmd_run}[args.cmd](args)
+    return {"score": cmd_score, "agree": cmd_agree, "run": cmd_run, "reapply": cmd_reapply}[args.cmd](args)
 
 
 if __name__ == "__main__":

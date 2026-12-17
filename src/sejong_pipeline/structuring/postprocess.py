@@ -263,6 +263,50 @@ def apply_kosaf_schedule(doc: dict, notice: Notice) -> list[str]:
     return []
 
 
+ALL_FIELDS = frozenset(
+    _validator("eligibility").schema["$defs"]["DepartmentCondition"]["properties"]["fields"]
+    ["items"]["enum"])
+_SCHEDULE_MISSING = "일정 정보 없음 — 원문 확인"
+
+
+def drop_all_field_departments(doc: dict) -> list[str]:
+    """`fields`가 계열 전체이고 `include`가 없는 학과 조건 = "계열 제한 없음" → 조건을 뺀다.
+    일부 계열만 빠진 조건은 유지한다. 뺀 조건 설명을 돌려준다."""
+    conds = doc.get("conditions")
+    if not isinstance(conds, list):
+        return []
+    kept, dropped = [], []
+    for c in conds:
+        if (isinstance(c, dict) and c.get("type") == "department" and not c.get("include")
+                and isinstance(c.get("fields"), list) and set(c["fields"]) >= ALL_FIELDS):
+            dropped.append("조건:department(전 계열=제한 없음)")
+        else:
+            kept.append(c)
+    doc["conditions"] = kept
+    return dropped
+
+
+def fill_missing_required(doc: dict, notice: Notice, *, empty_schedule: bool) -> list[str]:
+    """신청 공고인데 필수 값이 비었을 때 스키마가 허용하는 값으로 채운다 (무효 대신 확인 필요 표시).
+    - `apply_route` 누락: 스키마에 "모름" 값이 없다. 한국장학재단 → `institution`, 교내(`internal`) → `school`,
+      그 밖에는 추측하지 않고 그대로 둔다 (검증 실패).
+    - `schedule`을 모델이 빈 배열로 냈을 때(한국장학재단 아님; 근거 검증에서 다 탈락한 경우는 그대로 무효): 제목을 근거로 한 일정 없는 단계 하나 + `unparsed` 메모."""
+    moved: list[str] = []
+    if doc.get("notice_type") != "application":
+        return moved
+    if not doc.get("apply_route"):
+        if notice.source == "kosaf_api":
+            doc["apply_route"] = "institution"
+        elif doc.get("category") == "internal":
+            doc["apply_route"] = "school"
+    if notice.source != "kosaf_api" and empty_schedule and not doc.get("schedule"):
+        doc["schedule"] = [{"step": "모집", "is_deadline": False,
+                            "evidence": {"quote": notice.title, "source_field": "제목"}}]
+        doc.setdefault("unparsed", []).append({"text": _SCHEDULE_MISSING, "evidence": None})
+        moved.append("일정:없음")
+    return moved
+
+
 def process(notice: Notice, result: LlmResult, haystack: str) -> Outcome:
     """LLM 결과 → 저장할 레코드 또는 실패 사유. `haystack`은 공백 정규화한 원문."""
     if result.stop_reason == "refusal":
@@ -284,7 +328,10 @@ def process(notice: Notice, result: LlmResult, haystack: str) -> Outcome:
         doc = flat_to_record(doc, source)
     except (TypeError, AttributeError, KeyError, ValueError) as e:
         return Outcome(False, reason=REASON_INVALID, detail=f"평평한 출력 변환 실패: {e}"[:500])
+    empty_schedule = doc.get("schedule") == []
     doc, moved, total, failed = sanitize(doc, haystack)
+    moved = [*moved, *drop_all_field_departments(doc),
+             *fill_missing_required(doc, notice, empty_schedule=empty_schedule)]
     if notice.source == "kosaf_api" and doc.get("notice_type") == "application":
         moved = [*moved, *apply_kosaf_schedule(doc, notice)]
     doc, moved = _fix_by_schema(doc, moved)

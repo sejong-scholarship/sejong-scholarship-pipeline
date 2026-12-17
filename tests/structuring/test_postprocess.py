@@ -256,3 +256,73 @@ def test_sejong_board_schedule_is_untouched():
     out = run(n, build_record(n))
     assert out.record["schedule"][0]["evidence"]["quote"] != "모집종료일: x"
     assert not any("모집 기간 정보 없음" in u["text"] for u in out.record["unparsed"])
+
+
+# --- 모델이 낸 빈 값 정리 (r1 평가에서 레코드 전체가 무효가 된 사례) ---
+
+def _flat_text(n, mutate):
+    flat = record_to_flat(build_record(n))
+    mutate(flat)
+    return json.dumps(flat, ensure_ascii=False)
+
+
+def test_empty_selection_note_is_dropped():
+    n = sample_notice()
+    out = run(n, text=_flat_text(n, lambda f: f.update(selection_note="")))
+    assert out.ok and "selection_note" not in out.record
+
+
+def test_empty_schedule_gets_placeholder_step_and_unparsed_memo():
+    n = sample_notice()
+    out = run(n, text=_flat_text(n, lambda f: f.update(schedule=[])))
+    assert out.ok
+    assert len(out.record["schedule"]) == 1
+    assert out.record["schedule"][0]["is_deadline"] is False
+    assert any("일정" in u["text"] for u in out.record["unparsed"])
+    assert validate("eligibility", out.record) == []
+
+
+def test_empty_start_end_are_removed_and_empty_step_dropped():
+    n = sample_notice()
+
+    def mutate(f):
+        f["schedule"][0]["start"] = ""
+        f["schedule"].append({"step": "면접", "start": "", "end": "", "is_deadline": False,
+                              "quote": "신청기간 : 2027년 2월 1일(월)"})
+    out = run(n, text=_flat_text(n, mutate))
+    assert out.ok
+    assert all(s.get("start") != "" for s in out.record["schedule"])
+    assert [s["step"] for s in out.record["schedule"]] == [out.record["schedule"][0]["step"]]
+
+
+def test_missing_apply_route_kosaf_is_institution():
+    n = sample_notice(source="kosaf_api", body_text="모집시작일: 2027-02-01\n모집종료일: 2027-02-10\n")
+    out = run(n, text=_flat_text(n, lambda f: f.pop("apply_route")))
+    assert out.ok and out.record["apply_route"] == "institution"
+
+
+def test_missing_apply_route_internal_is_school():
+    n = sample_notice()
+    out = run(n, text=_flat_text(n, lambda f: f.pop("apply_route")))
+    assert out.ok and out.record["apply_route"] == "school"
+
+
+def test_all_fields_department_condition_is_removed():
+    n = sample_notice()
+    allf = ["humanities", "social", "natural", "engineering", "arts_sports", "medical", "education"]
+    q = "2학년 재학생으로 직전학기"
+
+    def mutate(f):
+        f["conditions"].append({"type": "department", "tags": allf, "quote": q})
+    out = run(n, text=_flat_text(n, mutate))
+    assert not [c for c in out.record["conditions"] if c.get("type") == "department"]
+
+
+def test_partial_fields_department_condition_is_kept():
+    n = sample_notice()
+    q = "2학년 재학생으로 직전학기"
+
+    def mutate(f):
+        f["conditions"].append({"type": "department", "tags": ["natural", "engineering"], "quote": q})
+    out = run(n, text=_flat_text(n, mutate))
+    assert [c for c in out.record["conditions"] if c.get("type") == "department"]
