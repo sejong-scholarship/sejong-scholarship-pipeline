@@ -110,7 +110,7 @@ uv run python -m sejong_pipeline.worker --poll 10 --data-dir data/raw
 uv run python -m sejong_pipeline.structure --dry-run                  # 1. 대상·예상 토큰·예상 비용만 (API 호출 없음)
 uv run python -m sejong_pipeline.structure --limit 10 --yes           # 2. 소량 (일반 호출)
 uv run python -m sejong_pipeline.eval run --goldset eval/goldset --out eval/runs/<시각> --yes   # 3. 정답셋 구조화 (라벨은 사람이 달아 둔 뒤)
-uv run python -m sejong_pipeline.eval score --labels eval/goldset --pred eval/runs/<시각>        #    채점 (API 없음)
+uv run python -m sejong_pipeline.eval score --labels eval/goldset --pred eval/runs/<시각>        #    채점 (API 없음, --strict: 미완료·깨진 라벨이면 실패)
 uv run python -m sejong_pipeline.structure --batch --limit 2000 --yes # 4. 전체 (Message Batches, 50% 할인)
 uv run python -m sejong_pipeline.structure --resume <batch_id>        #    Ctrl+C로 끊었으면 결과만 수거
 ```
@@ -125,8 +125,44 @@ uv run python -m sejong_pipeline.structure --resume <batch_id>        #    Ctrl+
 - 후처리 (`structuring/postprocess.py`): 근거 `quote`가 원문(공백 정규화)에 없거나 공백 제외 6자 미만이거나 조건의 기준값(수치·금액·비율·일정 날짜; "100만원"·"80%"·"3학년" 같은 표기 차이는 허용)이 quote 안에 없는 조건·규칙(원래 quote는 `unparsed` text에 남긴다), 학과 코드 목록에 없는 조건, 조건 단위 스키마 위반은 그 항목만 `unparsed`(근거 null)로 옮긴다. 레코드 전체가 무효면 `failed`/`invalid_output`, `stop_reason = refusal`이면 `refusal`, `max_tokens`면 `truncated` (재처리 대기). `source`·`schema_version`은 공고 정보로 덮어쓴다. 신청 공고인데 조건·`unparsed`가 모두 비면 `unparsed`에 "자격요건이 추출되지 않음 — 원문 확인 필요"를 넣고 게시한다 (학생에게 확인 필요로 보인다). 공고 원문은 `<notice>`…`</notice>`로 감싸 데이터로만 다룬다 (프롬프트 인젝션 방어). 관리자 수정본이 있는 공고는 건너뛰고, 원문이 구조화 중 바뀌었으면 저장하지 않는다.
 - LLM 출력용 스키마 `schema/eligibility.v1.llm.schema.json`: 원 스키마에서 **평평하게** 생성한다 (`anyOf` 0개). 조건 12종은 `FlatCondition` 객체 하나(`type` + 공유 값 필드 `tags`·`names`·`basis`·`min`·`max` …, OR 묶음은 `type: any_of` + `groups`), 중복 규칙 7종은 `FlatDuplicateRule` 하나, 근거는 `quote`·`source_field`. API가 `400 compiled grammar is too large`로 거부했던 문제를 피하려는 것이다. 받은 출력은 `structuring/flat.py`의 `flat_to_record`가 원 스키마 레코드로 바꾸고(타입에 없는 필드가 채워진 조건·규칙은 `unparsed`), 그 뒤 기존 후처리(quote 검증·`parse_record`)를 그대로 거친다. `uv run python scripts/gen_llm_schema.py`로 생성 (크기 지표 출력, CI가 최신 여부 검사).
 - `LLM_STRUCTURED_OUTPUT`(기본 false): 기본은 JSON 모드 — `output_config.format` 없이 시스템 프롬프트에 스키마를 넣어 JSON만 요청하고, 출력의 코드 펜스·앞뒤 잡문은 벗겨 파싱한다. 구조화 출력(`true`)은 스키마가 커서 API가 `400 compiled grammar is too large`로 거부함(2026-12-17 확인) — 선택 사항. 어느 쪽이든 같은 변환·검증을 거치고, JSON 파싱 실패는 `invalid_output`. 한국장학재단 공고의 `schedule`은 LLM 대신 `모집시작일`·`모집종료일` 칸에서 직접 만든다.
-- 정확도 평가 (`python -m sejong_pipeline.eval score`): 라벨(`eval/goldset/**/<source_id>.json`)과 예측을 `(source.type, source.source_id)`로 짝지어 핵심 필드 5개(스키마 §9, 필드마다 해당 타입 조건만 비교 — AnyOf 안에서도) 정확도·평균, 근거 검증 실패율, unparsed 비율, 필드별 틀린 사례를 출력한다. `eval run`은 정답셋 `.txt`를 구조화해 `<out>/<source_id>.json` + `_run.json`(실행 통계)을 저장한다 (안전장치는 위와 같다).
+- 정확도 평가 (`python -m sejong_pipeline.eval score`): 라벨(`eval/goldset/**/<source_id>.json`)과 예측을 `(source.type, source.source_id)`로 짝지어 핵심 필드 5개(스키마 §9, 필드마다 해당 타입 조건만 비교 — AnyOf 안에서도) 정확도·평균, 근거 검증 실패율, unparsed 비율, 필드별 틀린 사례를 출력한다. 예측 `notice_type`이 application이 아니면 그 공고는 5필드 모두 오답, 날짜는 KST 기준, `term`이 `specific`이 아니면 `year`·`semester`와 `grade_level.basis`는 비교하지 않는다. 읽지 못한 라벨·예측 JSON은 오류로 보고하고 종료 코드 2, `score --strict`는 미완료 라벨이나 읽지 못한 JSON이 하나라도 있으면 종료 코드 1(최종 보고용). `eval run`은 정답셋 `.txt`를 구조화해 `<out>/<source_id>.json` + `_run.json`(실행 통계)을 저장한다 (안전장치는 위와 같다).
 - 로컬 확인 (에이전트도 가능): `LLM_MOCK=true uv run python -m sejong_pipeline.eval run --out /tmp/x --yes` → `eval score`.
+
+## 정답셋 라벨링 도구 (로컬 웹)
+
+채점 핵심 필드 5개(학년·학과·성적·소득·신청기간)만 사람이 원문을 보며 라벨링하는 도구. 파이썬 표준 라이브러리 서버(`127.0.0.1`에만 바인딩)이고 **LLM·외부 네트워크를 쓰지 않으며 LLM 출력을 미리 채우지 않는다.** 라벨 형식은 `schema/goldset-label.v1.schema.json`(자격요건 스키마 `$ref` 재사용, 부분 집합), 기준은 docs `process/labeling-guide.md`.
+
+```bash
+# 맥 · Linux (저장소 루트)
+uv sync
+uv run python -m sejong_pipeline.label serve --labeler 이름            # 라벨을 eval/goldset/<출처>/<id>.json에 저장
+# Windows (PowerShell) — 같은 명령이다
+uv sync
+uv run python -m sejong_pipeline.label serve --labeler 이름
+# 옵션: --goldset eval/goldset  --out <저장 폴더>  --port 8765  --no-browser (브라우저 자동 열기 끄기)
+```
+
+- 화면: 왼쪽 공고 목록(상태 배지·검색), 가운데 원문(근거로 쓴 구절 노란 표시), 오른쪽 5개 필드 폼. 원문에서 구절을 **드래그 → 조건 카드를 클릭해 선택 → "근거로 넣기"(Ctrl+Enter)**. 저장은 명시적(Ctrl+S), 자동 저장 없음. 서버가 스키마·학과 코드·근거(quote가 원문에 있는지)를 검사해 오류를 항목 옆에 보여 준다.
+- 필드마다 조건을 달거나 "원문에 없음"을 체크해야 **완료**. 신청 공고가 아니면 유형만 바꿔 저장(**제외**, 표본 교체 대상).
+- 원문 `.txt`는 쓰지 않는다. 라벨은 임시 파일에 쓴 뒤 `os.replace`로 바꾼다 (실패해도 기존 파일 유지).
+- 덮어쓰기 방지: 공고를 열 때 받은 파일 해시(`label_hash`, 파일이 없으면 null)를 저장 때 `base_hash`로 보낸다(`PUT {"base_hash", "label"}`, 필수). 그 사이 파일이 바뀌었으면 서버가 **409**, 화면에 "다른 곳에서 저장됨 — 다시 불러오기"가 뜨고 저장되지 않는다(다시 불러오면 화면의 변경이 사라진다).
+- 학년 카드에서 예외(`overrides`)도 입력한다: `grade_level`은 5년제·최종학년 학년 목록(예: "3학년 1학기 진학예정(5년제는 4학년)" → 학년 3 · 다음 학기 · 5년제 4), `completed_semesters`는 5년제·최종학년 최소·최대.
+- 전체 스키마 라벨(`label_version` 없음)이나 깨진 JSON 파일은 읽기 전용으로 열리고 경고가 뜬다 (저장하면 다른 필드가 사라진다, 서버는 403).
+- `--out`을 생략하면 공용 `eval/goldset`에 저장하므로 콘솔과 화면 위에 "공용 폴더에 저장 중 — 시범은 --out eval/goldset-pilot/<이름>"이 뜬다.
+- 라벨 검증: `uv run python -m sejong_pipeline.schema.validate --kind goldset-label --check-quotes eval/goldset` (`--source-dir eval/goldset`: 시범 폴더처럼 옆에 `.txt`가 없을 때, `--require-complete`: 미확정 필드도 실패).
+
+### 시범 10건 (labeling-guide §5)
+
+```bash
+# 각자 자기 폴더에 (커밋하지 않음, .gitignore). 시범 10건 = manifest.csv 위에서부터 출처별 5건
+uv run python -m sejong_pipeline.label serve --labeler 이규형 --out eval/goldset-pilot/이규형
+uv run python -m sejong_pipeline.label serve --labeler 박서현 --out eval/goldset-pilot/박서현 --port 8766
+# 검증 후 두 사람 라벨 비교 → 불일치 목록으로 함께 원문 보고 결정
+uv run python -m sejong_pipeline.schema.validate --kind goldset-label --check-quotes --source-dir eval/goldset eval/goldset-pilot/이규형
+uv run python -m sejong_pipeline.eval agree --a eval/goldset-pilot/이규형 --b eval/goldset-pilot/박서현
+```
+
+최종 라벨 1벌만 `eval/goldset/`에 커밋한다. `eval score`는 전체 스키마 라벨과 이 도구의 라벨을 모두 읽고, 미완료·application 아닌 라벨은 채점에서 빼고 개수를 보고한다 (`--strict`면 미완료가 있을 때 실패). `eval agree`는 두 사람의 `notice_type`이 다르면 5필드 모두 불일치로 세고, 한쪽만 완료인 공고는 별도 목록과 머리 요약 개수로 보여 준다.
 
 ## 브랜치
 

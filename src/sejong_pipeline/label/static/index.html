@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정답셋 라벨링</title>
+<style>
+:root { --bg:#f6f7f9; --panel:#fff; --line:#d9dde3; --ink:#1d2430; --mute:#667085; --accent:#2457d6;
+  --ok:#1a7f4b; --warn:#b26a00; --bad:#c0392b; --hl:#fff1a8; --hl-active:#ffc94d; }
+* { box-sizing: border-box; }
+body { margin:0; font:14px/1.5 -apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  color:var(--ink); background:var(--bg); height:100vh; display:flex; flex-direction:column; }
+header { display:flex; gap:14px; align-items:center; padding:8px 14px; background:var(--panel);
+  border-bottom:1px solid var(--line); flex-wrap:wrap; }
+header h1 { font-size:15px; margin:0; }
+header .grow { flex:1; }
+main { flex:1; display:grid; grid-template-columns:270px minmax(300px,1fr) 440px; min-height:0; }
+.col { overflow:auto; min-height:0; background:var(--panel); }
+#left { border-right:1px solid var(--line); }
+#right { border-left:1px solid var(--line); padding:10px 12px 40px; }
+#center { padding:12px 18px; background:var(--bg); }
+button { font:inherit; padding:3px 9px; border:1px solid var(--line); background:#fff; border-radius:5px; cursor:pointer; }
+button:hover { border-color:var(--accent); }
+button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+button.danger { color:var(--bad); }
+input, select, textarea { font:inherit; padding:3px 6px; border:1px solid var(--line); border-radius:5px; background:#fff; color:var(--ink); }
+input[type=number] { width:80px; }
+textarea { width:100%; resize:vertical; }
+.search { padding:8px; display:flex; gap:6px; position:sticky; top:0; background:var(--panel); z-index:1; }
+.search input { flex:1; min-width:0; }
+.grp { padding:6px 10px; font-weight:600; background:#eef1f5; font-size:12px; color:var(--mute); }
+.item { padding:6px 10px; border-bottom:1px solid #eef0f3; cursor:pointer; display:flex; gap:6px; align-items:flex-start; }
+.item:hover { background:#f3f6fd; }
+.item.sel { background:#e3ebff; }
+.item .t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.item small { color:var(--mute); }
+.badge { font-size:11px; padding:1px 6px; border-radius:9px; white-space:nowrap; border:1px solid var(--line); color:var(--mute); }
+.badge.complete { background:#e4f5ec; color:var(--ok); border-color:#b7e1c9; }
+.badge.incomplete { background:#fff3dd; color:var(--warn); border-color:#f0d8a0; }
+.badge.excluded { background:#eceef2; color:#555; }
+#text { white-space:pre-wrap; word-break:break-word; margin:0; font:14px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  background:#fff; border:1px solid var(--line); border-radius:6px; padding:14px 16px; user-select:text; }
+mark { background:var(--hl); padding:0; }
+mark.active { background:var(--hl-active); }
+.sec { border:1px solid var(--line); border-radius:7px; margin:10px 0; background:#fcfcfd; }
+.sec > h3 { margin:0; padding:6px 10px; font-size:13px; background:#eef1f5; border-radius:7px 7px 0 0; display:flex; gap:8px; align-items:center; }
+.sec > h3 .grow { flex:1; }
+.sec > h3 label { font-weight:400; font-size:12px; color:var(--mute); }
+.sec .body { padding:6px 8px; }
+.card { border:1px solid var(--line); border-radius:6px; padding:6px 8px; margin:6px 0; background:#fff; }
+.card.active { border-color:var(--accent); box-shadow:0 0 0 2px #cfdcff; }
+.card-h { display:flex; align-items:center; gap:6px; margin-bottom:4px; }
+.card-h b { flex:1; }
+.row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:3px 0; }
+.row > span.l { color:var(--mute); font-size:12px; min-width:48px; }
+.ev textarea { font-size:12px; background:#fffdf3; }
+.err { color:var(--bad); font-size:12px; margin-top:3px; white-space:pre-wrap; }
+.errbox { border:1px solid #f0b4ac; background:#fff4f2; color:var(--bad); padding:6px 10px; border-radius:6px; margin:8px 0; font-size:13px; }
+.okbox { border:1px solid #b7e1c9; background:#effaf4; color:var(--ok); padding:6px 10px; border-radius:6px; margin:8px 0; }
+.warnbox { border:1px solid #f0d8a0; background:#fff8e6; color:var(--warn); padding:6px 10px; border-radius:6px; margin:8px 0; }
+.chip { display:inline-flex; gap:4px; align-items:center; background:#e9efff; border-radius:12px; padding:1px 4px 1px 9px; margin:2px; font-size:12px; }
+.chip button { border:none; background:none; padding:0 4px; color:var(--mute); }
+.dres div { padding:3px 8px; cursor:pointer; border-bottom:1px solid #f0f0f0; font-size:13px; }
+.dres div:hover { background:#eef3ff; }
+.dres { max-height:170px; overflow:auto; border:1px solid var(--line); border-radius:5px; background:#fff; }
+.dres:empty { display:none; }
+.alt { border-left:3px solid #9fb6f2; padding-left:8px; margin:6px 0; }
+.sticky { position:sticky; top:-10px; background:var(--panel); z-index:2; padding:6px 0; border-bottom:1px solid var(--line); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+details { margin:6px 0; font-size:13px; }
+details ul { margin:4px 0; padding-left:18px; }
+.mute { color:var(--mute); font-size:12px; }
+#status { font-size:12px; color:var(--mute); }
+#banner { background:#fff3dd; color:var(--warn); border-bottom:1px solid #f0d8a0; padding:5px 14px; font-weight:600; }
+#banner[hidden] { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>정답셋 라벨링</h1>
+  <span id="progress"></span>
+  <span class="grow"></span>
+  <label>라벨러 <input id="labeler" size="10" placeholder="이름"></label>
+  <span id="outdir" class="mute"></span>
+</header>
+<div id="banner" hidden></div>
+<main>
+  <section id="left" class="col">
+    <div class="search">
+      <input id="q" placeholder="제목·번호 검색">
+      <select id="sf"><option value="">전체</option><option value="not_started">미시작</option>
+        <option value="incomplete">진행 중</option><option value="complete">완료</option><option value="excluded">제외</option></select>
+    </div>
+    <div id="list"></div>
+  </section>
+  <section id="center" class="col"><pre id="text">왼쪽에서 공고를 고르세요.</pre></section>
+  <section id="right" class="col"><div id="form"></div></section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

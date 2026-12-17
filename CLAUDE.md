@@ -27,7 +27,11 @@
   - **LLM 출력용 스키마** `schema/eligibility.v1.llm.schema.json`은 원 스키마에서 `scripts/gen_llm_schema.py`로 생성한다 (손으로 고치지 않는다, CI가 최신 여부 검사). 원 스키마를 바꾸면 `bash scripts/gen_models.sh`와 함께 `uv run python scripts/gen_llm_schema.py`도 돌린다. 스키마는 **평평하게**(`anyOf` 없음) 만들고 모델 출력은 `structuring/flat.py`의 `flat_to_record`로 원 스키마 레코드로 바꾼 뒤 기존 검증을 거친다. 조건·규칙 타입이나 필드를 바꾸면 `flat.py`의 필드 표도 같이 고친다 (표가 원 스키마와 어긋나면 생성이 실패한다). 구조화 출력은 스키마가 커서 API가 거부함(2026-12-17 확인) — 기본은 JSON 모드(`LLM_STRUCTURED_OUTPUT` 기본 false: `output_config.format` 없이 프롬프트로만 JSON 요청, 펜스·잡문 제거 후 파싱, 실패는 `invalid_output`). true는 선택 사항. 한국장학재단 공고의 일정은 후처리가 `모집시작일`·`모집종료일` 칸으로 직접 만든다 (LLM `schedule`은 버림).
   - 프롬프트(`structuring/prompt.py`)의 시스템 지시문은 공고마다 같은 고정 문자열이다 (캐시 대상). 공고별 내용을 섞지 않는다. 학과 코드 목록은 `data/departments.json`에서 생성.
   - 구조화 DB 저장(`structuring/db.py`)은 공고당 1트랜잭션, 관리자 수정본(`structured_by = admin`)이 있는 공고는 건너뛴다. 실제 usage는 `data/llm-usage.jsonl`(커밋 안 함)에 쌓는다.
-- `eval/goldset/`의 라벨(JSON)은 사람이 직접 단다. 에이전트가 라벨을 만들거나 고치지 않는다 (정확도 평가 기준).
+- `eval/goldset/`의 라벨(JSON)은 사람이 직접 단다. 에이전트가 라벨을 만들거나 고치지 않는다 (정확도 평가 기준). 라벨링 도구·채점 테스트의 라벨은 임시 폴더(`tmp_path`)에만 만든다.
+  - 라벨링 도구(`python -m sejong_pipeline.label serve`)와 라벨 형식 `schema/goldset-label.v1.schema.json`(채점 5필드 부분 집합, 자격요건 스키마 `$ref`). **LLM 출력을 라벨에 미리 채우는 기능·외부 네트워크 호출을 넣지 않는다.** 서버는 `127.0.0.1` 전용, 원문 목록(whitelist) 밖 경로 거부, 원문 `.txt`는 쓰지 않고 라벨은 임시 파일 + `os.replace`. 프런트는 `label/static/` 정적 HTML+JS 한 쌍(빌드 도구·새 의존성 없음). 시범 라벨은 `eval/goldset-pilot/<이름>/`(gitignore).
+  - 저장은 `PUT {"base_hash", "label"}`: 공고를 열 때 받은 `label_hash`와 지금 파일 해시가 다르면 409(덮어쓰기 방지, 화면에 "다른 곳에서 저장됨 — 다시 불러오기"). 전체 스키마 라벨·깨진 JSON은 읽기 전용(403). `--out`이 `--goldset`과 같으면(공용 폴더) 콘솔·화면에 경고.
+  - 채점: 예측 `notice_type != application`은 5필드 오답, 날짜는 KST, `term != specific`이면 `year`·`semester`와 `grade_level.basis`(스키마 §5-1, 결정 사항)는 비교에서 뺀다. 읽지 못한 JSON은 오류(종료 코드 2), 최종 보고는 `eval score --strict`(미완료·깨진 라벨이 있으면 종료 코드 1).
+  - 서버 테스트는 실제 서버를 임의 포트로 띄워 urllib로 호출한다. 프런트 변경은 헤드리스 브라우저(playwright 등을 레포 밖에 설치)로 한 건 라벨링 → 저장 → 파일 확인까지 직접 보고 스크린샷으로 확인한다.
 
 ## 명령
 
@@ -43,4 +47,7 @@
 | 검증 | `uv run python -m sejong_pipeline.schema.validate --kind eligibility <파일·폴더>` |
 | LLM 스키마 재생성 | `uv run python scripts/gen_llm_schema.py` (`--check`: 최신 여부) |
 | 구조화 (에이전트는 `LLM_MOCK=true`만) | `LLM_MOCK=true uv run python -m sejong_pipeline.structure --dry-run` |
-| 정확도 채점 (API 없음) | `uv run python -m sejong_pipeline.eval score --labels eval/goldset --pred eval/runs/<시각>` |
+| 정확도 채점 (API 없음) | `uv run python -m sejong_pipeline.eval score --labels eval/goldset --pred eval/runs/<시각> [--strict]` |
+| 라벨링 도구 (사람이) | `uv run python -m sejong_pipeline.label serve --labeler 이름 [--out eval/goldset-pilot/이름]` (맥·Windows 동일) |
+| 라벨 검증 (도구 형식) | `uv run python -m sejong_pipeline.schema.validate --kind goldset-label --check-quotes [--require-complete] [--source-dir eval/goldset] <폴더>` |
+| 시범 라벨 두 벌 비교 | `uv run python -m sejong_pipeline.eval agree --a eval/goldset-pilot/이름A --b eval/goldset-pilot/이름B` |

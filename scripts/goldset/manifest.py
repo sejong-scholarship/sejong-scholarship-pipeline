@@ -20,3 +20,11 @@ def write_manifest_rows(source: str, rows: list[dict]) -> None:
         w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
         w.writeheader()
         w.writerows(merged)
+
+
+def read_manifest_rows(source: str) -> list[dict]:
+    """manifest.csv에서 한 출처의 행을 읽는다 (없으면 빈 목록)."""
+    if not MANIFEST.exists():
+        return []
+    with MANIFEST.open(encoding="utf-8", newline="") as f:
+        return [r for r in csv.DictReader(f) if r["source"] == source]

@@ -16,3 +16,6 @@ data/raw/
 # LLM 구조화: 사용량 로그·배치 상태 (로컬 전용)
 data/llm-usage.jsonl
 data/llm-batches/
+
+# 라벨링 시범(각자 라벨, 커밋하지 않음)
+eval/goldset-pilot/
