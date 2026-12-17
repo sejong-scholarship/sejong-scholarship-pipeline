@@ -141,3 +141,35 @@ def test_special_status_any_of_key_is_not_a_group():
     status = {"type": "special_status", "any_of": ["disabled"], "evidence": ev("장애인")}
     doc = base(conditions=[status, GRADE], none=[])
     assert [c["type"] for c in gl.iter_conditions(doc)] == ["special_status", "completed_semesters"]
+
+
+# --- PR #10 리뷰: 빈 quote, none 모순(일정 포함) ---
+
+def test_blank_quote_is_rejected_even_if_it_is_a_substring_of_anything(goldset, capsys):
+    from sejong_pipeline.schema.validate import quote_errors
+
+    blank = copy.deepcopy(GRADE) | {"evidence": ev("  \n\t ")}
+    doc = base(conditions=[blank], none=[])
+    errs = quote_errors(doc, goldset / "sejong_board" / "894852.txt")
+    assert errs and "빈 quote" in errs[0]
+    put(goldset, doc)
+    assert main(["--kind", "goldset-label", str(goldset)]) == 1  # --check-quotes 없이도
+    assert "빈 quote" in capsys.readouterr().out
+
+
+def test_none_schedule_conflicts_with_start_only_step():
+    start_only = {"step": "신청", "start": "2026-10-19", "is_deadline": False, "evidence": ev("2026년")}
+    doc = base(schedule=[start_only], none=["schedule"])
+    errs = gl.semantic_errors(doc)
+    assert errs and "schedule" in errs[0]
+    assert gl.semantic_errors(base(schedule=[], none=["schedule"])) == []
+
+
+def test_none_schedule_conflicts_with_deadline_step():
+    assert gl.semantic_errors(base(schedule=[DEADLINE], none=["schedule"]))
+
+
+def test_none_conflict_for_each_condition_field_incl_any_of():
+    group = {"any_of": [[GPA], [INCOME]], "evidence": ev("또는")}
+    errs = gl.semantic_errors(base(conditions=[group], none=["grades", "income"]))
+    assert len(errs) == 2

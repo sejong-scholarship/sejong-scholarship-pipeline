@@ -125,13 +125,19 @@ def collect_quotes(doc, path: str = "$") -> list[tuple[str, str]]:
     return found
 
 
+def empty_quote_errors(doc: dict) -> list[str]:
+    """공백 정규화 후 빈 quote는 어떤 원문의 부분 문자열이기도 하므로 거부한다."""
+    return [f"{p}: 빈 quote (공백뿐인 근거)" for p, q in collect_quotes(doc) if not normalize_ws(q)]
+
+
 def quote_errors(doc: dict, source_path: pathlib.Path) -> list[str]:
-    """근거 quote가 원문 `.txt`(공백 정규화 후)의 부분 문자열인지 검사한다."""
+    """근거 quote가 비어 있지 않고 원문 `.txt`(공백 정규화 후)의 부분 문자열인지 검사한다."""
+    empty = empty_quote_errors(doc)
     if not source_path.exists():
-        return [f"$: 원문 파일 없음 ({source_path.name})"]
+        return empty + [f"$: 원문 파일 없음 ({source_path.name})"]
     source = normalize_ws(source_path.read_text(encoding="utf-8"))
-    return [f"{p}: 원문에 없는 quote: {q!r}" for p, q in collect_quotes(doc)
-            if normalize_ws(q) not in source]
+    return empty + [f"{p}: 원문에 없는 quote: {q!r}" for p, q in collect_quotes(doc)
+                    if normalize_ws(q) and normalize_ws(q) not in source]
 
 
 def source_path_for(label_path: pathlib.Path, source_dir: pathlib.Path | None) -> pathlib.Path:
@@ -185,6 +191,8 @@ def main(argv: list[str] | None = None) -> int:
                 errors += department_errors(doc)
                 if args.check_quotes:
                     errors += quote_errors(doc, source_path_for(path, args.source_dir))
+                else:
+                    errors += empty_quote_errors(doc)
             if args.kind == "goldset-label" and isinstance(doc, dict) and not errors:
                 errors += goldset_label.semantic_errors(doc)
                 status = goldset_label.label_status(doc)

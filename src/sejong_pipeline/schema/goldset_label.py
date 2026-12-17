@@ -46,6 +46,17 @@ def field_present(doc: dict, key: str) -> bool:
     return any(c.get("type") in FIELD_TYPES[key] for c in iter_conditions(doc))
 
 
+def field_has_content(doc: dict, key: str) -> bool:
+    """none 모순 검사용: 그 필드에 해당하는 내용이 하나라도 있는가.
+
+    일정은 마감 단계가 아니어도 시작일·종료일이 있는 단계가 있으면 내용이 있는 것이다
+    (`field_present`는 완료 판정용이라 마감일이 있는 단계만 본다)."""
+    if key == "schedule":
+        return any(isinstance(s, dict) and (s.get("start") or s.get("end"))
+                   for s in doc.get("schedule") or [])
+    return field_present(doc, key)
+
+
 def missing_fields(doc: dict) -> list[str]:
     """조건도 없고 none에도 없어 미확정인 필드 키."""
     none = set(doc.get("none") or [])
@@ -65,6 +76,6 @@ def semantic_errors(doc: dict) -> list[str]:
         return []
     errors = []
     for key in doc.get("none") or []:
-        if key in FIELD_NAMES and field_present(doc, key):
+        if key in FIELD_NAMES and field_has_content(doc, key):
             errors.append(f"$.none: '{key}'({FIELD_NAMES[key]})는 none에 있는데 조건이 있다")
     return errors
