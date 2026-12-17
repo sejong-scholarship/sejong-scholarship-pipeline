@@ -84,12 +84,13 @@ _RULES = """\
 `application`이 아니면 `notice_type`과 `name`까지만 채우고 나머지는 비운다. \
 `application`이면 `category`(`internal` 교내 / `external_recommended` 학교 추천형 교외 / \
 `external_direct` 학생이 직접 신청하는 교외), `apply_route`(`school` / `institution` / `both`), \
-`schedule`(최소 1단계), `track_selection`, `tracks`(최소 1개), `conditions`, `self_checks`, `unparsed`, \
+`schedule`(최소 1단계, 한국장학재단은 빈 배열 가능), `track_selection`, `tracks`(최소 1개), `conditions`, `self_checks`, `unparsed`, \
 `documents`를 모두 채운다 (없으면 빈 배열).
 - `target_year`·`target_semester`: 장학금이 지급되는 학기. 제목·본문에서 뽑는다 (제목의 "2026-2"·"2027-1" 등). \
 원문에 없으면 게시일이 속한 학기 (3~8월 → 1학기, 9~2월 → 2학기).
 - `schedule`: 단계마다 `step`, `start`/`end`(날짜는 `YYYY-MM-DD`, 시각이 있으면 \
-`YYYY-MM-DDTHH:MM:SS+09:00`), `is_deadline`(신청 마감 단계 하나만 true), `quote`.
+`YYYY-MM-DDTHH:MM:SS+09:00`), `is_deadline`(신청 마감 단계 하나만 true), `quote`. \
+출처가 한국장학재단이면 코드가 `모집시작일`·`모집종료일` 칸으로 일정을 만들므로 `schedule`은 빈 배열 `[]`로 둔다.
 - `tracks`: 지급 유형. `amount_kind` = `fixed_krw`(`amount_value` 원) · `tuition_full` · \
 `tuition_ratio`(`amount_value` 0~1) · `variable` · `unknown`. `nature` = `tuition`(등록금성) · `living`(생활비성) \
 · `mixed` · `unknown`. 유형을 하나만 고를 수 있으면 `track_selection = one_of`, 아니면 `single`. \

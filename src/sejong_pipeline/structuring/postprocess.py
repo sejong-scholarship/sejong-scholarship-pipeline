@@ -7,6 +7,7 @@
    `unparsed`(근거 null, 원래 quote는 text에)로 옮긴다. 일정·유형의 근거가 틀리면 그 항목은 버리고 `unparsed`에 적는다.
 3. 원 스키마 검증(`parse_record`와 같은 검증). 조건·자가확인 하나만 어긋나면 그 항목만 `unparsed`로 옮기고,
    그 밖의 어긋남이면 레코드 전체가 무효 → `invalid_output`.
+3-1. 한국장학재단(`kosaf_api`) 신청 공고의 `schedule`은 LLM 출력 대신 `모집시작일`·`모집종료일` 칸에서 직접 만든다.
 4. `stop_reason`: `refusal` → `refusal`, `max_tokens` → `truncated`.
 """
 
@@ -15,6 +16,7 @@ from __future__ import annotations
 import copy
 import json
 from dataclasses import dataclass, field
+from datetime import date
 
 from sejong_pipeline.schema.departments import load_departments
 from sejong_pipeline.schema.validate import _validator, normalize_ws, parse_record
@@ -208,6 +210,59 @@ def _strip_fence(text: str) -> str:
     return t
 
 
+def _extract_json(text: str):
+    """펜스를 벗기고, 그래도 안 읽히면 첫 `{`부터 JSON 객체 하나만 읽는다 (앞뒤 잡문 무시)."""
+    t = _strip_fence(text)
+    try:
+        return json.loads(t)
+    except json.JSONDecodeError as first:
+        start = t.find("{")
+        if start < 0:
+            raise
+        try:
+            return json.JSONDecoder().raw_decode(t[start:])[0]
+        except json.JSONDecodeError:
+            raise first from None
+
+
+_KOSAF_PERIOD_MISSING = "모집 기간 정보 없음 — 원문 확인"
+
+
+def _kosaf_field(body: str, name: str) -> tuple[str, str] | None:
+    """본문의 `이름: 값` 줄에서 `(정규화한 줄, YYYY-MM-DD)`. 날짜가 아니면 None."""
+    for line in body.splitlines():
+        key, sep, val = normalize_ws(line).partition(":")
+        if sep and key.strip() == name:
+            val = val.strip()
+            try:
+                return f"{name}: {val}", date.fromisoformat(val[:10]).isoformat()
+            except ValueError:
+                return None
+    return None
+
+
+def apply_kosaf_schedule(doc: dict, notice: Notice) -> list[str]:
+    """한국장학재단 공고는 LLM의 `schedule`을 버리고 `모집시작일`·`모집종료일` 칸으로 직접 만든다 (spec §8).
+    옮긴(추가한) 항목 설명을 돌려준다."""
+    start = _kosaf_field(notice.body_text, "모집시작일")
+    end = _kosaf_field(notice.body_text, "모집종료일")
+    if not (start or end):
+        doc["schedule"] = [{"step": "모집", "is_deadline": False,
+                            "evidence": {"quote": notice.title, "source_field": "상품명"}}]
+        doc.setdefault("unparsed", []).append({"text": _KOSAF_PERIOD_MISSING, "evidence": None})
+        return ["일정:모집 기간 없음"]
+    quote, field_name = (end[0], "모집종료일") if end else (start[0], "모집시작일")
+    step: dict = {"step": "모집"}
+    if start:
+        step["start"] = start[1]
+    if end:
+        step["end"] = end[1]
+    step["is_deadline"] = bool(end)
+    step["evidence"] = {"quote": quote, "source_field": field_name}
+    doc["schedule"] = [step]
+    return []
+
+
 def process(notice: Notice, result: LlmResult, haystack: str) -> Outcome:
     """LLM 결과 → 저장할 레코드 또는 실패 사유. `haystack`은 공백 정규화한 원문."""
     if result.stop_reason == "refusal":
@@ -217,7 +272,7 @@ def process(notice: Notice, result: LlmResult, haystack: str) -> Outcome:
     if not result.record_json:
         return Outcome(False, reason=REASON_INVALID, detail="빈 출력")
     try:
-        doc = json.loads(_strip_fence(result.record_json))
+        doc = _extract_json(result.record_json)
     except json.JSONDecodeError as e:
         return Outcome(False, reason=REASON_INVALID, detail=f"JSON 파싱 실패: {e}")
     if not isinstance(doc, dict):
@@ -230,6 +285,8 @@ def process(notice: Notice, result: LlmResult, haystack: str) -> Outcome:
     except (TypeError, AttributeError, KeyError, ValueError) as e:
         return Outcome(False, reason=REASON_INVALID, detail=f"평평한 출력 변환 실패: {e}"[:500])
     doc, moved, total, failed = sanitize(doc, haystack)
+    if notice.source == "kosaf_api" and doc.get("notice_type") == "application":
+        moved = [*moved, *apply_kosaf_schedule(doc, notice)]
     doc, moved = _fix_by_schema(doc, moved)
     if doc.get("notice_type") == "application" and not doc.get("conditions") \
             and not doc.get("unparsed"):

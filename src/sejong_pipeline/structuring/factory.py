@@ -11,7 +11,7 @@ from sejong_pipeline.structuring.mock import MockClient
 
 MOCK_ENV = "LLM_MOCK"
 KEY_ENV = "ANTHROPIC_API_KEY"
-STRUCTURED_ENV = "LLM_STRUCTURED_OUTPUT"  # 기본 true. false면 output_config.format 없이 프롬프트로만 JSON 요청
+STRUCTURED_ENV = "LLM_STRUCTURED_OUTPUT"  # 기본 false(JSON 모드: output_config.format 없이 프롬프트로만 JSON 요청). true면 구조화 출력
 
 
 class MissingApiKey(RuntimeError):
@@ -27,12 +27,12 @@ def is_mock(env_file: pathlib.Path) -> bool:
 
 
 def structured_output(env_file: pathlib.Path) -> bool:
-    """`LLM_STRUCTURED_OUTPUT` (환경변수 → `.env` 한 줄). 없으면 true, `0/false/no/off`면 false."""
+    """`LLM_STRUCTURED_OUTPUT` (환경변수 → `.env` 한 줄). 없거나 비면 false(JSON 모드), 참 값이면 true."""
     raw = os.environ.get(STRUCTURED_ENV)
     if raw is None:
         raw = read_env_value(env_file, STRUCTURED_ENV)
     if raw is None or not raw.strip():
-        return True
+        return False  # 구조화 출력은 스키마가 커서 API가 거부함(2026-12-17 확인) → 기본은 JSON 모드
     return env_flag(raw)
 
 

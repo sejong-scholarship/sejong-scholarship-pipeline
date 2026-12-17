@@ -245,8 +245,8 @@ def test_structured_output_env(tmp_path, monkeypatch):
     from sejong_pipeline.structuring.factory import STRUCTURED_ENV, structured_output
     env = tmp_path / ".env"
     monkeypatch.delenv(STRUCTURED_ENV, raising=False)
-    assert structured_output(env) is True  # 기본값
-    for raw, want in (("false", False), ("0", False), ("true", True), ("", True)):
+    assert structured_output(env) is False  # 기본값: JSON 모드
+    for raw, want in (("false", False), ("0", False), ("true", True), ("", False)):
         monkeypatch.setenv(STRUCTURED_ENV, raw)
         assert structured_output(env) is want
     monkeypatch.delenv(STRUCTURED_ENV)
