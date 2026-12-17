@@ -8,5 +8,4 @@ build/
 *.egg-info/
 .env
 .env.*
-.superpowers/
 .DS_Store
