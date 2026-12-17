@@ -1,0 +1,102 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "896512",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=896512"
+  },
+  "notice_type": "application",
+  "target_term": { "year": 2026, "semester": 2 },
+  "name": "2026-2 국가이공계 일시지원 장학금",
+  "organization": "한국장학재단",
+  "category": "external_recommended",
+  "apply_route": "both",
+  "schedule": [
+    {
+      "step": "학생지원과 성적증명서 제출",
+      "end": "2026-11-25T17:00:00+09:00",
+      "is_deadline": true,
+      "evidence": { "quote": "학생지원과 성적증명서 제출 : 2026. 11. 25일(수) 오후 5시까지 기한엄수" }
+    },
+    {
+      "step": "추천대상자 확정 후 개별 연락",
+      "end": "2026-11-26",
+      "is_deadline": false,
+      "evidence": { "quote": "학생지원과 추천대상자 확정 후, 개별 연락 : 2026. 11. 26일(목) 오후중 개별 연락예정" }
+    },
+    {
+      "step": "추천대상자 한국장학재단 온라인 신청",
+      "end": "2026-11-27T18:00:00+09:00",
+      "is_deadline": false,
+      "evidence": { "quote": "추천대상자 한국장학재단 온라인 신청 : 2026. 11. 27일(금) 오후6시까지 기한엄수" }
+    }
+  ],
+  "track_selection": "single",
+  "tracks": [
+    {
+      "amount": { "kind": "tuition_full" },
+      "nature": "tuition",
+      "duplicate_rules": [
+        {
+          "type": "exclude_if_received",
+          "names": ["국가우수장학금(이공계)"],
+          "evidence": { "quote": "대학 입학 후, 국가우수장학금(이공계)을 수혜받지 않은 자" }
+        },
+        {
+          "type": "exclude_if_other_coverage",
+          "min_ratio": 0.8,
+          "evidence": { "quote": "현재 타장학금을 80% 이상 수혜한 자는 제외" }
+        }
+      ],
+      "evidence": { "quote": "지원내용 : 2026학년도 2학기 등록금 전액" }
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": ["enrolled"],
+      "evidence": { "quote": "이공계열 3학년 재학생" }
+    },
+    {
+      "type": "department",
+      "fields": ["natural", "engineering"],
+      "evidence": { "quote": "이공계열(자연과학 및 공학계열)" }
+    },
+    {
+      "type": "grade_level",
+      "values": [3],
+      "basis": "current",
+      "evidence": { "quote": "2026학년도 2학기 현재 이공계열(자연과학 및 공학계열) 3학년 재학생" }
+    },
+    {
+      "any_of": [
+        [
+          {
+            "type": "percentile_score",
+            "term": "specific",
+            "year": 2026,
+            "semester": 1,
+            "min": 87,
+            "evidence": { "quote": "2026학년도 1학기 성적 백분위 87점 이상" }
+          }
+        ],
+        [
+          {
+            "type": "gpa",
+            "term": "specific",
+            "year": 2026,
+            "semester": 1,
+            "min": 3.5,
+            "scale": 4.5,
+            "evidence": { "quote": "또는 3.5점 이상인 자" }
+          }
+        ]
+      ],
+      "evidence": { "quote": "2026학년도 1학기 성적 백분위 87점 이상 또는 3.5점 이상인 자" }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [],
+  "documents": ["성적증명서"],
+  "selection_note": "총 2명 선발. 동점자는 직전학기 성적 > 전체 성적 > 직전학기 전공 이수학점 > 전체 전공 이수학점 순"
+}

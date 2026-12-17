@@ -1,0 +1,69 @@
+{
+  "id": "J03",
+  "description": "최종학년, 직전학기 10학점·P/NP 제외 6학점·평점 3.6 → overrides.final_year 적용으로 충족",
+  "records": {
+    "merit": "examples/records/merit-improvement-2026-2.json"
+  },
+  "target": "merit",
+  "profile": {
+    "enrollment_status": "enrolled",
+    "grade_level": 4,
+    "is_final_year": true,
+    "within_regular_semesters": true,
+    "departments": [
+      "computer_science"
+    ],
+    "tuition_krw": 4000000,
+    "terms": [
+      {
+        "year": 2025,
+        "semester": 2,
+        "status": "enrolled",
+        "credits": 15,
+        "graded_credits": 15,
+        "gpa": 3.0,
+        "regular": true
+      },
+      {
+        "year": 2026,
+        "semester": 1,
+        "status": "enrolled",
+        "credits": 10,
+        "graded_credits": 6,
+        "gpa": 3.6,
+        "regular": true
+      }
+    ],
+    "receipts": []
+  },
+  "expected": {
+    "result": "eligible",
+    "duplicate": "ok",
+    "conditions": [
+      {
+        "index": 0,
+        "state": "met"
+      },
+      {
+        "index": 1,
+        "state": "met"
+      },
+      {
+        "index": 2,
+        "state": "met"
+      },
+      {
+        "index": 3,
+        "state": "met"
+      },
+      {
+        "index": 4,
+        "state": "met"
+      },
+      {
+        "index": 5,
+        "state": "met"
+      }
+    ]
+  }
+}

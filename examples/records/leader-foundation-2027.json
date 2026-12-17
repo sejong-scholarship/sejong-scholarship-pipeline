@@ -1,0 +1,102 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "894863",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=894863"
+  },
+  "notice_type": "application",
+  "target_term": { "year": 2027, "semester": 1 },
+  "name": "2027학년도 한국지도자육성장학재단 장학금",
+  "organization": "한국지도자육성장학재단",
+  "category": "external_recommended",
+  "apply_route": "school",
+  "schedule": [
+    {
+      "step": "서류 제출 (학생지원과)",
+      "end": "2026-11-04T15:00:00+09:00",
+      "is_deadline": true,
+      "evidence": { "quote": "서류제출기간 : 2026년 11월 4일(수) 오후3시까지 학생지원과(집현관104호) 제출 기한엄수" }
+    },
+    {
+      "step": "최종발표",
+      "start": "2026-12-04",
+      "is_deadline": false,
+      "evidence": { "quote": "최종발표 : 2026.12.04" }
+    }
+  ],
+  "track_selection": "one_of",
+  "tracks": [
+    {
+      "name": "등록금 지원",
+      "amount": { "kind": "tuition_full" },
+      "nature": "tuition",
+      "duplicate_rules": [
+        {
+          "type": "allowed",
+          "evidence": { "quote": "등록금 지원목적으로 등록금 내에서 중복지원을 허용하나" }
+        },
+        {
+          "type": "exclude_if_other_coverage",
+          "min_ratio": 1.0,
+          "evidence": { "quote": "타 장학금으로 등록금 전액 수혜시 지원 중단" }
+        }
+      ],
+      "evidence": { "quote": "지원 금액 : 등록금 전액" }
+    },
+    {
+      "name": "학업장려금(생활비) 지원",
+      "amount": { "kind": "fixed_krw", "value": 3500000 },
+      "nature": "living",
+      "duplicate_rules": [
+        {
+          "type": "allowed",
+          "evidence": { "quote": "생활비 지원, 중복지원 허용" }
+        }
+      ],
+      "evidence": { "quote": "지원 금액 : 생활비 학기 당 350만원" }
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": ["enrolled"],
+      "evidence": { "quote": "2027학년도 3학년 1학기 진학예정인 재학생" }
+    },
+    {
+      "type": "grade_level",
+      "values": [3],
+      "basis": "next_term",
+      "overrides": { "five_year": { "values": [4] } },
+      "evidence": { "quote": "2027학년도 3학년 1학기 진학예정인 재학생 (5년제는 4학년 1학기 진급예정인 자)" }
+    },
+    {
+      "type": "credits",
+      "term": "each_regular",
+      "min": 12,
+      "scope": "all",
+      "evidence": { "quote": "매 정규학기당 최소 12학점 이상 이수한자(계절학기 미포함)" }
+    },
+    {
+      "type": "percentile_score",
+      "term": "cumulative",
+      "min": 85,
+      "evidence": { "quote": "전체학기 백분율 성적이 85점 이상인 자" }
+    }
+  ],
+  "self_checks": [
+    { "text": "학칙에 의한 징계사실 없음", "evidence": { "quote": "학칙에 의한 징계사실이 없는 자" } }
+  ],
+  "unparsed": [],
+  "documents": [
+    "장학생지원서",
+    "지도교수추천서",
+    "자기소개서",
+    "개인정보 수집/이용/제공 및 조회 동의서",
+    "장학생 의무사항 참여 동의서",
+    "성적증명서",
+    "대학의 공개선발 증빙서류",
+    "우대사항 관련 증빙서류"
+  ],
+  "selection_note": "1차 서류심사, 2차 면접심사"
+}

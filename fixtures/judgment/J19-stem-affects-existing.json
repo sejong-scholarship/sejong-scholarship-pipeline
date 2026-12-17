@@ -1,0 +1,73 @@
+{
+  "id": "J19",
+  "description": "같은 학기(2026-2) 성적향상장학금(merit) 100만원 수혜 중 이공계(등록금 전액) 지원 → merit의 '타장학금 전액 수혜자 제외'에 걸림(역방향) → 지원 가능 + 기존 장학금 영향 경고",
+  "records": {
+    "stem": "examples/records/stem-temporary-2026-2.json",
+    "merit": "examples/records/merit-improvement-2026-2.json"
+  },
+  "target": "stem",
+  "profile": {
+    "enrollment_status": "enrolled",
+    "grade_level": 3,
+    "is_final_year": false,
+    "within_regular_semesters": true,
+    "departments": [
+      "computer_science"
+    ],
+    "tuition_krw": 4000000,
+    "terms": [
+      {
+        "year": 2025,
+        "semester": 2,
+        "status": "enrolled",
+        "credits": 15,
+        "graded_credits": 15,
+        "gpa": 3.0,
+        "regular": true
+      },
+      {
+        "year": 2026,
+        "semester": 1,
+        "status": "enrolled",
+        "credits": 15,
+        "graded_credits": 15,
+        "gpa": 3.7,
+        "regular": true
+      }
+    ],
+    "receipts": [
+      {
+        "name": "2026-2 성적향상장학금",
+        "scholarship_id": "merit",
+        "term": {
+          "year": 2026,
+          "semester": 2
+        },
+        "nature": "tuition",
+        "amount_krw": 1000000
+      }
+    ]
+  },
+  "expected": {
+    "result": "eligible",
+    "duplicate": "affects_existing",
+    "conditions": [
+      {
+        "index": 0,
+        "state": "met"
+      },
+      {
+        "index": 1,
+        "state": "met"
+      },
+      {
+        "index": 2,
+        "state": "met"
+      },
+      {
+        "index": 3,
+        "state": "met"
+      }
+    ]
+  }
+}

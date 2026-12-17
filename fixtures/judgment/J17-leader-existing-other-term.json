@@ -1,0 +1,90 @@
+{
+  "id": "J17",
+  "description": "2027-1 3학년 진학 예정(4년제 컴퓨터공학과), 2026-2 성적향상장학금(merit) 수혜 중. merit 규칙은 2026-2 기준이고 지도자육성은 2027-1 지급이라 합산 범위(spec §7: 같은 학기만)가 겹치지 않아 역방향 영향 없음",
+  "records": {
+    "leader": "examples/records/leader-foundation-2027.json",
+    "merit": "examples/records/merit-improvement-2026-2.json"
+  },
+  "target": "leader",
+  "profile": {
+    "enrollment_status": "enrolled",
+    "grade_level": 2,
+    "is_final_year": false,
+    "within_regular_semesters": true,
+    "departments": [
+      "computer_science"
+    ],
+    "tuition_krw": 4000000,
+    "terms": [
+      {
+        "year": 2025,
+        "semester": 1,
+        "status": "enrolled",
+        "credits": 15,
+        "graded_credits": 15,
+        "gpa": 3.7,
+        "percentile": 90,
+        "regular": true
+      },
+      {
+        "year": 2025,
+        "semester": 2,
+        "status": "enrolled",
+        "credits": 15,
+        "graded_credits": 15,
+        "gpa": 3.6,
+        "percentile": 89,
+        "regular": true
+      },
+      {
+        "year": 2026,
+        "semester": 1,
+        "status": "enrolled",
+        "credits": 15,
+        "graded_credits": 15,
+        "gpa": 3.7,
+        "percentile": 90,
+        "regular": true
+      }
+    ],
+    "receipts": [
+      {
+        "name": "2026-2 성적향상장학금",
+        "scholarship_id": "merit",
+        "term": {
+          "year": 2026,
+          "semester": 2
+        },
+        "nature": "tuition",
+        "amount_krw": 1000000
+      }
+    ],
+    "completed_semesters": 3,
+    "cumulative": {
+      "gpa": 3.67,
+      "percentile": 89.7
+    }
+  },
+  "expected": {
+    "result": "eligible",
+    "duplicate": "ok",
+    "conditions": [
+      {
+        "index": 0,
+        "state": "met"
+      },
+      {
+        "index": 1,
+        "state": "met"
+      },
+      {
+        "index": 2,
+        "state": "met"
+      },
+      {
+        "index": 3,
+        "state": "met"
+      }
+    ]
+  }
+}

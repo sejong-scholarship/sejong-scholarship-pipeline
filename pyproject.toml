@@ -1,0 +1,29 @@
+[project]
+name = "sejong-pipeline"
+version = "0.1.0"
+description = "세종대 장학 매칭 서비스 수집·구조화 파이프라인"
+readme = "README.md"
+authors = [
+    { name = "guhyung5645", email = "leeknivoc@naver.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "jsonschema[format-nongpl]>=4.26.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "datamodel-code-generator>=0.113.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
