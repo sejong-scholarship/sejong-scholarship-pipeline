@@ -1,0 +1,61 @@
+{
+  "id": "J14",
+  "description": "2026-1 평점 3.2, 백분위 미입력 → any_of unknown",
+  "records": {
+    "stem": "examples/records/stem-temporary-2026-2.json"
+  },
+  "target": "stem",
+  "profile": {
+    "enrollment_status": "enrolled",
+    "grade_level": 3,
+    "is_final_year": false,
+    "within_regular_semesters": true,
+    "departments": [
+      "computer_science"
+    ],
+    "tuition_krw": 4000000,
+    "terms": [
+      {
+        "year": 2025,
+        "semester": 2,
+        "status": "enrolled",
+        "credits": 15,
+        "graded_credits": 15,
+        "gpa": 3.0,
+        "regular": true
+      },
+      {
+        "year": 2026,
+        "semester": 1,
+        "status": "enrolled",
+        "credits": 15,
+        "graded_credits": 15,
+        "gpa": 3.2,
+        "regular": true
+      }
+    ],
+    "receipts": []
+  },
+  "expected": {
+    "result": "check_needed",
+    "duplicate": "ok",
+    "conditions": [
+      {
+        "index": 0,
+        "state": "met"
+      },
+      {
+        "index": 1,
+        "state": "met"
+      },
+      {
+        "index": 2,
+        "state": "met"
+      },
+      {
+        "index": 3,
+        "state": "unknown"
+      }
+    ]
+  }
+}

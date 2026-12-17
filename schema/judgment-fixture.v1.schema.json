@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sejong-scholarship/sejong-scholarship-pipeline/schema/judgment-fixture.v1.schema.json",
+  "title": "JudgmentFixture",
+  "description": "판정 테스트 케이스: 레코드 + 프로필 → 기대 판정. BE 매칭 엔진·FR 클라이언트 판정이 공유",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^J[0-9]{2}$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "records": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^examples/records/[^/]+\\.json$"
+      },
+      "description": "key → 레포 루트 기준 예시 레코드 경로. key는 Receipt.scholarship_id로 쓴다"
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile": {
+      "$ref": "https://github.com/sejong-scholarship/sejong-scholarship-pipeline/schema/profile.v1.schema.json"
+    },
+    "expected": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "string",
+          "enum": [
+            "eligible",
+            "check_needed",
+            "ineligible"
+          ]
+        },
+        "duplicate": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "reduced",
+            "conflict",
+            "unknown",
+            "affects_existing"
+          ]
+        },
+        "expected_amount_krw": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "met",
+                  "unmet",
+                  "unknown",
+                  "client_side"
+                ]
+              }
+            },
+            "required": [
+              "index",
+              "state"
+            ],
+            "additionalProperties": false
+          },
+          "description": "서버 판정 기준 조건별 상태 (target 레코드 conditions 인덱스)"
+        },
+        "by_track": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "track": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "result": {
+                "type": "string",
+                "enum": [
+                  "eligible",
+                  "check_needed",
+                  "ineligible"
+                ]
+              },
+              "duplicate": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "reduced",
+                  "conflict",
+                  "unknown",
+                  "affects_existing"
+                ]
+              }
+            },
+            "required": [
+              "track",
+              "result",
+              "duplicate"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "result",
+        "duplicate"
+      ],
+      "additionalProperties": false,
+      "description": "result는 브라우저 합성까지 끝난 최종 판정"
+    }
+  },
+  "required": [
+    "id",
+    "description",
+    "records",
+    "target",
+    "profile",
+    "expected"
+  ],
+  "additionalProperties": false
+}

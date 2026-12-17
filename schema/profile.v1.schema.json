@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sejong-scholarship/sejong-scholarship-pipeline/schema/profile.v1.schema.json",
+  "title": "Profile",
+  "description": "학생 프로필 + 수혜 이력 (eligibility-schema-v1.md §7, §10-1)",
+  "type": "object",
+  "properties": {
+    "enrollment_status": {
+      "type": "string",
+      "enum": [
+        "enrolled",
+        "on_leave",
+        "graduating",
+        "exceeded_term"
+      ]
+    },
+    "grade_level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6
+    },
+    "completed_semesters": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "is_final_year": {
+      "type": "boolean"
+    },
+    "within_regular_semesters": {
+      "type": "boolean"
+    },
+    "departments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "data/departments.json 코드. 주전공·복수전공"
+    },
+    "birth_year": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "residence": {
+      "$ref": "#/$defs/Region"
+    },
+    "guardian_residence": {
+      "$ref": "#/$defs/Region"
+    },
+    "high_school_region": {
+      "$ref": "#/$defs/Region"
+    },
+    "tuition_krw": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "terms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TermGrade"
+      }
+    },
+    "cumulative": {
+      "type": "object",
+      "properties": {
+        "gpa": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4.5
+        },
+        "percentile": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "학생이 직접 입력한 누적 평점·백분율 (spec §10-1)"
+    },
+    "receipts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Receipt"
+      }
+    },
+    "client_only": {
+      "type": "object",
+      "properties": {
+        "income_bracket": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "median_income_pct": {
+          "type": "number",
+          "minimum": 0
+        },
+        "special_status": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "disabled",
+              "veteran_family",
+              "basic_livelihood",
+              "near_poverty",
+              "multicultural",
+              "single_parent",
+              "north_korean_defector",
+              "foreign_student",
+              "orphan_or_facility"
+            ]
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "description": "브라우저에만 두는 값 (서버로 보내지 않음)"
+    }
+  },
+  "required": [
+    "enrollment_status",
+    "grade_level",
+    "departments",
+    "terms",
+    "receipts"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Region": {
+      "type": "object",
+      "properties": {
+        "sido": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sigungu": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "sido"
+      ],
+      "additionalProperties": false
+    },
+    "Term": {
+      "type": "object",
+      "properties": {
+        "year": {
+          "type": "integer",
+          "minimum": 2000
+        },
+        "semester": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        }
+      },
+      "required": [
+        "year",
+        "semester"
+      ],
+      "additionalProperties": false
+    },
+    "TermGrade": {
+      "type": "object",
+      "properties": {
+        "year": {
+          "type": "integer",
+          "minimum": 2000
+        },
+        "semester": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "enrolled",
+            "on_leave"
+          ]
+        },
+        "gpa": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4.5
+        },
+        "percentile": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "credits": {
+          "type": "number",
+          "minimum": 0
+        },
+        "graded_credits": {
+          "type": "number",
+          "minimum": 0,
+          "description": "P/NP 제외 취득학점"
+        },
+        "regular": {
+          "type": "boolean",
+          "description": "정규학기 여부 (계절학기 false)"
+        }
+      },
+      "required": [
+        "year",
+        "semester",
+        "status",
+        "regular"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "status": {
+            "const": "on_leave"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "gpa": false,
+          "credits": false,
+          "graded_credits": false,
+          "percentile": false
+        }
+      }
+    },
+    "Receipt": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scholarship_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "서비스 공고에서 고른 경우 그 공고 id (판정 케이스에선 records의 key)"
+        },
+        "term": {
+          "$ref": "#/$defs/Term"
+        },
+        "nature": {
+          "type": "string",
+          "enum": [
+            "tuition",
+            "living",
+            "mixed",
+            "unknown"
+          ]
+        },
+        "amount_krw": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coverage_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "name",
+        "term",
+        "nature"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
