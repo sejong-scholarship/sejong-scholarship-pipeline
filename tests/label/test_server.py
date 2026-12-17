@@ -268,7 +268,7 @@ def test_legacy_full_schema_label_is_read_only(env):
     notice = call(env, N)[1]
     assert notice["readonly"] == "legacy" and notice["label"] == legacy
     before = path.read_bytes()
-    status, res = save(env, P, complete_label())
+    status, _ = save(env, P, complete_label())
     assert status == 403 and path.read_bytes() == before
     assert call(env, "/api/notice/kosaf_csv/7")[1]["readonly"] is None
 
@@ -302,3 +302,22 @@ def test_cli_prints_shared_folder_warning(env, monkeypatch, capsys):
     with pytest.raises(Stop):
         label_main(["serve", "--goldset", str(env.gold), "--out", str(env.out), "--no-browser"])
     assert "공용 폴더에 저장 중" not in capsys.readouterr().out
+
+
+def test_grade_overrides_roundtrip_schema_example(env):
+    """스키마 §5-2 예: "3학년 1학기 진학예정 (5년제는 4학년 1학기 진급예정)" + 이수학기 예외."""
+    grade = {"type": "grade_level", "values": [3], "basis": "next_term",
+             "overrides": {"five_year": {"values": [4]}, "final_year": {"values": [4, 5]}},
+             "evidence": ev("2학년 이상 재학중인 자")}
+    sem = {"type": "completed_semesters", "min": 4, "overrides": {
+        "five_year": {"min": 6, "max": 8}, "final_year": {"min": 7}},
+        "evidence": ev("2학년 이상 재학중인 자")}
+    doc = base(conditions=[grade, sem], none=["department", "grades", "income", "schedule"])
+    status, res = save(env, P, doc)
+    assert status == 200 and res["status"] == "complete"
+    got = call(env, N)[1]["label"]
+    assert got["conditions"][0]["overrides"] == {"five_year": {"values": [4]},
+                                                 "final_year": {"values": [4, 5]}}
+    assert got["conditions"][1]["overrides"]["five_year"] == {"min": 6, "max": 8}
+    bad = {**grade, "overrides": {"five_year": {"values": []}}}
+    assert save(env, P, base(conditions=[bad], none=[]))[0] == 422

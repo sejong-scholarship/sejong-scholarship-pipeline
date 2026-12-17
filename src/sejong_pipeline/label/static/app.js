@@ -10,14 +10,14 @@ const FIELDS = { humanities: "인문", social: "사회", natural: "자연", engi
 const TERMS = { prev: "직전학기", prev2: "직직전학기", cumulative: "누적(전체학기)", each_regular: "매 정규학기", specific: "특정 학기" };
 
 const S = { notices: [], cur: null, text: "", model: null, dirty: false, selection: "", activeId: null,
-  errors: [], msg: null, deps: [], depMap: {}, cfg: {}, nextId: 1 };
+  errors: [], msg: null, deps: [], depMap: {}, cfg: {}, nextId: 1, hash: null, readonly: null, conflict: false };
 
 function uid() { return "n" + S.nextId++; }
 
 // ---------- 조건 종류 ----------
 const TYPES = {
-  grade_level: { label: "학년 (grade_level)", sec: "grade", def: () => ({ values: [], basis: "current" }) },
-  completed_semesters: { label: "이수 학기 (completed_semesters)", sec: "grade", def: () => ({ min: "", max: "" }) },
+  grade_level: { label: "학년 (grade_level)", sec: "grade", def: () => ({ values: [], basis: "current", ovFive: [], ovFinal: [] }) },
+  completed_semesters: { label: "이수 학기 (completed_semesters)", sec: "grade", def: () => ({ min: "", max: "", fiveMin: "", fiveMax: "", finalMin: "", finalMax: "" }) },
   department: { label: "학과·계열 (department)", sec: "dept", def: () => ({ include: [], fields: [] }) },
   gpa: { label: "평점 (gpa, 4.5 만점)", sec: "grades", def: () => termDef({}) },
   percentile_score: { label: "백분위 점수 (percentile_score)", sec: "grades", def: () => termDef({}) },
@@ -27,7 +27,7 @@ const TYPES = {
 };
 function termDef(extra) { return { min: "", term: "prev", year: "", semester: "1", fy: "", fiveY: "", ...extra }; }
 const KNOWN_KEYS = {
-  grade_level: ["type", "values", "basis", "evidence"], completed_semesters: ["type", "min", "max", "evidence"],
+  grade_level: ["type", "values", "basis", "overrides", "evidence"], completed_semesters: ["type", "min", "max", "overrides", "evidence"],
   department: ["type", "include", "fields", "evidence"], income: ["type", "basis", "max", "evidence"],
   gpa: ["type", "min", "scale", "term", "year", "semester", "overrides", "evidence"],
   percentile_score: ["type", "min", "term", "year", "semester", "overrides", "evidence"],
@@ -46,14 +46,28 @@ function condFromJson(o) {
     const { evidence, ...r } = o; c.f = { json: JSON.stringify(r, null, 1) }; return c;
   }
   const s = (v) => (v == null ? "" : String(v));
-  if (type === "grade_level") c.f = { values: (o.values || []).map(Number), basis: o.basis || "current" };
-  else if (type === "completed_semesters") c.f = { min: s(o.min), max: s(o.max) };
+  const ov = o.overrides || {}, five = ov.five_year || {}, fin = ov.final_year || {};
+  // 스키마가 허용하는 예외: grade_level은 values 목록, completed_semesters는 min/max. 그 밖의 키는 rest로 보존.
+  const leftover = {};
+  for (const [k, v] of Object.entries(ov)) if (k !== "five_year" && k !== "final_year") leftover[k] = v;
+  if (type === "grade_level" || type === "completed_semesters") {
+    const keep = type === "grade_level" ? ["values"] : ["min", "max"];
+    for (const [k, sub] of [["five_year", five], ["final_year", fin]]) {
+      const extra = Object.fromEntries(Object.entries(sub).filter(([a]) => !keep.includes(a)));
+      if (Object.keys(extra).length) (leftover[k] = leftover[k] || {}), Object.assign(leftover[k], extra);
+    }
+    if (Object.keys(leftover).length) c.restOv = leftover;
+  }
+  if (type === "grade_level") c.f = { values: (o.values || []).map(Number), basis: o.basis || "current",
+    ovFive: (five.values || []).map(Number), ovFinal: (fin.values || []).map(Number) };
+  else if (type === "completed_semesters") c.f = { min: s(o.min), max: s(o.max),
+    fiveMin: s(five.min), fiveMax: s(five.max), finalMin: s(fin.min), finalMax: s(fin.max) };
   else if (type === "department") c.f = { include: [...(o.include || [])], fields: [...(o.fields || [])] };
   else if (type === "income") c.f = { basis: o.basis || "kosaf_bracket", max: s(o.max) };
   else c.f = { min: s(o.min), term: o.term || "prev", year: s(o.year), semester: s(o.semester || 1),
     fy: s(o.overrides?.final_year?.min), fiveY: s(o.overrides?.five_year?.min), scope: o.scope || "all" };
   for (const k of Object.keys(o)) if (!KNOWN_KEYS[type].includes(k)) c.rest[k] = o[k];
-  if (o.overrides && (type === "grade_level" || type === "completed_semesters" || type === "income")) c.rest.overrides = o.overrides;
+  if (o.overrides && type === "income") c.rest.overrides = o.overrides;
   return c;
 }
 
@@ -65,8 +79,17 @@ function condToJson(c) {
     return o;
   }
   let o = { type: c.type };
-  if (c.type === "grade_level") { o.values = [...f.values].sort(); o.basis = f.basis; }
-  else if (c.type === "completed_semesters") { const mn = num(f.min), mx = num(f.max); if (mn !== undefined) o.min = mn; if (mx !== undefined) o.max = mx; }
+  const mm = (a, b) => { const r = {}, x = num(a), y = num(b); if (x !== undefined) r.min = x; if (y !== undefined) r.max = y; return r; };
+  const putOv = (five, fin) => {
+    const ov = {};
+    if (five && Object.keys(five).length) ov.five_year = five;
+    if (fin && Object.keys(fin).length) ov.final_year = fin;
+    for (const [k, v] of Object.entries(c.restOv || {})) ov[k] = { ...(ov[k] || {}), ...v };
+    if (Object.keys(ov).length) o.overrides = ov;
+  };
+  const vals = (a) => (a.length ? { values: [...a].sort((p, q) => p - q) } : null);
+  if (c.type === "grade_level") { o.values = [...f.values].sort((p, q) => p - q); o.basis = f.basis; putOv(vals(f.ovFive), vals(f.ovFinal)); }
+  else if (c.type === "completed_semesters") { Object.assign(o, mm(f.min, f.max)); putOv(mm(f.fiveMin, f.fiveMax), mm(f.finalMin, f.finalMax)); }
   else if (c.type === "department") { if (f.include.length) o.include = f.include; if (f.fields.length) o.fields = f.fields; }
   else if (c.type === "income") { o.basis = f.basis; o.max = num(f.max) ?? ""; }
   else {
@@ -205,15 +228,23 @@ function termRows(c) {
   if (f.term === "specific") h += `${inp(c.id, "year", f.year, 'type="number" placeholder="연도" min="2000"')}${sel(c.id, "semester", f.semester, { 1: "1학기", 2: "2학기" })}`;
   return h + "</div>";
 }
+function ovGrades(id, label, arr, cur) {
+  return `<div class="row"><span class="l">예외</span>${label} ` + [1, 2, 3, 4, 5].map((n) =>
+    `<label><input type="checkbox" data-id="${id}" data-arr="${arr}" data-v="${n}"${cur.includes(n) ? " checked" : ""}>${n}</label>`).join(" ") + "</div>";
+}
 function cardBody(c) {
   const f = c.f, id = c.id;
   switch (c.type) {
     case "grade_level":
       return `<div class="row"><span class="l">학년</span>` + [1, 2, 3, 4, 5].map((n) =>
         `<label><input type="checkbox" data-id="${id}" data-arr="values" data-v="${n}"${f.values.includes(n) ? " checked" : ""}>${n}</label>`).join(" ") +
-        `</div><div class="row"><span class="l">기준</span>${sel(id, "basis", f.basis, { current: "현재 학년", next_term: "다음 학기 학년" })}</div>`;
+        `</div><div class="row"><span class="l">기준</span>${sel(id, "basis", f.basis, { current: "현재 학년", next_term: "다음 학기 학년" })}</div>` +
+        ovGrades(id, "5년제 학년", "ovFive", f.ovFive) + ovGrades(id, "최종학년", "ovFinal", f.ovFinal) +
+        `<div class="mute">예: "3학년 1학기 진학예정 (5년제는 4학년)" → 학년 3 · 다음 학기 · 5년제 학년 4</div>`;
     case "completed_semesters":
-      return `<div class="row"><span class="l">이수학기</span>최소 ${inp(id, "min", f.min, 'type="number" min="0"')} 최대 ${inp(id, "max", f.max, 'type="number" min="0"')}</div>`;
+      return `<div class="row"><span class="l">이수학기</span>최소 ${inp(id, "min", f.min, 'type="number" min="0"')} 최대 ${inp(id, "max", f.max, 'type="number" min="0"')}</div>` +
+        `<div class="row"><span class="l">5년제</span>최소 ${inp(id, "fiveMin", f.fiveMin, 'type="number" min="0"')} 최대 ${inp(id, "fiveMax", f.fiveMax, 'type="number" min="0"')}</div>` +
+        `<div class="row"><span class="l">최종학년</span>최소 ${inp(id, "finalMin", f.finalMin, 'type="number" min="0"')} 최대 ${inp(id, "finalMax", f.finalMax, 'type="number" min="0"')}<span class="mute">예외 기준값 (비우면 없음)</span></div>`;
     case "department": {
       const chips = f.include.map((code) => `<span class="chip">${esc(S.depMap[code]?.name || code)}<button data-act="dept-del" data-id="${id}" data-code="${esc(code)}">×</button></span>`).join("");
       return `<div class="row"><span class="l">학과</span><div>${chips || '<span class="mute">(없음)</span>'}</div></div>` +
@@ -284,10 +315,10 @@ function renderForm() {
   const top = m.items.filter((i) => i.kind === "cond");
   const bySec = (sec) => top.filter((c) => TYPES[c.type].sec === sec);
   const general = S.errors.filter((e) => !e.owner);
-  let h = `<div class="sticky"><button class="primary" data-act="save">저장 (Ctrl+S)</button>` +
+  let h = `<div class="sticky"><button class="primary" data-act="save"${S.readonly ? " disabled" : ""}>저장 (Ctrl+S)</button>` +
     `<button data-act="ins" data-id="">선택 구절을 근거로 (Ctrl+Enter)</button><span id="status"></span></div>`;
   h += `<div class="row" style="margin-top:8px"><b>공고 ${esc(S.cur.source)}/${esc(S.cur.source_id)}</b>${S.dirty ? '<span class="badge incomplete">저장 안 됨</span>' : ""}</div>`;
-  if (S.msg) h += `<div class="${S.msg.cls}">${esc(S.msg.text)}</div>`;
+  if (S.msg) h += `<div class="${S.msg.cls}">${esc(S.msg.text)}${S.conflict ? ' <button data-act="reload">다시 불러오기</button>' : ""}</div>`;
   if (general.length) h += `<div class="errbox">${general.map((e) => esc(e.path + ": " + e.message)).join("<br>")}</div>`;
   h += `<div class="row"><span class="l">공고 유형</span><select data-model="notice_type">` +
     [["application", "신청 공고 (application)"], ["result", "선발 결과 (result)"], ["payment", "지급 안내 (payment)"], ["other", "기타 (other)"]]
@@ -310,6 +341,7 @@ function renderForm() {
   }
   h += `<div class="sec"><h3>메모</h3><div class="body"><textarea data-model="note" rows="3" placeholder="헷갈린 점 (labeling-guide §7에 옮길 것)">${esc(m.note)}</textarea></div></div>`;
   box.innerHTML = h;
+  if (S.readonly) box.querySelectorAll("input, select, textarea, button:not([data-act=reload])").forEach((n) => { n.disabled = true; });
 }
 
 const HELP = `<details><summary>라벨 규칙 요약 (labeling-guide §4)</summary><ul>
@@ -317,7 +349,7 @@ const HELP = `<details><summary>라벨 규칙 요약 (labeling-guide §4)</summa
 <li>근거는 원문에서 <b>그대로</b> 복사(요약·말줄임 금지), 그 조건을 말하는 최소 구절. 드래그 후 "근거로 넣기".</li>
 <li>첨부파일에만 있는 조건·상식 추측은 달지 않는다. 본문이 "첨부파일 참고"뿐이면 모두 "원문에 없음".</li>
 <li>기준학기: "직전학기"=prev, "직직전"=prev2, "2026학년도 1학기"처럼 못 박으면 specific, 전체학기=cumulative, 매 학기=each_regular.</li>
-<li>예외: "15학점(최종학년 10학점)"처럼 <b>기준값만</b> 바뀌면 같은 조건의 overrides(최종학년/5년제). 다른 예외는 달지 않는다.</li>
+<li>예외: "15학점(최종학년 10학점)"처럼 <b>기준값만</b> 바뀌면 같은 조건의 overrides(최종학년/5년제). 학년 카드는 학년 목록, 이수학기 카드는 최소·최대. 다른 예외는 달지 않는다.</li>
 <li>"또는 / 이거나 / 중 하나"일 때만 any_of. 쉼표·"및" 나열은 모두 AND(조건을 따로).</li>
 <li>선발 순위·방식(성적순, 면접)은 조건이 아니다. 달지 않는다.</li>
 <li>학과는 목록의 코드로. 계열만 말하면 계열 체크. 교외·CSV는 계열만. "…제한없음"은 학과 조건 없음.</li>
@@ -359,8 +391,11 @@ async function openNotice(source, source_id, force = false) {
   S.model = body.label ? modelFromLabel(body.label) : emptyModel();
   if (body.label && body.label.labeler && !$("#labeler").value) $("#labeler").value = body.label.labeler;
   S.dirty = false; S.errors = []; S.activeId = null; S.selection = "";
+  S.hash = body.label_hash ?? null; S.readonly = body.readonly || null; S.conflict = false;
   const missing = body.missing.map((k) => NONE_LABEL[k]).join(", ");
-  setMsg(body.status === "incomplete" ? "warnbox" : null, body.status === "incomplete" ? `미확정 필드: ${missing}` : "");
+  if (S.readonly === "legacy") setMsg("warnbox", "기존 전체 스키마 라벨(label_version 없음)이라 읽기 전용입니다. 이 도구로 저장하면 다른 필드가 사라지므로 저장할 수 없습니다.");
+  else if (S.readonly === "unreadable") setMsg("warnbox", "라벨 파일을 읽을 수 없어(깨진 JSON) 읽기 전용입니다. 파일을 직접 확인하세요.");
+  else setMsg(body.status === "incomplete" ? "warnbox" : null, body.status === "incomplete" ? `미확정 필드: ${missing}` : "");
   renderList(); renderText(); renderForm();
   $("#center").scrollTop = 0;
 }
@@ -385,20 +420,25 @@ function insertEvidence() {
   renderForm(); renderText();
 }
 async function save() {
-  if (!S.cur) return;
+  if (!S.cur || S.readonly) return;
   const labeler = $("#labeler").value.trim();
   if (!labeler) { setMsg("errbox", "상단에 라벨러 이름을 입력하세요."); renderForm(); return; }
   try { localStorage.setItem("labeler", labeler); } catch (e) { /* 무시 */ }
   let L;
   try { L = buildLabel(); } catch (e) { setMsg("errbox", e.message); renderForm(); return; }
   const { status, body } = await api(`/api/label/${encodeURIComponent(S.cur.source)}/${encodeURIComponent(S.cur.source_id)}`,
-    { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(L) });
+    { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ base_hash: S.hash, label: L }) });
+  S.conflict = false;
   if (status === 200) {
-    S.dirty = false; S.errors = [];
+    S.dirty = false; S.errors = []; S.hash = body.hash;
     const miss = body.missing.map((k) => NONE_LABEL[k]).join(", ");
     setMsg(body.status === "complete" ? "okbox" : body.status === "excluded" ? "warnbox" : "warnbox",
       body.status === "complete" ? "저장됨 — 완료" : body.status === "excluded" ? "저장됨 — 제외(표본 교체 대상)" : `저장됨 — 진행 중 (미확정: ${miss})`);
     await loadList();
+  } else if (status === 409) {
+    S.conflict = true;
+    $("#right").scrollTop = 0;
+    setMsg("errbox", "다른 곳에서 저장됨 — 다시 불러오기 (지금 입력은 저장되지 않았다. 다시 불러오면 화면의 변경이 사라진다)");
   } else {
     assignErrors(body.errors || [{ path: "$", message: "저장 실패 " + status }]);
     setMsg("errbox", `저장하지 못했습니다 (오류 ${S.errors.length}건). 항목 옆 빨간 글씨를 확인하세요.`);
@@ -412,6 +452,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   S.cfg = (await api("/api/config")).body;
   if (S.cfg.labeler) $("#labeler").value = S.cfg.labeler;
   $("#outdir").textContent = "저장: " + S.cfg.out;
+  if (S.cfg.shared_out) { const b = $("#banner"); b.hidden = false; b.textContent = "공용 폴더에 저장 중 — 시범은 --out eval/goldset-pilot/<이름>"; }
   S.deps = (await api("/api/departments")).body;
   S.depMap = Object.fromEntries(S.deps.map((d) => [d.code, d]));
   await loadList();
@@ -440,6 +481,7 @@ form.addEventListener("click", (e) => {
   const act = b.dataset.act, id = b.dataset.id;
   const m = S.model;
   if (act === "save") return save();
+  if (act === "reload") { S.dirty = false; return openNotice(S.cur.source, S.cur.source_id, true); }
   if (act === "ins") { if (id) S.activeId = id; return insertEvidence(); }
   if (act === "del") { removeById(id); if (S.activeId === id) S.activeId = null; }
   else if (act === "add") { const c = newCond(b.dataset.type); m.items.push(c); S.activeId = c.id; }
@@ -483,7 +525,7 @@ function onField(e) {
   const x = findById(id);
   if (!x) return;
   if (t.dataset.arr) {
-    const arr = x.f[t.dataset.arr], v = t.dataset.arr === "values" ? Number(t.dataset.v) : t.dataset.v;
+    const arr = x.f[t.dataset.arr], v = t.dataset.arr === "values" || t.dataset.arr.startsWith("ov") ? Number(t.dataset.v) : t.dataset.v;
     const i = arr.indexOf(v); if (t.checked && i < 0) arr.push(v); if (!t.checked && i >= 0) arr.splice(i, 1);
     return markBadge();
   }
@@ -493,7 +535,9 @@ function onField(e) {
   else if (k === "evs") x.ev.source_field = val;
   else if (x.f && k in x.f) x.f[k] = val;
   else x[k] = val;
-  if (e.type === "change" && (k === "term" || k === "evq")) { S.dirty = true; renderForm(); renderText(); return; }
+  // evq는 폼을 다시 그리지 않는다: 다시 그리면 입력란을 떠나며 누른 버튼(저장·추가)이 사라져 클릭이 무시된다
+  if (e.type === "change" && k === "evq") { markBadge(); renderText(); return; }
+  if (e.type === "change" && k === "term") { S.dirty = true; renderForm(); renderText(); return; }
   markBadge();
 }
 function markDirtyRender() { S.dirty = true; renderForm(); }

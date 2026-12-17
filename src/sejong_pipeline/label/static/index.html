@@ -70,6 +70,8 @@ details { margin:6px 0; font-size:13px; }
 details ul { margin:4px 0; padding-left:18px; }
 .mute { color:var(--mute); font-size:12px; }
 #status { font-size:12px; color:var(--mute); }
+#banner { background:#fff3dd; color:var(--warn); border-bottom:1px solid #f0d8a0; padding:5px 14px; font-weight:600; }
+#banner[hidden] { display:none; }
 </style>
 </head>
 <body>
@@ -80,6 +82,7 @@ details ul { margin:4px 0; padding-left:18px; }
   <label>라벨러 <input id="labeler" size="10" placeholder="이름"></label>
   <span id="outdir" class="mute"></span>
 </header>
+<div id="banner" hidden></div>
 <main>
   <section id="left" class="col">
     <div class="search">
