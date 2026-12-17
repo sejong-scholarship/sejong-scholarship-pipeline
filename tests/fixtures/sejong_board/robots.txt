@@ -1,0 +1,15 @@
+User-agent: *
+Crawl-delay: 10
+Disallow: /_fox
+Disallow: /_attach/
+Disallow: /_custom/
+Disallow: /_res/
+Disallow: /*mode=download
+Disallow: /kor/intro/qna1.do*mode=view
+Disallow: /kor/intro/qna1.do*mode=write
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: GPTBot
+Disallow: /
