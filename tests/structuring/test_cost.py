@@ -20,9 +20,9 @@ from sejong_pipeline.structuring.types import LlmUsage
 ROOT = pathlib.Path(__file__).parents[2]
 
 
-def test_max_tokens_is_4000_and_fits_example_records():
-    """예시 레코드 3개(컴팩트 JSON)의 추정 토큰은 700~820 — 4000이면 5배 가까운 여유."""
-    assert MAX_OUTPUT_TOKENS == 4000 == build_params(sample_notice())["max_tokens"]
+def test_max_tokens_is_8000_and_fits_example_records():
+    """실측 출력(생각 토큰 포함) 건당 평균 약 3,430 — 4000에서 잘림이 나와 8000으로."""
+    assert MAX_OUTPUT_TOKENS == 8000 == build_params(sample_notice())["max_tokens"]
     sizes = [estimate_tokens(json.dumps(json.loads(p.read_text(encoding="utf-8")),
                                         ensure_ascii=False, separators=(",", ":")))
              for p in sorted((ROOT / "examples/records").glob("*.json"))]

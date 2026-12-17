@@ -28,11 +28,11 @@ CACHE_READ_FACTOR = 0.1
 CACHE_WRITE_FACTOR = 1.25
 BATCH_FACTOR = 0.5
 
-# 건당 출력 가정 (예상 비용용: 레코드 JSON + 낮은 effort의 생각 토큰). 예시 레코드 3개의 JSON 추정치는
-# 700~820 토큰이라 3,000은 4배 안팎의 여유다.
-OUTPUT_TOKENS_PER_NOTICE = 3000
-# 요청의 max_tokens = 최악 비용 계산의 출력. 넘으면 truncated. 예시 레코드 최대(~820)의 약 5배.
-MAX_OUTPUT_TOKENS = 4000
+# 건당 출력 가정 (예상 비용용: 레코드 JSON + 낮은 effort의 생각 토큰). 2026-12-17 실측(한국장학재단 9건,
+# JSON 모드)에서 출력 합계 30,875토큰 = 건당 평균 약 3,430토큰이었다 (생각 토큰 포함).
+OUTPUT_TOKENS_PER_NOTICE = 3500
+# 요청의 max_tokens = 최악 비용 계산의 출력. 넘으면 truncated. 4,000에서 9건 중 2건이 잘려(실측) 8,000으로 올렸다.
+MAX_OUTPUT_TOKENS = 8000
 USER_OVERHEAD_TOKENS = 30
 
 
