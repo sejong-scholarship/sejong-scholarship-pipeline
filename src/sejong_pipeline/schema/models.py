@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from datetime import date
 from enum import IntEnum, StrEnum
-from typing import Annotated, Any, Literal
+from typing import Annotated, Literal
 
 from pydantic import AnyUrl, AwareDatetime, BaseModel, ConfigDict, Field, RootModel
 
@@ -183,11 +183,19 @@ class TermBasis(StrEnum):
     specific = 'specific'
 
 
+class FinalYear(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    min: Annotated[float | None, Field(ge=0.0)] = None
+    max: Annotated[float | None, Field(ge=0.0)] = None
+
+
 class Overrides(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    final_year: Annotated[dict[str, Any] | None, Field(min_length=1)] = None
+    final_year: FinalYear | None = None
 
 
 class Status(StrEnum):

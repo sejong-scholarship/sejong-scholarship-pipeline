@@ -46,6 +46,20 @@ def validate(kind: str, doc: dict) -> list[str]:
     return [f"{e.json_path}: {e.message}" for e in errors]
 
 
+def parse_record(doc: dict):
+    """JSON Schema 검증 후 Pydantic `ScholarshipRecord`로 만든다.
+
+    생성된 Pydantic 모델은 if/then 규칙(신청 공고 필수 필드, term=specific의 year·semester,
+    금액 value 등)을 표현하지 못한다. 레코드를 받을 때는 모델을 직접 쓰지 말고 이 함수를 쓴다.
+    """
+    from sejong_pipeline.schema.models import ScholarshipRecord
+
+    errors = validate("eligibility", doc)
+    if errors:
+        raise ValueError("자격요건 레코드 검증 실패:\n" + "\n".join(errors))
+    return ScholarshipRecord.model_validate(doc)
+
+
 def _iter_files(paths: list[str]):
     for p in map(pathlib.Path, paths):
         if p.is_dir():

@@ -289,7 +289,28 @@
         "required": [
           "value"
         ]
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "tuition_ratio"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "maximum": 1
+              }
+            }
+          }
+        }
+      ]
     },
     "Track": {
       "type": "object",
@@ -512,6 +533,18 @@
       "properties": {
         "final_year": {
           "type": "object",
+          "properties": {
+            "min": {
+              "type": "number",
+              "minimum": 0
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
           "minProperties": 1
         }
       },
@@ -657,7 +690,19 @@
         "type",
         "evidence"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "not": {
+          "required": [
+            "min"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "max"
+        ]
+      }
     },
     "DepartmentCondition": {
       "type": "object",
@@ -701,7 +746,19 @@
         "type",
         "evidence"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "not": {
+          "required": [
+            "include"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "fields"
+        ]
+      }
     },
     "GpaCondition": {
       "type": "object",
@@ -1034,7 +1091,19 @@
         "type",
         "evidence"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "not": {
+          "required": [
+            "min"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "max"
+        ]
+      }
     },
     "UniversityCondition": {
       "type": "object",
@@ -1074,7 +1143,19 @@
         "type",
         "evidence"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "not": {
+          "required": [
+            "types"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "regions"
+        ]
+      }
     },
     "AnyOf": {
       "type": "object",

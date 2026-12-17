@@ -84,3 +84,28 @@ def test_unparsed_evidence_nullable():
     doc = load("merit-improvement-2026-2.json")
     doc["unparsed"].append({"text": "근거 확인 실패 조건(gpa)", "evidence": None})
     assert validate("eligibility", doc) == []
+
+
+@pytest.mark.parametrize("cond", [
+    {"type": "department"},
+    {"type": "age"},
+    {"type": "completed_semesters"},
+    {"type": "university"},
+])
+def test_condition_without_criteria_rejected(cond):
+    doc = load("merit-improvement-2026-2.json")
+    doc["conditions"].append({**cond, "evidence": {"quote": "x"}})
+    assert validate("eligibility", doc) != []
+
+
+@pytest.mark.parametrize("final_year", [{"foo": "bar"}, {"min": "ten"}])
+def test_overrides_final_year_content_checked(final_year):
+    doc = load("merit-improvement-2026-2.json")
+    doc["conditions"][3]["overrides"] = {"final_year": final_year}
+    assert validate("eligibility", doc) != []
+
+
+def test_tuition_ratio_value_at_most_one():
+    doc = load("merit-improvement-2026-2.json")
+    doc["tracks"][0]["amount"] = {"kind": "tuition_ratio", "value": 50}
+    assert validate("eligibility", doc) != []

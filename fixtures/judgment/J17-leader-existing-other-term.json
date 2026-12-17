@@ -1,6 +1,6 @@
 {
   "id": "J17",
-  "description": "2027-1 3학년 진학 예정, 2026-2 성적향상장학금(merit) 수혜 중. merit 규칙은 2026-2 학기 기준이고 지도자육성은 2027-1 지급이라 합산 범위(spec §7: 같은 학기만)가 겹치지 않음 → 역방향 영향 없음",
+  "description": "2027-1 3학년 진학 예정, 2026-2 성적향상장학금(merit) 수혜 중. merit 규칙은 2026-2 기준이고 지도자육성은 2027-1 지급이라 합산 범위(spec §7: 같은 학기만)가 겹치지 않아 역방향 영향 없음 → 중복 ok. 5년제 예외가 unparsed라 확인 필요",
   "records": {
     "leader": "examples/records/leader-foundation-2027.json",
     "merit": "examples/records/merit-improvement-2026-2.json"
@@ -59,13 +59,14 @@
         "amount_krw": 1000000
       }
     ],
+    "completed_semesters": 3,
     "cumulative": {
       "gpa": 3.67,
       "percentile": 89.7
     }
   },
   "expected": {
-    "result": "eligible",
+    "result": "check_needed",
     "duplicate": "ok",
     "conditions": [
       {

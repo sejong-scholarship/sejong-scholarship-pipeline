@@ -1,6 +1,6 @@
 {
   "id": "J18",
-  "description": "J17과 같은 프로필, 유형별 판정 — 가(등록금)·나(생활비) 모두 지원 가능, 목록 배지 eligible",
+  "description": "J17 프로필 + 2027-1 등록금성 타장학 400만원(전액) → 가(등록금)는 '등록금 전액 수혜시 지원 중단'으로 지원 불가, 나(생활비)는 중복 허용이라 확인 필요(unparsed). 목록 배지는 더 좋은 쪽인 확인 필요",
   "records": {
     "leader": "examples/records/leader-foundation-2027.json",
     "merit": "examples/records/merit-improvement-2026-2.json"
@@ -57,15 +57,25 @@
         },
         "nature": "tuition",
         "amount_krw": 1000000
+      },
+      {
+        "name": "교외 등록금 장학금",
+        "term": {
+          "year": 2027,
+          "semester": 1
+        },
+        "nature": "tuition",
+        "amount_krw": 4000000
       }
     ],
+    "completed_semesters": 3,
     "cumulative": {
       "gpa": 3.67,
       "percentile": 89.7
     }
   },
   "expected": {
-    "result": "eligible",
+    "result": "check_needed",
     "duplicate": "ok",
     "conditions": [
       {
@@ -88,12 +98,12 @@
     "by_track": [
       {
         "track": 0,
-        "result": "eligible",
-        "duplicate": "ok"
+        "result": "ineligible",
+        "duplicate": "conflict"
       },
       {
         "track": 1,
-        "result": "eligible",
+        "result": "check_needed",
         "duplicate": "ok"
       }
     ]
