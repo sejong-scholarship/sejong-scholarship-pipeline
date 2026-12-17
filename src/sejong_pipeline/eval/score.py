@@ -3,10 +3,12 @@
 핵심 필드 5개, 공고 단위로 정답이면 1점:
 - 학년: `grade_level`·`completed_semesters` 조건 집합이 같음 (둘 다 없음도 정답)
 - 학과: `department`의 `include`·`fields` 집합이 같음
-- 성적: `gpa`·`percentile_score`·`credits` 조건 집합이 같음 (`term` `min` `scope` `overrides`, AnyOf 구조 포함)
+- 성적: `gpa`·`percentile_score`·`credits` 조건 집합이 같음 (`term` `min` `scope` `overrides`)
+- 필드마다 그 필드의 타입 조건만 비교한다. AnyOf 안에서도 해당 타입만 뽑아 그룹 구조째 비교 (다른 필드 조건이
+  OR에 섞여 있어도 이 필드 채점에 영향 없음, 스키마 §9)
 - 소득분위: `income`의 `basis`·`max`가 같음 (둘 다 없음도 정답)
 - 신청기간: `is_deadline` 단계의 `end` 날짜와 첫 단계 `start` 날짜가 같음
-라벨과 예측은 `source.source_id`(없으면 파일 이름)로 짝짓는다. 비교에서 `evidence`는 본다고 하지 않는다.
+라벨과 예측은 `(source.type, source.source_id)`(없으면 폴더 이름·파일 이름)로 짝짓는다. 비교에서 `evidence`는 본다고 하지 않는다.
 """
 
 from __future__ import annotations
@@ -37,21 +39,20 @@ def _canon(value):
     return value
 
 
-def _flat(cond: dict):
-    return [c for g in cond["any_of"] for c in g] if "any_of" in cond else [cond]
-
-
 def _select(record: dict, types: set[str], keep: Callable[[dict], dict] | None = None) -> frozenset:
-    """조건 중 `types`에 해당하는 것의 정규형 집합. AnyOf는 그룹 구조째로 비교한다."""
+    """조건 중 `types`에 해당하는 것의 정규형 집합.
+
+    AnyOf는 그룹 구조를 유지하되 그룹 안에서 `types`가 아닌 조건은 뺀다 (빈 그룹은 버리고, 남은 그룹이
+    없으면 이 필드와 무관한 OR이다)."""
+    shape = (lambda c: keep(c) if keep else c)
     out = set()
     for cond in record.get("conditions") or []:
-        inner = _flat(cond)
-        if not any(c.get("type") in types for c in inner):
-            continue
-        shape = (lambda c: keep(c) if keep else c)
         if "any_of" in cond:
-            out.add(("any_of", _canon([[shape(c) for c in g] for g in cond["any_of"]])))
-        else:
+            groups = [[shape(c) for c in g if c.get("type") in types] for g in cond["any_of"]]
+            groups = [g for g in groups if g]
+            if groups:
+                out.add(("any_of", _canon(groups)))
+        elif cond.get("type") in types:
             out.add(_canon(shape(cond)))
     return frozenset(out)
 
@@ -82,14 +83,19 @@ class Case:
     source_id: str
     label: object
     pred: object
+    source_type: str = ""
+
+    @property
+    def key(self) -> str:
+        return f"{self.source_type}/{self.source_id}" if self.source_type else self.source_id
 
 
 @dataclass
 class Report:
     labels: int = 0
     scored: int = 0
-    missing_pred: list[str] = field(default_factory=list)
-    extra_pred: list[str] = field(default_factory=list)
+    missing_pred: list[tuple[str, str]] = field(default_factory=list)  # (source.type, source_id)
+    extra_pred: list[tuple[str, str]] = field(default_factory=list)
     correct: dict[str, int] = field(default_factory=lambda: dict.fromkeys(FIELDS, 0))
     wrong: dict[str, list[Case]] = field(default_factory=lambda: {f: [] for f in FIELDS})
     quotes_total: int = 0
@@ -107,8 +113,11 @@ class Report:
         return sum(self.accuracy(f) for f in FIELDS) / len(FIELDS)
 
 
-def _load_json_files(root: pathlib.Path) -> dict[str, dict]:
-    out: dict[str, dict] = {}
+Key = tuple[str, str]  # (source.type, source_id)
+
+
+def _load_json_files(root: pathlib.Path) -> dict[Key, dict]:
+    out: dict[Key, dict] = {}
     for path in sorted(root.rglob("*.json")):
         if path.name.startswith("_"):
             continue
@@ -118,16 +127,17 @@ def _load_json_files(root: pathlib.Path) -> dict[str, dict]:
             continue
         if not isinstance(doc, dict):
             continue
-        sid = (doc.get("source") or {}).get("source_id") or path.stem
-        out[str(sid)] = {"doc": doc, "path": path}
+        src = doc.get("source") or {}
+        key = (str(src.get("type") or path.parent.name), str(src.get("source_id") or path.stem))
+        out[key] = {"doc": doc, "path": path}
     return out
 
 
-def _raw_quote_stats(preds: dict[str, dict], labels: dict[str, dict]) -> tuple[int, int]:
+def _raw_quote_stats(preds: dict[Key, dict], labels: dict[Key, dict]) -> tuple[int, int]:
     """실행 통계가 없을 때: 예측의 quote를 정답셋 원문(.txt)과 직접 대조한다."""
     total = failed = 0
-    for sid, p in preds.items():
-        label = labels.get(sid)
+    for key, p in preds.items():
+        label = labels.get(key)
         txt = label["path"].with_suffix(".txt") if label else None
         if not txt or not txt.exists():
             continue
@@ -144,11 +154,12 @@ def score(labels_dir: pathlib.Path, pred_dir: pathlib.Path) -> Report:
     report = Report(labels=len(labels))
     report.missing_pred = sorted(set(labels) - set(preds))
     report.extra_pred = sorted(set(preds) - set(labels))
-    for sid, lab in labels.items():
-        pred = preds.get(sid)
+    for key, lab in labels.items():
+        stype, sid = key
+        pred = preds.get(key)
         if pred is None:
             for f in FIELDS:  # 예측이 없으면 틀린 것으로 센다
-                report.wrong[f].append(Case(sid, extract(lab["doc"], f), "(예측 없음)"))
+                report.wrong[f].append(Case(sid, extract(lab["doc"], f), "(예측 없음)", stype))
             continue
         report.scored += 1
         for f in FIELDS:
@@ -156,7 +167,7 @@ def score(labels_dir: pathlib.Path, pred_dir: pathlib.Path) -> Report:
             if want == got:
                 report.correct[f] += 1
             else:
-                report.wrong[f].append(Case(sid, want, got))
+                report.wrong[f].append(Case(sid, want, got, stype))
         d = pred["doc"]
         un = len(d.get("unparsed") or [])
         report.unparsed_notices += 1 if un else 0
@@ -203,12 +214,12 @@ def format_report(r: Report, *, max_cases: int = 10) -> str:
               f"({r.unparsed_items}/{r.structured_items}, 조건+unparsed 대비)"
               if r.structured_items else "unparsed 항목 비율: -"]
     if r.missing_pred:
-        lines.append(f"예측 없는 라벨: {', '.join(r.missing_pred[:20])}")
+        lines.append(f"예측 없는 라벨: {', '.join('/'.join(k) for k in r.missing_pred[:20])}")
     for f in FIELDS:
         if r.wrong[f]:
             lines += ["", f"[{f}] 틀린 사례 {len(r.wrong[f])}건"]
             for c in r.wrong[f][:max_cases]:
-                lines.append(f"  - {c.source_id}\n      정답: {_fmt(c.label)}\n      예측: {_fmt(c.pred)}")
+                lines.append(f"  - {c.key}\n      정답: {_fmt(c.label)}\n      예측: {_fmt(c.pred)}")
             if len(r.wrong[f]) > max_cases:
                 lines.append(f"  … 외 {len(r.wrong[f]) - max_cases}건")
     return "\n".join(lines)

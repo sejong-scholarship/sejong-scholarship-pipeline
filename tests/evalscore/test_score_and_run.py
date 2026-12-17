@@ -16,11 +16,12 @@ EXAMPLE = json.loads((ROOT / "examples/records/merit-improvement-2026-2.json").r
 STEM = json.loads((ROOT / "examples/records/stem-temporary-2026-2.json").read_text("utf-8"))
 
 
-def put(folder: pathlib.Path, sid: str, doc: dict) -> None:
+def put(folder: pathlib.Path, sid: str, doc: dict, *, source_type: str | None = None,
+        name: str | None = None) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     d = copy.deepcopy(doc)
-    d["source"] = {**d["source"], "source_id": sid}
-    (folder / f"{sid}.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    d["source"] = {**d["source"], "source_id": sid, **({"type": source_type} if source_type else {})}
+    (folder / f"{name or sid}.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
 
 
 def test_identical_prediction_scores_100(tmp_path):
@@ -77,13 +78,55 @@ def test_period_compares_dates_not_times(tmp_path):
     assert sc.score(tmp_path / "lab", tmp_path / "pred").accuracy("신청기간") == 1
 
 
+def any_of_with(other: dict, gpa_min: float = 3.5) -> dict:
+    gpa = {"type": "gpa", "term": "prev", "min": gpa_min, "scale": 4.5, "evidence": {"quote": "x"}}
+    return {"any_of": [[gpa], [other]], "evidence": {"quote": "x"}}
+
+
+def test_any_of_compares_only_the_fields_own_types(tmp_path):
+    """OR 안에 다른 필드의 조건이 섞여 있어도 필드별로 해당 타입만 비교한다 (스키마 §9)."""
+    sp = {"type": "special_status", "any_of": ["basic_livelihood"], "evidence": {"quote": "x"}}
+    sp2 = {**sp, "any_of": ["near_poverty"]}
+    base = copy.deepcopy(EXAMPLE)
+    base["conditions"] = [c for c in base["conditions"] if c.get("type") not in ("gpa",) and
+                          "any_of" not in c]
+    lab, pred = copy.deepcopy(base), copy.deepcopy(base)
+    lab["conditions"].append(any_of_with(sp))
+    pred["conditions"].append(any_of_with(sp2))  # 성적(gpa) 부분은 같고 special_status만 다르다
+    put(tmp_path / "lab", "1", lab)
+    put(tmp_path / "pred", "1", pred)
+    r = sc.score(tmp_path / "lab", tmp_path / "pred")
+    assert r.accuracy("성적") == 1
+    pred["conditions"][-1] = any_of_with(sp, gpa_min=3.0)  # 이번엔 gpa 값이 다르다
+    put(tmp_path / "pred", "1", pred)
+    assert sc.score(tmp_path / "lab", tmp_path / "pred").accuracy("성적") == 0
+
+
+def test_pairing_uses_source_type_and_id(tmp_path):
+    """같은 source_id가 다른 출처에 있어도 섞이지 않는다."""
+    other = copy.deepcopy(EXAMPLE)
+    next(c for c in other["conditions"] if c.get("type") == "gpa")["min"] = 2.0
+    put(tmp_path / "lab", "7", EXAMPLE, source_type="sejong_board", name="sb7")
+    put(tmp_path / "lab", "7", other, source_type="kosaf_csv", name="kc7")
+    put(tmp_path / "pred", "7", EXAMPLE, source_type="sejong_board", name="a")
+    put(tmp_path / "pred", "7", other, source_type="kosaf_csv", name="b")
+    r = sc.score(tmp_path / "lab", tmp_path / "pred")
+    assert r.labels == 2 and r.scored == 2 and r.mean == 1.0
+    # 출처 구분이 다르면 짝이 아니다
+    put(tmp_path / "pred2", "7", EXAMPLE, source_type="sejong_board")
+    r = sc.score(tmp_path / "lab", tmp_path / "pred2")
+    assert r.missing_pred == [("kosaf_csv", "7")] and r.scored == 1
+    assert "kosaf_csv/7" in sc.format_report(r)
+
+
 def test_missing_prediction_counts_wrong(tmp_path):
     put(tmp_path / "lab", "1", EXAMPLE)
     put(tmp_path / "lab", "2", EXAMPLE)
     put(tmp_path / "pred", "1", EXAMPLE)
     put(tmp_path / "pred", "9", EXAMPLE)
     r = sc.score(tmp_path / "lab", tmp_path / "pred")
-    assert r.missing_pred == ["2"] and r.extra_pred == ["9"]
+    st = EXAMPLE["source"]["type"]
+    assert r.missing_pred == [(st, "2")] and r.extra_pred == [(st, "9")]
     assert r.accuracy("성적") == 0.5
 
 
