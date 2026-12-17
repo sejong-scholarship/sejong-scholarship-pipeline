@@ -160,7 +160,8 @@ class PoliteClient:
 
     # ---------- 요청 ----------
 
-    def _send_once(self, url: httpx.URL, max_bytes: int | None) -> httpx.Response:
+    def _send_once(self, url: httpx.URL, max_bytes: int | None,
+                   headers: dict[str, str] | None = None) -> httpx.Response:
         host = url.host
         self._check_cancel()
         self._wait(host)
@@ -168,7 +169,7 @@ class PoliteClient:
         self._last_mono[host] = self._clock()
         status = "error"
         try:
-            with self._http.stream("GET", url) as resp:
+            with self._http.stream("GET", url, headers=headers) as resp:
                 status = str(resp.status_code)
                 length = resp.headers.get("content-length")
                 if max_bytes is not None and length and int(length) > max_bytes:
@@ -187,9 +188,10 @@ class PoliteClient:
         finally:
             self._log(started, host, status, str(url))
 
-    def _send(self, url: httpx.URL, max_bytes: int | None) -> httpx.Response:
+    def _send(self, url: httpx.URL, max_bytes: int | None,
+              headers: dict[str, str] | None = None) -> httpx.Response:
         for attempt in range(self.max_retries + 1):
-            resp = self._send_once(url, max_bytes)
+            resp = self._send_once(url, max_bytes, headers)
             if resp.status_code < 500:
                 return resp
             if attempt < self.max_retries:
@@ -220,8 +222,9 @@ class PoliteClient:
         return self._robots[host]
 
     def get(self, url: str, *, override_robots: bool = False,
-            max_bytes: int | None = None) -> httpx.Response:
-        """GET. 4xx는 `httpx.HTTPStatusError`, 5xx는 재시도 후 `RetryableStatusError`."""
+            max_bytes: int | None = None,
+            headers: dict[str, str] | None = None) -> httpx.Response:
+        """GET. `headers`는 이 요청에만 붙는다 (인증 헤더 등 — 요청 로그에는 URL만 남는다). 4xx는 `httpx.HTTPStatusError`, 5xx는 재시도 후 `RetryableStatusError`."""
         u = httpx.URL(url)
         if self.allowed_hosts is not None and (u.scheme != "https"
                                                or u.host not in self.allowed_hosts):
@@ -232,6 +235,6 @@ class PoliteClient:
             if not override_robots:
                 raise RobotsDisallowed(f"robots.txt 금지 경로: {url}")
             log.warning("robots.txt 금지 경로를 요청한다 (ADR-009 첨부파일 스위치 켜짐): %s", url)
-        resp = self._send(u, max_bytes)
+        resp = self._send(u, max_bytes, headers)
         resp.raise_for_status()
         return resp

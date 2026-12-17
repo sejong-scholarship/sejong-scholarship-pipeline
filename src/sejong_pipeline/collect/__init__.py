@@ -31,7 +31,16 @@ from sejong_pipeline.http_client import (
     RetryableStatusError,
     RobotsDisallowed,
 )
-from sejong_pipeline.sources.base import Source
+from sejong_pipeline.sources.base import Source, SourceError
+from sejong_pipeline.sources.kosaf_api import (
+    BASE_URL as KOSAF_BASE_URL,
+)
+from sejong_pipeline.sources.kosaf_api import (
+    KOSAF_HOSTS,
+    KOSAF_MIN_INTERVAL,
+    KosafApiSource,
+    get_service_key,
+)
 from sejong_pipeline.sources.sejong_board import BASE_URL, PAGE_SIZE, SejongBoardSource
 from sejong_pipeline.store import (
     FileNoticeStore,
@@ -47,9 +56,10 @@ DEFAULT_DATA_DIR = pathlib.Path("data/raw")
 COUNT_KEYS = ("new", "changed", "unchanged", "skipped", "failed")
 
 # 상세 요청 중 받을 수 있는 오류 — 한 건 실패로 세고 계속한다
-NOTICE_ERRORS = (httpx.HTTPError, RetryableStatusError, RobotsDisallowed, ValueError)
+NOTICE_ERRORS = (httpx.HTTPError, RetryableStatusError, RobotsDisallowed, SourceError,
+                 ValueError)
 
-EventKind = Literal["start", "warning", "listed", "notice", "error", "cancelled", "finish"]
+EventKind = Literal["start", "info", "warning", "listed", "notice", "error", "cancelled", "finish"]
 
 
 def env_flag(value: str | None) -> bool:
@@ -104,15 +114,24 @@ class SourceSpec:
     label: str
     url: str
     build: Callable[[PoliteClient, bool], Source]
+    hosts: frozenset[str] = frozenset({SEJONG_HOST})  # 요청을 허용할 호스트
+    min_interval: float | None = None  # None이면 PoliteClient 기본(세종대 10초)
+    attachments: bool = True  # 첨부파일을 받는 출처인가 (API 출처는 아니다)
 
 
 def _build_sejong_board(client: PoliteClient, attachments_enabled: bool) -> Source:
     return SejongBoardSource(client, AttachmentProcessor(client, enabled=attachments_enabled))
 
 
+def _build_kosaf_api(client: PoliteClient, attachments_enabled: bool) -> Source:
+    return KosafApiSource(client, get_service_key())
+
+
 # 출처 키 → 사양. 테스트는 네트워크 없는 가짜 출처를 여기에 등록한다 (monkeypatch.setitem).
 SOURCES: dict[str, SourceSpec] = {
     "sejong-board": SourceSpec("세종대 장학 게시판", BASE_URL, _build_sejong_board),
+    "kosaf-api": SourceSpec("한국장학재단 학자금지원정보 API", KOSAF_BASE_URL, _build_kosaf_api,
+                            hosts=KOSAF_HOSTS, min_interval=KOSAF_MIN_INTERVAL, attachments=False),
 }
 
 
@@ -120,6 +139,15 @@ def make_client(options: CollectOptions) -> PoliteClient:
     """세종대 호스트만, 요청 간격 10초 이상, 요청 로그는 `<data_dir>/requests.log`."""
     return PoliteClient(allowed_hosts={SEJONG_HOST},
                         request_log=pathlib.Path(options.data_dir) / "requests.log")
+
+
+def make_client_for(options: CollectOptions, spec: SourceSpec) -> PoliteClient:
+    """출처 사양의 호스트만, 호스트당 `spec.min_interval`초 이상 (한국장학재단 API는 0.5초)."""
+    if spec.min_interval is None:
+        return make_client(options)
+    return PoliteClient(allowed_hosts=set(spec.hosts), min_intervals=dict.fromkeys(
+        spec.hosts, spec.min_interval), default_interval=spec.min_interval,
+        request_log=pathlib.Path(options.data_dir) / "requests.log")
 
 
 def estimate_message(*, max_pages: int | None, interval: float) -> str:
@@ -138,23 +166,36 @@ def run_collection(source: str, options: CollectOptions,
     emit = progress or (lambda event: None)
     attachments = (options.attachments_enabled if options.attachments_enabled is not None
                    else env_flag(os.environ.get(ATTACHMENTS_ENV)))
+    attachments = attachments and SOURCES[source].attachments
     result = RunResult(source=source, started_at=datetime.now(UTC),
                        attachments_enabled=attachments, dry_run=options.dry_run)
+    spec = SOURCES[source]
     own_client = options.client is None
-    client = make_client(options) if own_client else options.client
+    client = make_client_for(options, spec) if own_client else options.client
     client.should_cancel = options.should_cancel
     store = options.store or FileNoticeStore(pathlib.Path(options.data_dir))
-    spec = SOURCES[source]
-    src = spec.build(client, attachments)
+    try:
+        src = spec.build(client, attachments)
+    except SourceError as e:  # 인증키 없음 등 — 이번 실행만 실패로 끝낸다
+        if own_client:
+            client.close()
+        result.errors.append({"source_id": None, "url": None, "error": f"설정 오류 — {e}"})
+        emit(ProgressEvent("error", f"설정 오류: {e}"))
+        result.finished_at = datetime.now(UTC)
+        emit(ProgressEvent("finish", " · ".join(f"{k} 0" for k in COUNT_KEYS) + " (목록 0건)"))
+        return result
 
-    interval = client.interval_for(SEJONG_HOST)
+    host = min(spec.hosts)
+    interval = client.interval_for(host)
+    sejong = SEJONG_HOST in spec.hosts
     emit(ProgressEvent("start", "\n".join([
         f"대상: {spec.label} ({spec.url})",
         (f"범위: since={options.since or '처음부터'} · max_pages={options.max_pages or '제한 없음'}"
         f"{' · 목록만(dry-run)' if options.dry_run else ''}"
         f"{' · 새 글만' if options.only_new else ''}"),
-        f"요청 간격: {interval:.0f}초 이상 (robots.txt Crawl-delay가 더 크면 그 값) · "
-        + estimate_message(max_pages=options.max_pages, interval=interval),
+        (f"요청 간격: {interval:.0f}초 이상 (robots.txt Crawl-delay가 더 크면 그 값) · "
+         + estimate_message(max_pages=options.max_pages, interval=interval)) if sejong else
+        f"요청 간격: 호스트당 {interval:g}초 이상 · 허용 호스트 {', '.join(sorted(spec.hosts))}",
         f"첨부파일 수집: {'켜짐' if attachments else '꺼짐'}",
     ])))
     if attachments:
@@ -191,13 +232,14 @@ def run_collection(source: str, options: CollectOptions,
             if change == "unchanged":
                 store.touch(notice.source_type, notice.source_id, notice.fetched_at)
             else:
-                store.save(notice, change=change, notice_type=classify_notice_type(notice.title))
+                store.save(notice, change=change,
+                           notice_type=notice.notice_type or classify_notice_type(notice.title))
             result.counts[change] += 1
             emit(ProgressEvent("notice", f"[{change}] {label}", ref.source_id, change))
     except CollectionCancelled:
         result.cancelled = True
         emit(ProgressEvent("cancelled", "취소 요청 — 지금까지 결과로 끝낸다"))
-    except (httpx.HTTPError, RetryableStatusError, RobotsDisallowed) as e:
+    except (httpx.HTTPError, RetryableStatusError, RobotsDisallowed, SourceError) as e:
         # 목록 페이지 자체를 못 받음: 이번 실행만 멈추고 기존 데이터는 그대로 둔다
         result.errors.append({"source_id": None, "url": None,
                               "error": f"목록 요청 실패 — {type(e).__name__}: {e}"})
@@ -206,6 +248,8 @@ def run_collection(source: str, options: CollectOptions,
         if own_client:
             client.close()
 
+    for note in getattr(src, "notes", []):
+        emit(ProgressEvent("info", note))
     if result.listed == 0 and not result.cancelled and not result.errors:
         msg = "목록 0건 — 사이트 구조가 바뀌었을 수 있다. 기존 데이터는 그대로 둔다 (PRD-001)."
         result.warnings.append(msg)
