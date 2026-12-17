@@ -47,8 +47,11 @@ def select_notices(conn: psycopg.Connection, *, source: str | None = None, limit
     return [_to_notice(r) for r in rows]
 
 
-def apply_outcome(conn: psycopg.Connection, notice: Notice, outcome: Outcome, model: str) -> str:
-    """결과를 저장하고 `published` · `hidden` · `failed` · `skipped_admin` · `skipped_changed`를 돌려준다."""
+def apply_outcome(conn: psycopg.Connection, notice: Notice, outcome: Outcome, model: str, *,
+                  publish: bool = True) -> str:
+    """결과를 저장하고 `published` · `hidden` · `failed` · `skipped_admin` · `skipped_changed`를 돌려준다.
+
+    `publish=False`(LLM_MOCK 결과)면 게시하지 않고 상태를 `structured`로 둔다 (`structured`를 돌려준다)."""
     with conn.transaction():
         row = conn.execute(
             "SELECT n.content_hash, "
@@ -74,9 +77,9 @@ def apply_outcome(conn: psycopg.Connection, notice: Notice, outcome: Outcome, mo
             "VALUES (%s, %s, %s, 'llm', %s) RETURNING id",
             (notice.id, version, Jsonb(outcome.record), model)).fetchone()[0]
         hidden = outcome.reason == REASON_NOT_APPLICATION
+        status = "structured" if not publish else "hidden" if hidden else "published"
         conn.execute(
             "UPDATE notices SET current_record_id = %s, status = %s::notice_status, "
             "status_reason = %s, updated_at = now() WHERE id = %s",
-            (rec_id, "hidden" if hidden else "published",
-             REASON_NOT_APPLICATION if hidden else None, notice.id))
-        return "hidden" if hidden else "published"
+            (rec_id, status, REASON_NOT_APPLICATION if hidden else None, notice.id))
+        return status

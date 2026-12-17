@@ -39,9 +39,10 @@ def notice_row(conn, nid):
                         "WHERE id = %s", (nid,)).fetchone()
 
 
-def run_cli(args, monkeypatch, database_url, capsys, tmp_path):
+def run_cli(args, monkeypatch, database_url, capsys, tmp_path, *, mock_db=True):
     monkeypatch.setenv("DATABASE_URL", database_url)
-    code = cli.main([*args, "--data-dir", str(tmp_path / "data"),
+    flag = ["--allow-mock-db"] if mock_db and "--dry-run" not in args else []
+    code = cli.main([*args, *flag, "--data-dir", str(tmp_path / "data"),
                      "--env-file", str(tmp_path / "none.env"), "--poll-seconds", "0"])
     return code, capsys.readouterr()
 
@@ -185,7 +186,7 @@ def test_yes_runs_and_logs_usage(conn, database_url, monkeypatch, capsys, tmp_pa
     for i in (1, 2, 3):
         add_notice(conn, i)
     code, out = run_cli(["--yes", "--limit", "2"], monkeypatch, database_url, capsys, tmp_path)
-    assert code == 0 and "published: 2" in out.out
+    assert code == 0 and "structured: 2" in out.out
     assert conn.execute("SELECT count(*) FROM scholarship_records").fetchone()[0] == 2
     assert conn.execute("SELECT count(*) FROM notices WHERE status = 'collected'").fetchone()[0] == 1
     lines = (tmp_path / "data/llm-usage.jsonl").read_text().splitlines()
@@ -216,11 +217,11 @@ def test_refusal_and_bad_output_via_cli_client(conn, database_url, monkeypatch, 
     assert code == 0
     assert notice_row(conn, ids[0])[:2] == ("failed", "refusal")
     assert notice_row(conn, ids[1])[:2] == ("failed", "truncated")
-    assert notice_row(conn, ids[2])[0] == "published"  # 틀린 quote 조건은 unparsed로 옮겨 게시
+    assert notice_row(conn, ids[2])[0] == "structured"  # 틀린 quote 조건은 unparsed로 옮겨 게시
     rec = conn.execute("SELECT record FROM scholarship_records WHERE id = %s",
                        (notice_row(conn, ids[2])[2],)).fetchone()[0]
     assert rec["unparsed"][-1]["evidence"] is None
-    assert notice_row(conn, ids[3])[0] == "published"
+    assert notice_row(conn, ids[3])[0] == "structured"
     assert "근거 검증 실패 1/" in out.out
 
 
@@ -228,7 +229,7 @@ def test_batch_submit_and_resume(conn, database_url, monkeypatch, capsys, tmp_pa
     for i in (1, 2):
         add_notice(conn, i)
     code, out = run_cli(["--batch", "--yes"], monkeypatch, database_url, capsys, tmp_path)
-    assert code == 0 and "배치 제출: msgbatch_mock_" in out.out and "published: 2" in out.out
+    assert code == 0 and "배치 제출: msgbatch_mock_" in out.out and "structured: 2" in out.out
     states = list((tmp_path / "data/llm-batches").glob("msgbatch_mock_*.json"))
     state = next(s for s in states if not s.name.endswith(".mock.json"))
     batch_id = state.stem
@@ -260,7 +261,7 @@ def test_batch_ctrl_c_saves_id_then_resume(conn, database_url, monkeypatch, caps
     batch_id = [w for w in out.out.split() if w.startswith("msgbatch_mock_")][-1]
     monkeypatch.setattr(cli, "make_client", lambda env, state: (MockClient(state_dir=state), True))
     code, out = run_cli(["--resume", batch_id], monkeypatch, database_url, capsys, tmp_path)
-    assert code == 0 and "published: 2" in out.out
+    assert code == 0 and "structured: 2" in out.out
 
 
 def test_cli_requires_database_url(monkeypatch, capsys, tmp_path):
@@ -288,3 +289,123 @@ def test_dry_run_in_real_mode_needs_no_api_key(conn, database_url, monkeypatch, 
     assert code == 0 and "실제 API" in out.out and "예상 비용" in out.out
     code, out = run_cli([], monkeypatch, database_url, capsys, tmp_path)  # --yes 없음
     assert code == 1
+
+
+# --- mock 결과의 DB 쓰기 (항목 6) ---
+
+def test_mock_db_write_needs_flag_and_never_publishes(conn, database_url, monkeypatch, capsys,
+                                                      tmp_path):
+    nid = add_notice(conn, 1)
+    code, out = run_cli(["--yes"], monkeypatch, database_url, capsys, tmp_path, mock_db=False)
+    assert code == 5 and "--allow-mock-db" in out.err
+    assert conn.execute("SELECT count(*) FROM scholarship_records").fetchone()[0] == 0
+    assert notice_row(conn, nid)[0] == "collected"
+    # --dry-run은 플래그 없이도 된다
+    code, _ = run_cli(["--dry-run"], monkeypatch, database_url, capsys, tmp_path, mock_db=False)
+    assert code == 0
+    code, out = run_cli(["--yes"], monkeypatch, database_url, capsys, tmp_path)
+    assert code == 0
+    status, _, rec_id = notice_row(conn, nid)
+    assert status == "structured"  # 게시(published)되지 않는다
+    assert conn.execute("SELECT model, structured_by::text FROM scholarship_records WHERE id = %s",
+                        (rec_id,)).fetchone() == ("mock", "llm")
+
+
+def test_apply_outcome_publish_false_keeps_structured(conn):
+    nid = add_notice(conn, 1)
+    [n] = db.select_notices(conn)
+    assert db.apply_outcome(conn, n, outcome_for(n), "mock", publish=False) == "structured"
+    assert notice_row(conn, nid)[0] == "structured"
+
+
+# --- 비용 상한은 최악 비용 기준 (항목 4) ---
+
+def test_cost_cap_compares_worst_case_not_expected(conn, database_url, monkeypatch, capsys, tmp_path):
+    from sejong_pipeline.structuring.cost import estimate_run
+
+    add_notice(conn, 1)
+    est = estimate_run(db.select_notices(conn), batch=False)
+    assert est.cost_usd < est.worst_cost_usd
+    monkeypatch.setenv("LLM_MOCK", "false")
+    monkeypatch.setattr(cli, "make_client", lambda env, state: (MockClient(), False))
+    cap = (est.cost_usd + est.worst_cost_usd) / 2  # 예상은 통과하지만 최악은 넘는 상한
+    code, out = run_cli(["--yes", "--max-cost-usd", repr(cap)], monkeypatch, database_url, capsys,
+                        tmp_path)
+    assert code == 3 and "최악" in out.err
+    assert conn.execute("SELECT count(*) FROM scholarship_records").fetchone()[0] == 0
+    _, out = run_cli(["--dry-run"], monkeypatch, database_url, capsys, tmp_path)
+    assert "예상 비용" in out.out and "최악 비용" in out.out
+
+
+def test_oversized_notice_is_excluded_from_run(conn, database_url, monkeypatch, capsys, tmp_path):
+    ok = add_notice(conn, 1)
+    big = add_notice(conn, 2, body="가" * 120_000)
+    code, out = run_cli(["--yes"], monkeypatch, database_url, capsys, tmp_path)
+    assert code == 0 and "제외 1건" in out.out and big in out.out
+    assert notice_row(conn, ok)[0] == "structured" and notice_row(conn, big)[0] == "collected"
+
+
+# --- 배치 중복 제출 방지 (항목 3) · 원문 변경 감지 (항목 5) ---
+
+class InterruptedBatch(MockClient):
+    def batch_status(self, batch_id):
+        raise KeyboardInterrupt
+
+
+def submit_interrupted(monkeypatch, database_url, capsys, tmp_path):
+    monkeypatch.setattr(cli, "make_client",
+                        lambda env, state: (InterruptedBatch(state_dir=state), True))
+    code, out = run_cli(["--batch", "--yes"], monkeypatch, database_url, capsys, tmp_path)
+    assert code == 130
+    batch_id = [w for w in out.out.split() if w.startswith("msgbatch_mock_")][-1]
+    monkeypatch.setattr(cli, "make_client", lambda env, state: (MockClient(state_dir=state), True))
+    return batch_id
+
+
+def state_of(tmp_path, batch_id):
+    return json.loads((tmp_path / "data/llm-batches" / f"{batch_id}.json").read_text())
+
+
+def test_duplicate_batch_submit_is_refused_until_collected(conn, database_url, monkeypatch, capsys,
+                                                           tmp_path):
+    ids = [add_notice(conn, i) for i in (1, 2)]
+    batch_id = submit_interrupted(monkeypatch, database_url, capsys, tmp_path)
+    assert state_of(tmp_path, batch_id)["collected"] is False
+    for extra in (["--batch"], []):  # 일반 호출로도 같은 공고를 또 부르지 않는다
+        code, out = run_cli([*extra, "--yes"], monkeypatch, database_url, capsys, tmp_path)
+        assert code == 4 and f"--resume {batch_id}" in out.err
+    assert len(list((tmp_path / "data/llm-batches").glob("msgbatch_mock_*.json"))) == 2  # 제출 1건뿐
+    code, out = run_cli(["--resume", batch_id], monkeypatch, database_url, capsys, tmp_path)
+    assert code == 0 and "structured: 2" in out.out
+    assert state_of(tmp_path, batch_id)["collected"] is True
+    add_notice(conn, 3)  # 수거가 끝났으니 새 공고는 제출된다
+    code, out = run_cli(["--batch", "--yes"], monkeypatch, database_url, capsys, tmp_path)
+    assert code == 0 and "structured: 1" in out.out
+    assert all(notice_row(conn, i)[0] == "structured" for i in ids)
+
+
+def test_batch_state_stores_content_hashes_and_collected_flag(conn, database_url, monkeypatch,
+                                                              capsys, tmp_path):
+    ids = [add_notice(conn, i) for i in (1, 2)]
+    code, out = run_cli(["--batch", "--yes"], monkeypatch, database_url, capsys, tmp_path)
+    assert code == 0
+    state = next(json.loads(p.read_text()) for p in (tmp_path / "data/llm-batches").glob("*.json")
+                 if not p.name.endswith(".mock.json"))
+    assert state["collected"] is True
+    assert state["content_hashes"] == {ids[0]: "hash1", ids[1]: "hash2"}
+
+
+def test_resume_discards_result_when_content_changed(conn, database_url, monkeypatch, capsys,
+                                                     tmp_path):
+    a, b = add_notice(conn, 1), add_notice(conn, 2)
+    batch_id = submit_interrupted(monkeypatch, database_url, capsys, tmp_path)
+    conn.execute("UPDATE notices SET content_hash = 'changed', body_text = %s WHERE id = %s",
+                 ("완전히 다른 새 본문입니다. 신청기간은 3월 1일부터입니다.", a))
+    code, out = run_cli(["--resume", batch_id], monkeypatch, database_url, capsys, tmp_path)
+    assert code == 0 and "skipped_changed: 1" in out.out and "structured: 1" in out.out
+    assert notice_row(conn, a)[:2] == ("collected", None) and notice_row(conn, a)[2] is None
+    assert notice_row(conn, b)[0] == "structured"
+    assert conn.execute("SELECT count(*) FROM scholarship_records").fetchone()[0] == 1
+    assert state_of(tmp_path, batch_id)["collected"] is True
+    # 바뀐 공고는 다시 구조화 대상이다
+    assert [n.id for n in db.select_notices(conn)] == [a]

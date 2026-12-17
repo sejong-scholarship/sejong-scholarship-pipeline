@@ -17,7 +17,7 @@ from datetime import datetime
 from sejong_pipeline.eval import run as eval_run
 from sejong_pipeline.eval import score as eval_score
 from sejong_pipeline.structuring import MODEL, runner, usage_log
-from sejong_pipeline.structuring.cost import estimate_run
+from sejong_pipeline.structuring.cost import estimate_run, split_oversized
 from sejong_pipeline.structuring.factory import MissingApiKey, is_mock, make_client
 
 DEFAULT_MAX_COST = 2.0
@@ -63,18 +63,21 @@ def cmd_run(args) -> int:
         print(f"원문(.txt)이 없다: {args.goldset}", file=sys.stderr)
         return 2
     mock = is_mock(args.env_file)
+    notices, excluded = split_oversized(notices)
+    for e in excluded:
+        print(f"제외: {e.notice.source_id} — 입력 추정 {e.tokens:,} 토큰 (100K 초과, 고가 단가 구간)")
     est = estimate_run(notices, batch=False)
-    cost = 0.0 if mock else est.cost_usd
+    cost = 0.0 if mock else est.worst_cost_usd
     print(f"모델 {MODEL} · {'LLM_MOCK (가짜 응답, 비용 0)' if mock else '실제 API'}")
     print("--- 실행 전 추정 (로컬 계산, API 호출 없음) ---")
     for line in est.lines():
         print("  " + line)
-    print(f"  1회 상한 ${args.max_cost_usd:g}")
+    print(f"  1회 상한 ${args.max_cost_usd:g} (최악 비용 기준)")
     if args.dry_run:
         print("--dry-run: 여기까지.")
         return 0
     if cost > args.max_cost_usd:
-        print(f"예상 비용 ${cost:.4f}가 상한 ${args.max_cost_usd:g}를 넘는다 — 거부", file=sys.stderr)
+        print(f"최악 비용 ${cost:.4f}가 상한 ${args.max_cost_usd:g}를 넘는다 — 거부", file=sys.stderr)
         return 3
     if not args.yes:
         print("실행하려면 --yes를 붙인다 (지금은 아무것도 호출하지 않았다).")

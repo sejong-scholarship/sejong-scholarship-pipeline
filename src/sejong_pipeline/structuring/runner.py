@@ -99,11 +99,45 @@ def _state_path(state_dir: pathlib.Path, batch_id: str) -> pathlib.Path:
 
 def save_batch_state(state_dir: pathlib.Path, batch_id: str, notices: list[Notice],
                      mock: bool) -> None:
+    """제출 직후 batch id·공고 목록·공고별 `content_hash`(제출 시점 원문)를 적어 둔다.
+
+    `collected`는 결과를 수거해 처리하면 true가 된다 (미수거 배치에 같은 공고를 또 제출하지 않게)."""
     state_dir.mkdir(parents=True, exist_ok=True)
     _state_path(state_dir, batch_id).write_text(json.dumps({
-        "batch_id": batch_id, "mock": mock, "notice_ids": [n.id for n in notices],
+        "batch_id": batch_id, "mock": mock, "collected": False,
+        "notice_ids": [n.id for n in notices],
+        "content_hashes": {n.id: n.content_hash for n in notices},
         "created_at": datetime.now(UTC).isoformat(timespec="seconds")}, indent=1),
         encoding="utf-8")
+
+
+def mark_batch_collected(state_dir: pathlib.Path, batch_id: str) -> None:
+    path = _state_path(state_dir, batch_id)
+    state = json.loads(path.read_text(encoding="utf-8"))
+    state["collected"] = True
+    state["collected_at"] = datetime.now(UTC).isoformat(timespec="seconds")
+    path.write_text(json.dumps(state, indent=1), encoding="utf-8")
+
+
+def pending_batches(state_dir: pathlib.Path, notice_ids, *, mock: bool) -> dict[str, list[str]]:
+    """아직 수거하지 않은 배치 중 `notice_ids`와 겹치는 것 `{batch_id: [겹치는 공고 id]}`.
+
+    mock 배치와 실제 배치는 서로 막지 않는다 (mock은 비용이 없다)."""
+    wanted = set(notice_ids)
+    found: dict[str, list[str]] = {}
+    for path in sorted(state_dir.glob("*.json")) if state_dir.is_dir() else []:
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(state, dict) or "notice_ids" not in state or state.get("collected"):
+            continue  # `.mock.json`(가짜 결과 저장소) 등은 상태 파일이 아니다
+        if bool(state.get("mock")) != mock:
+            continue
+        overlap = sorted(wanted & set(state["notice_ids"]))
+        if overlap:
+            found[state.get("batch_id", path.stem)] = overlap
+    return found
 
 
 def load_batch_state(state_dir: pathlib.Path, batch_id: str) -> dict:
@@ -129,8 +163,12 @@ def wait_for_batch(client, batch_id: str, *, poll_seconds: float = POLL_SECONDS,
 
 
 def collect_batch(client, batch_id: str, notices: list[Notice], handle: Handle, *, mock: bool,
-                  usage_path: pathlib.Path | None) -> Summary:
-    """배치 결과를 `custom_id`로 공고와 맞춰 처리한다. 결과가 없는 공고는 `missing`."""
+                  usage_path: pathlib.Path | None,
+                  submitted_hashes: dict[str, str | None] | None = None) -> Summary:
+    """배치 결과를 `custom_id`로 공고와 맞춰 처리한다. 결과가 없는 공고는 `missing`.
+
+    `submitted_hashes`(제출 시점 `content_hash`)가 있으면 지금 원문과 다른 공고의 결과는 버린다
+    (`skipped_changed`, 공고는 collected 그대로 → 다음 실행에서 다시 구조화). usage는 이미 쓴 비용이라 기록한다."""
     summary = Summary()
     results = client.batch_results(batch_id)
     by_id = {n.id: n for n in notices}
@@ -141,6 +179,14 @@ def collect_batch(client, batch_id: str, notices: list[Notice], handle: Handle, 
             continue
         if result.stop_reason and result.stop_reason.startswith("batch_"):
             summary.counts[result.stop_reason] += 1  # errored/expired/canceled: 상태 유지, 다시 시도
+            continue
+        if submitted_hashes is not None and submitted_hashes.get(custom_id) != notice.content_hash:
+            summary.counts["skipped_changed"] += 1
+            summary.usage += result.usage
+            if usage_path is not None:
+                summary.cost_usd += usage_log.append(
+                    usage_path, notice_id=notice.id, model=client.model, usage=result.usage,
+                    mode="batch", mock=mock, note="원문이 바뀌어 결과 폐기")
             continue
         _finish(summary, notice, result, handle, model=client.model, mode="batch", mock=mock,
                 usage_path=usage_path)

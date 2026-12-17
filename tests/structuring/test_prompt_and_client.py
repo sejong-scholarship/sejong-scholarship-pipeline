@@ -156,9 +156,10 @@ def test_mock_batch_roundtrip_via_state_dir(tmp_path):
 
 
 def test_cost_formula():
-    one_m = LlmUsage(input=1_000_000, output=1_000_000, cache_read=1_000_000, cache_write=0)
-    assert abs(usage_cost(one_m) - (0.10 + 0.50 + 0.01)) < 1e-9
-    assert abs(usage_cost(one_m, batch=True) - (0.10 + 0.50 + 0.01) / 2) < 1e-9
+    u = LlmUsage(input=40_000, output=1_000_000, cache_read=40_000, cache_write=0)  # 프롬프트 ≤100K
+    expect = 0.10 * 0.04 + 0.50 + 0.01 * 0.04
+    assert abs(usage_cost(u) - expect) < 1e-9
+    assert abs(usage_cost(u, batch=True) - expect / 2) < 1e-9
 
 
 def test_estimate_run():
