@@ -11,6 +11,7 @@ from sejong_pipeline.schema.validate import validate
 from sejong_pipeline.structuring import MODEL
 from sejong_pipeline.structuring.anthropic_client import AnthropicClient, build_params
 from sejong_pipeline.structuring.cost import (
+    OUTPUT_TOKENS_PER_NOTICE,
     estimate_run,
     estimate_tokens,
     usage_cost,
@@ -172,7 +173,7 @@ def test_estimate_run():
     notices = [sample_notice(f"n{i}") for i in range(10)]
     est = estimate_run(notices, batch=False)
     batch = estimate_run(notices, batch=True)
-    assert est.count == 10 and est.input_tokens > 10 * 1000 and est.output_tokens == 30000
+    assert est.count == 10 and est.input_tokens > 10 * 1000 and est.output_tokens == 10 * OUTPUT_TOKENS_PER_NOTICE
     assert abs(batch.cost_usd - est.cost_usd / 2) < 1e-9
     assert estimate_run(notices * 2, batch=False).cost_usd > est.cost_usd
     assert estimate_tokens("가나다") == 3 and estimate_tokens("") == 0
