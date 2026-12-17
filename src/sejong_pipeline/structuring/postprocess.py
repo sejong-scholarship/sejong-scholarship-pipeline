@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -201,6 +202,39 @@ def _fix_by_schema(doc: dict, moved: list[str]) -> tuple[dict, list[str]]:
     return doc, moved
 
 
+_FAILED_COND = re.compile(
+    r"^조건 \(원문 근거 검증 실패, 확인 필요\): (\{.*\}) \(근거 quote에 기준값이 없음: (.*)\)$", re.DOTALL)
+_QUOTE_IN_REASON = re.compile(r'← "([^"]*)"')
+
+
+def restore_failed_conditions(doc: dict, haystack: str) -> list[str]:
+    """저장된 레코드의 `unparsed`에서 "기준값이 없음"으로 밀려난 단일 조건을 새 값 검사 규칙으로 다시 판단해
+    통과하면 `conditions`로 되돌린다 (API 호출 없음). quote가 하나뿐인 단순 조건만 복원한다. 복원한 설명을 돌려준다."""
+    restored: list[str] = []
+    unparsed = doc.get("unparsed")
+    if not isinstance(unparsed, list) or not isinstance(doc.get("conditions"), list):
+        return restored
+    rest = []
+    for u in unparsed:
+        text = u.get("text") if isinstance(u, dict) else None
+        m = _FAILED_COND.match(text) if isinstance(text, str) else None
+        quotes = _QUOTE_IN_REASON.findall(m[2]) if m else []
+        try:
+            body = json.loads(m[1]) if m else None
+        except json.JSONDecodeError:
+            body = None
+        if (isinstance(body, dict) and "any_of" not in body and len(set(quotes)) == 1
+                and _quote_in(quotes[0], haystack)):
+            item = {**body, "evidence": {"quote": quotes[0]}}
+            if not value_problems(item, quotes[0]) and not _unknown_department(item):
+                doc["conditions"].append(item)
+                restored.append(f"조건:{body.get('type')}")
+                continue
+        rest.append(u)
+    doc["unparsed"] = rest
+    return restored
+
+
 def _strip_fence(text: str) -> str:
     """구조화 출력을 끈 경로(`LLM_STRUCTURED_OUTPUT=false`)에서 모델이 붙이는 ```json 펜스를 벗긴다."""
     t = text.strip()
@@ -286,12 +320,17 @@ def drop_all_field_departments(doc: dict) -> list[str]:
     return dropped
 
 
-def fill_missing_required(doc: dict, notice: Notice, *, empty_schedule: bool) -> list[str]:
+def fill_missing_required(doc: dict, notice: Notice) -> list[str]:
     """신청 공고인데 필수 값이 비었을 때 스키마가 허용하는 값으로 채운다 (무효 대신 확인 필요 표시).
     - `apply_route` 누락: 스키마에 "모름" 값이 없다. 한국장학재단 → `institution`, 교내(`internal`) → `school`,
       그 밖에는 추측하지 않고 그대로 둔다 (검증 실패).
-    - `schedule`을 모델이 빈 배열로 냈을 때(한국장학재단 아님; 근거 검증에서 다 탈락한 경우는 그대로 무효): 제목을 근거로 한 일정 없는 단계 하나 + `unparsed` 메모."""
+    - `schedule`이 비었을 때(한국장학재단 아님; 모델이 빈 배열로 냈거나 근거 검증에서 다 탈락): 제목을 근거로 한
+      날짜 없는 단계 하나 + `unparsed` 메모. 근거 없는 날짜는 만들지 않는다.
+    - `self_checks`·`documents` 누락 → `[]`."""
     moved: list[str] = []
+    for key in ("self_checks", "documents"):  # 필수 배열이 아예 없으면 빈 배열 (모델이 빈 값을 생략한 경우)
+        if key not in doc:
+            doc[key] = []
     if doc.get("notice_type") != "application":
         return moved
     if not doc.get("apply_route"):
@@ -299,7 +338,7 @@ def fill_missing_required(doc: dict, notice: Notice, *, empty_schedule: bool) ->
             doc["apply_route"] = "institution"
         elif doc.get("category") == "internal":
             doc["apply_route"] = "school"
-    if notice.source != "kosaf_api" and empty_schedule and not doc.get("schedule"):
+    if notice.source != "kosaf_api" and not doc.get("schedule"):
         doc["schedule"] = [{"step": "모집", "is_deadline": False,
                             "evidence": {"quote": notice.title, "source_field": "제목"}}]
         doc.setdefault("unparsed", []).append({"text": _SCHEDULE_MISSING, "evidence": None})
@@ -328,10 +367,9 @@ def process(notice: Notice, result: LlmResult, haystack: str) -> Outcome:
         doc = flat_to_record(doc, source)
     except (TypeError, AttributeError, KeyError, ValueError) as e:
         return Outcome(False, reason=REASON_INVALID, detail=f"평평한 출력 변환 실패: {e}"[:500])
-    empty_schedule = doc.get("schedule") == []
     doc, moved, total, failed = sanitize(doc, haystack)
     moved = [*moved, *drop_all_field_departments(doc),
-             *fill_missing_required(doc, notice, empty_schedule=empty_schedule)]
+             *fill_missing_required(doc, notice)]
     if notice.source == "kosaf_api" and doc.get("notice_type") == "application":
         moved = [*moved, *apply_kosaf_schedule(doc, notice)]
     doc, moved = _fix_by_schema(doc, moved)

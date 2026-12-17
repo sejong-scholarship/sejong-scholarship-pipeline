@@ -39,6 +39,8 @@ def _parser() -> argparse.ArgumentParser:
     a = sub.add_parser("reapply", help="저장된 예측에 후처리 정규화를 다시 적용해 새 폴더에 저장 (API 호출 없음)")
     a.add_argument("--pred", type=pathlib.Path, required=True)
     a.add_argument("--out", type=pathlib.Path, required=True)
+    a.add_argument("--goldset", type=pathlib.Path, default=pathlib.Path("eval/goldset"),
+                   help="원문(.txt) 폴더 — 밀려난 조건을 새 값 검사 규칙으로 복원할 때 쓴다")
     r = sub.add_parser("run", help="정답셋 원문을 구조화해 예측 저장")
     r.add_argument("--goldset", type=pathlib.Path, default=pathlib.Path("eval/goldset"))
     r.add_argument("--out", type=pathlib.Path, help="기본: eval/runs/<현재 시각>")
@@ -85,26 +87,42 @@ def cmd_agree(args) -> int:
 
 
 def cmd_reapply(args) -> int:
-    """저장된 레코드에 레코드 단위 정규화(전 계열 학과 조건 제거)만 다시 적용한다. 모델 출력 원본이 아니므로
-    빈 값 정리처럼 flat 단계 규칙은 적용할 수 없다."""
+    """저장된 레코드에 레코드 단위 정규화를 다시 적용한다 (모델 출력 원본이 아니므로 flat 단계 규칙은 불가):
+    전 계열 학과 조건 제거, 필수 배열 보충, 값 검사로 밀려난 조건("원문 근거 검증 실패" unparsed)의 재판단·복원."""
     import json
 
-    from sejong_pipeline.schema.validate import validate
-    from sejong_pipeline.structuring.postprocess import drop_all_field_departments
+    from sejong_pipeline.schema.validate import normalize_ws, validate
+    from sejong_pipeline.structuring.postprocess import (
+        _fix_by_schema,
+        drop_all_field_departments,
+        restore_failed_conditions,
+    )
     if not args.pred.is_dir():
         print("--pred는 폴더여야 한다", file=sys.stderr)
         return 2
+    texts = {t.stem: normalize_ws(t.read_text(encoding="utf-8"))
+             for folder in eval_run.SOURCE_DIRS for t in (args.goldset / folder).glob("*.txt")}
     args.out.mkdir(parents=True, exist_ok=True)
-    changed = 0
+    changed = restored = 0
     for f in sorted(args.pred.glob("*.json")):
         doc = json.loads(f.read_text(encoding="utf-8"))
-        if f.name != "_run.json" and isinstance(doc, dict) and drop_all_field_departments(doc):
-            changed += 1
-            errs = validate("eligibility", doc)
-            if errs:
-                print(f"{f.name}: 정규화 뒤 스키마 오류 {errs[:1]}", file=sys.stderr)
+        if f.name != "_run.json" and isinstance(doc, dict):
+            n = len(drop_all_field_departments(doc))
+            for key in ("self_checks", "documents"):
+                if key not in doc:
+                    doc[key] = []
+                    n += 1
+            back = restore_failed_conditions(doc, texts[f.stem]) if f.stem in texts else []
+            if back:  # 복원한 조건이 스키마에 안 맞으면 다시 unparsed로
+                doc, _ = _fix_by_schema(doc, [])
+            restored += len(back)
+            if n or back:
+                changed += 1
+                errs = validate("eligibility", doc)
+                if errs:
+                    print(f"{f.name}: 정규화 뒤 스키마 오류 {errs[:1]}", file=sys.stderr)
         (args.out / f.name).write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"재적용: {changed}건 변경 → {args.out}")
+    print(f"재적용: {changed}건 변경 (조건 복원 {restored}개) → {args.out}")
     return 0
 
 

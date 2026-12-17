@@ -110,10 +110,38 @@ def claimed_values(item: dict) -> list[tuple[str, float]]:
     return claims
 
 
+_SEMESTER_HINT = re.compile(r"학기|신입생|진학생|\d\s*학년|\d\s*-\s*\d")
+_GRADE_RANGE_WORDS = ("이상", "이하")
+
+
+def _computed_ok(kind, key: str, value: float, quote: str, cands: list[float]) -> bool:
+    """quote에 숫자로 안 나오지만 quote에서 계산되는 값 (대학N학기 = N-1 이수, 신입생 = 0 이수,
+    "N학년 이상" = 범위 확장). 좁게만 허용한다."""
+    if kind == "completed_semesters":
+        if not _SEMESTER_HINT.search(quote):
+            return False
+        if "신입생" in quote and value <= 1:
+            return True
+        if re.search(r"진학생|\d\s*학년|\d\s*-\s*\d", quote) and 0 <= value <= 12:
+            return True  # 학년·학기 표기("2-1 진학생")에서 이수 학기를 계산
+        return "학기" in quote and any(abs(value - c) <= 1 for c in cands)  # 대학N학기 → N-1
+    return False
+
+
 def value_problems(item: dict, quote: str) -> list[str]:
     """quote에 나타나지 않는 기준값 목록 (비어 있으면 통과)."""
     cands = number_candidates(quote)
-    return [f"{k}={v:g}" for k, v in claimed_values(item) if not _has_value(v, cands)]
+    kind = item.get("type")
+    claims = claimed_values(item)
+    if kind == "grade_level" and any(k == "values" for k, _ in claims):
+        vals = [v for k, v in claims if k == "values"]
+        rest = [(k, v) for k, v in claims if k != "values"]
+        # 값 하나 이상이 quote에 있거나 "신입생"이면, 나머지는 "이상·이하" 범위 확장으로 본다
+        if "신입생" in quote or (any(_has_value(v, cands) for v in vals)
+                               and any(w in quote for w in _GRADE_RANGE_WORDS)):
+            claims = rest
+    return [f"{k}={v:g}" for k, v in claims
+            if not _has_value(v, cands) and not _computed_ok(kind, k, v, quote, cands)]
 
 
 # --- 날짜 ---

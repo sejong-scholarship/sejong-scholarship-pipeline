@@ -44,6 +44,12 @@ GOOD = [
     cond("grade_level", "2~4학년 재학생", values=[2, 3, 4], basis="current"),
     cond("grade_level", "2, 3학년 재학생", values=[2, 3], basis="current"),
     cond("completed_semesters", "5학기 이상 이수한 자", min=5),
+    # 계산된 값: 대학N학기 = N-1 이수, 신입생 = 0 이수, "N학년 이상" = 범위 확장, 2-1·2-2·3-1 진학생
+    cond("completed_semesters", "학년구분: 대학2학기대학3학기대학8학기이상", min=1),
+    cond("completed_semesters", "신입생", min=0, max=0) | {"evidence": {"quote": "신입생 대상 장학금"}},
+    cond("completed_semesters", "2-1, 2-2, 3-1 진학생", min=2, max=4),
+    cond("grade_level", "3학년 이상 재학생", values=[3, 4, 5], basis="current"),
+    cond("grade_level", "신입생 대상 장학금", values=[1], basis="current"),
     cond("income", "8구간 이하인 학생", basis="kosaf_bracket", max=8),
     cond("income", "기준중위소득 100% 이하", basis="median_income_pct", max=100),
     cond("age", "만 29세 이하인 자", max=29),
@@ -87,6 +93,9 @@ def test_too_short_quote_is_rejected_even_if_it_exists():
          overrides={"final_year": {"min": 10}}),
     cond("income", "8구간 이하인 학생", basis="kosaf_bracket", max=7),
     cond("completed_semesters", "5학기 이상 이수한 자", min=5, max=8),
+    cond("completed_semesters", "평점 3.5점 이상인 자", min=1),
+    cond("grade_level", "평점 3.5점 이상인 자", values=[3, 4], basis="current"),
+    cond("gpa", "대학2학기 평점 3.5점 이상", min=4, **GPA),
     cond("age", "만 29세 이하인 자", min=19, max=29),
     cond("percentile_score", "평점 3.5점 이상인 자", min=85, term="prev"),
 ], ids=lambda c: f"{c['type']}-{c['evidence']['quote']}")
@@ -187,6 +196,6 @@ def test_schedule_dates_must_be_in_quote(quote, start, end, ok):
         step["start"] = start
     rec["schedule"] = [step]
     out = run(n, rec)
-    assert out.ok == ok
-    if not ok:
-        assert out.reason == "invalid_output"  # 일정 항목이 버려져 신청 공고의 최소 1단계가 없다
+    assert out.ok
+    if not ok:  # 근거 없는 날짜 단계는 버리고, 제목 근거의 날짜 없는 단계 + 확인 필요 메모로 대체
+        assert all("start" not in s and "end" not in s for s in out.record["schedule"])
