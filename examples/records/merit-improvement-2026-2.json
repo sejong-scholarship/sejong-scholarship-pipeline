@@ -1,0 +1,97 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "894852",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=894852"
+  },
+  "notice_type": "application",
+  "target_term": { "year": 2026, "semester": 2 },
+  "name": "2026-2 성적향상장학금",
+  "organization": "학생지원과",
+  "category": "internal",
+  "apply_route": "school",
+  "schedule": [
+    {
+      "step": "신청서 방문 제출",
+      "start": "2026-10-19",
+      "end": "2026-11-06T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": { "quote": "2026년 10월 19일(월) ~ 11월 6일(금) 오후4시까지" }
+    }
+  ],
+  "track_selection": "single",
+  "tracks": [
+    {
+      "amount": { "kind": "fixed_krw", "value": 1000000 },
+      "nature": "unknown",
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": { "quote": "타장학금 수혜자는 등록금 범위 내에서 차액 지급" }
+        },
+        {
+          "type": "exclude_if_other_coverage",
+          "min_ratio": 1.0,
+          "evidence": { "quote": "타장학금을 전액 수혜한 자" }
+        },
+        {
+          "type": "no_double_support",
+          "evidence": { "quote": "한국장학재단 이중지원자로 확인되는 자" }
+        }
+      ],
+      "evidence": { "quote": "장학금액 : 100만원" }
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": ["enrolled"],
+      "within_regular_semesters": true,
+      "evidence": { "quote": "‘정규학기 이내’ 재학중인 자" }
+    },
+    {
+      "type": "credits",
+      "term": "prev2",
+      "min": 15,
+      "scope": "all",
+      "evidence": { "quote": "직직전학기 성적 : 15학점 이상 취득하고" }
+    },
+    {
+      "type": "gpa",
+      "term": "prev2",
+      "min": 3.0,
+      "scale": 4.5,
+      "evidence": { "quote": "평점 3.0점 이상인 자" }
+    },
+    {
+      "type": "credits",
+      "term": "prev",
+      "min": 15,
+      "scope": "all",
+      "overrides": { "final_year": { "min": 10 } },
+      "evidence": { "quote": "15학점(최종학년 10학점)이상 취득하고" }
+    },
+    {
+      "type": "gpa",
+      "term": "prev",
+      "min": 3.5,
+      "scale": 4.5,
+      "evidence": { "quote": "평점 3.5점 이상인 자" }
+    },
+    {
+      "type": "credits",
+      "term": "prev",
+      "min": 9,
+      "scope": "graded_only",
+      "overrides": { "final_year": { "min": 6 } },
+      "evidence": { "quote": "P/NP외 일반성적평가과목(Grade) 취득학점이 9학점(최종학년 6학점) 미만인 자 제외됨" }
+    }
+  ],
+  "self_checks": [
+    { "text": "본인 명의 통장 사본 준비", "evidence": { "quote": "본인 명의 통장 사본 1부" } }
+  ],
+  "unparsed": [],
+  "documents": ["성적향상장학금 신청서", "성적증명서", "본인 명의 통장 사본"],
+  "selection_note": "성적향상도가 높은 순으로 우선선발"
+}
