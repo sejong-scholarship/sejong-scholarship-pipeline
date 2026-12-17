@@ -11,11 +11,13 @@ from sejong_pipeline.structuring.llm_schema import (
     LLM_SCHEMA_PATH,
     build_llm_schema,
     dump_llm_schema,
+    schema_metrics,
 )
 
 
 def main(argv: list[str]) -> int:
-    text = dump_llm_schema(build_llm_schema(load_schema("eligibility")))
+    schema = build_llm_schema(load_schema("eligibility"))
+    text = dump_llm_schema(schema)
     if "--check" in argv:
         current = LLM_SCHEMA_PATH.read_text(encoding="utf-8") if LLM_SCHEMA_PATH.exists() else ""
         if current != text:
@@ -26,6 +28,9 @@ def main(argv: list[str]) -> int:
         return 0
     LLM_SCHEMA_PATH.write_text(text, encoding="utf-8")
     print(f"쓴 파일: {LLM_SCHEMA_PATH}")
+    m = schema_metrics(schema)
+    print(f"크기 지표: 속성 {m['properties']}개 (선택 {m['optional']}개) · enum 값 {m['enum_values']}개 · "
+          f"anyOf {m['anyOf']}개 · {m['bytes']} bytes")
     return 0
 
 

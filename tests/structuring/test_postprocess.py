@@ -6,6 +6,7 @@ import json
 from helpers import sample_notice
 
 from sejong_pipeline.schema.validate import normalize_ws, validate
+from sejong_pipeline.structuring.flat import record_to_flat
 from sejong_pipeline.structuring.mock import build_record
 from sejong_pipeline.structuring.postprocess import process
 from sejong_pipeline.structuring.prompt import source_text
@@ -14,7 +15,7 @@ from sejong_pipeline.structuring.types import LlmResult
 
 def run(notice, record=None, *, text=None, stop="end_turn"):
     if text is None:
-        text = json.dumps(record, ensure_ascii=False)
+        text = json.dumps(record_to_flat(record), ensure_ascii=False)
     return process(notice, LlmResult(text, stop), normalize_ws(source_text(notice)))
 
 
@@ -101,10 +102,12 @@ def test_unknown_department_code_moves_to_unparsed():
 def test_schema_violation_in_one_condition_moves_only_it():
     n = sample_notice()
     rec = build_record(n)
-    gpa = next(c for c in rec["conditions"] if c["type"] == "gpa")
-    gpa["scale"] = 5.0  # LLM 스키마는 모르지만 원 스키마는 안다 (값 검증은 통과하는 위반)
+    # min·max가 모두 없는 completed_semesters: 평평한 스키마는 모르지만 원 스키마(if/then)는 안다
+    rec["conditions"].append({"type": "completed_semesters",
+                              "evidence": {"quote": "② 징계사실이 없는 자"}})
     out = run(n, rec)
-    assert out.ok and all(c["type"] != "gpa" for c in out.record["conditions"])
+    assert out.ok and all(c["type"] != "completed_semesters" for c in out.record["conditions"])
+    assert any(c["type"] == "gpa" for c in out.record["conditions"])
     assert "스키마 검증 실패" in out.record["unparsed"][-1]["text"]
 
 
@@ -169,3 +172,87 @@ def test_non_application_without_conditions_gets_no_placeholder():
     rec = {"schema_version": "1", "source": {"type": "sejong_board", "source_id": "1"},
            "notice_type": "result", "name": "선발 결과"}
     assert not run(n, rec).record.get("unparsed")
+
+
+def test_flat_output_with_wrong_field_for_type_goes_to_unparsed():
+    """모델이 gpa 조건에 grade_level 값을 넣은 경우 — 조건은 unparsed, 나머지는 살아남는다."""
+    n = sample_notice()
+    flat = record_to_flat(build_record(n))
+    gpa = next(c for c in flat["conditions"] if c["type"] == "gpa")
+    gpa["values"] = [2]
+    out = run(n, text=json.dumps(flat, ensure_ascii=False))
+    assert out.ok
+    assert all(c["type"] != "gpa" for c in out.record["conditions"])
+    assert "gpa 조건에 쓸 수 없는 필드" in out.record["unparsed"][-1]["text"]
+    assert validate("eligibility", out.record) == []
+
+
+def test_code_fenced_json_is_accepted_and_garbage_is_invalid_output():
+    n = sample_notice()
+    body = json.dumps(record_to_flat(build_record(n)), ensure_ascii=False)
+    assert run(n, text=f"```json\n{body}\n```").ok
+    assert run(n, text='{"notice_type": "application", "conditions": "x"}').reason == "invalid_output"
+
+
+def test_fence_and_surrounding_chatter_are_stripped():
+    n = sample_notice()
+    body = json.dumps(record_to_flat(build_record(n)), ensure_ascii=False)
+    assert run(n, text=f"JSON은 다음과 같습니다.\n```json\n{body}\n```\n이상입니다.").ok
+    assert run(n, text=f"결과: {body} 끝").ok
+    assert run(n, text="{깨진 json").reason == "invalid_output"
+    assert run(n, text="설명만 있고 JSON 없음").reason == "invalid_output"
+
+
+KOSAF_BODY = (sample_notice().body_text + "운영기관명: 예시재단\n상품명: 예시 장학금\n"
+              "홈페이지 주소: https://example.org/k\n모집시작일: 2026-11-10\n모집종료일: 2026-11-21")
+
+
+def kosaf_notice(body=KOSAF_BODY, **kw):
+    return sample_notice(source="kosaf_api", source_id="abc123", title="예시 장학금",
+                         body_text=body, url="https://example.org/k", **kw)
+
+
+def kosaf_flat(n, schedule):
+    rec = build_record(n)
+    rec["conditions"] = []
+    flat = record_to_flat(rec)
+    flat["schedule"] = schedule
+    return flat
+
+
+def test_kosaf_schedule_is_mapped_from_columns_ignoring_llm():
+    n = kosaf_notice()
+    merged = [{"step": "모집", "start": "2026-11-10", "end": "2026-11-21", "is_deadline": True,
+               "quote": "모집시작일: 2026-11-10 모집종료일: 2026-11-21 합쳐진 환각"}]
+    out = run(n, text=json.dumps(kosaf_flat(n, merged), ensure_ascii=False))
+    assert out.ok, out.detail
+    assert out.record["schedule"] == [{
+        "step": "모집", "start": "2026-11-10", "end": "2026-11-21", "is_deadline": True,
+        "evidence": {"quote": "모집종료일: 2026-11-21", "source_field": "모집종료일"}}]
+    assert out.record["source"]["url"] == "https://example.org/k"
+    assert validate("eligibility", out.record) == []
+
+
+def test_kosaf_schedule_empty_from_llm_is_fine_and_missing_start_is_omitted():
+    n = kosaf_notice(sample_notice().body_text + "모집종료일: 2026-11-21")
+    out = run(n, text=json.dumps(kosaf_flat(n, []), ensure_ascii=False))
+    assert out.ok, out.detail
+    step = out.record["schedule"][0]
+    assert "start" not in step and step["end"] == "2026-11-21" and step["is_deadline"] is True
+    assert validate("eligibility", out.record) == []
+
+
+def test_kosaf_without_period_flags_unparsed():
+    n = kosaf_notice(sample_notice().body_text + "상품명: 예시 장학금")
+    out = run(n, text=json.dumps(kosaf_flat(n, []), ensure_ascii=False))
+    assert out.ok, out.detail
+    assert len(out.record["schedule"]) == 1 and "end" not in out.record["schedule"][0]
+    assert any("모집 기간 정보 없음" in u["text"] for u in out.record["unparsed"])
+    assert validate("eligibility", out.record) == []
+
+
+def test_sejong_board_schedule_is_untouched():
+    n = sample_notice()
+    out = run(n, build_record(n))
+    assert out.record["schedule"][0]["evidence"]["quote"] != "모집종료일: x"
+    assert not any("모집 기간 정보 없음" in u["text"] for u in out.record["unparsed"])
