@@ -2,11 +2,15 @@
 
 사용법:
     uv run python -m sejong_pipeline.schema.validate --kind eligibility examples/records
+    # 정답셋: 폴더 안 *.json(라벨)만 검사하고 같은 이름 .txt(원문)는 라벨로 보지 않는다.
+    # --check-quotes는 근거 quote가 옆 .txt 원문(공백 정규화 후)에 있는지까지 본다.
+    uv run python -m sejong_pipeline.schema.validate --kind eligibility --check-quotes eval/goldset
 """
 
 import argparse
 import json
 import pathlib
+import re
 import sys
 from functools import cache
 
@@ -60,6 +64,43 @@ def parse_record(doc: dict):
     return ScholarshipRecord.model_validate(doc)
 
 
+def normalize_ws(text: str) -> str:
+    """공백 문자(줄바꿈·탭 포함) 연속을 공백 하나로 바꾸고 양끝을 자른다."""
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def collect_quotes(doc, path: str = "$") -> list[tuple[str, str]]:
+    """문서 안 모든 `evidence.quote`를 `(JSON 경로, quote)`로 모은다 (`evidence: null`은 건너뜀)."""
+    found: list[tuple[str, str]] = []
+    if isinstance(doc, dict):
+        for key, value in doc.items():
+            sub = f"{path}.{key}"
+            if key == "evidence" and isinstance(value, dict) and isinstance(value.get("quote"), str):
+                found.append((f"{sub}.quote", value["quote"]))
+            else:
+                found += collect_quotes(value, sub)
+    elif isinstance(doc, list):
+        for i, item in enumerate(doc):
+            found += collect_quotes(item, f"{path}[{i}]")
+    return found
+
+
+def quote_errors(doc: dict, source_path: pathlib.Path) -> list[str]:
+    """근거 quote가 원문 `.txt`(공백 정규화 후)의 부분 문자열인지 검사한다."""
+    if not source_path.exists():
+        return [f"$: 원문 파일 없음 ({source_path.name})"]
+    source = normalize_ws(source_path.read_text(encoding="utf-8"))
+    return [f"{p}: 원문에 없는 quote: {q!r}" for p, q in collect_quotes(doc)
+            if normalize_ws(q) not in source]
+
+
+def department_errors(doc: dict) -> list[str]:
+    from sejong_pipeline.schema.departments import unknown_department_codes
+
+    return [f"$.conditions: 학과 목록(data/departments.json)에 없는 department.include 코드: {c}"
+            for c in unknown_department_codes(doc)]
+
+
 def _iter_files(paths: list[str]):
     for p in map(pathlib.Path, paths):
         if p.is_dir():
@@ -72,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="JSON 파일을 스키마로 검증한다")
     parser.add_argument("--kind", required=True, choices=KINDS)
     parser.add_argument("paths", nargs="+", help="파일 또는 폴더 (폴더면 하위 *.json 전부)")
+    parser.add_argument("--check-quotes", action="store_true",
+                        help="eligibility: 근거 quote가 같은 이름 .txt 원문에 있는지 검사")
     args = parser.parse_args(argv)
 
     failed = 0
@@ -84,6 +127,10 @@ def main(argv: list[str] | None = None) -> int:
             errors = [f"$: 파일을 읽을 수 없음 ({e})"]
         else:
             errors = validate(args.kind, doc)
+            if args.kind == "eligibility" and isinstance(doc, dict):
+                errors += department_errors(doc)
+                if args.check_quotes:
+                    errors += quote_errors(doc, path.with_suffix(".txt"))
         if errors:
             failed += 1
             print(f"{path}:")
