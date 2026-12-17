@@ -106,8 +106,8 @@ class Estimate:
         return [f"대상 {self.count}건 · {mode}",
                 f"예상 입력 토큰 {self.input_tokens:,} · 예상 출력 토큰 {self.output_tokens:,}",
                 f"예상 비용 약 ${self.cost_usd:.4f}",
-                f"최악 비용 ${self.worst_cost_usd:.4f} "
-                f"(캐시 없음 · 출력 {MAX_OUTPUT_TOKENS:,}토큰 · 상한 비교는 이 값)"]
+                (f"최악 비용 ${self.worst_cost_usd:.4f} "
+                 f"(캐시 없음 · 출력 {MAX_OUTPUT_TOKENS:,}토큰 · 상한 비교는 이 값)")]
 
 
 def estimate_run(notices: list[Notice], *, batch: bool) -> Estimate:

@@ -387,7 +387,7 @@ def test_duplicate_batch_submit_is_refused_until_collected(conn, database_url, m
 def test_batch_state_stores_content_hashes_and_collected_flag(conn, database_url, monkeypatch,
                                                               capsys, tmp_path):
     ids = [add_notice(conn, i) for i in (1, 2)]
-    code, out = run_cli(["--batch", "--yes"], monkeypatch, database_url, capsys, tmp_path)
+    code, _ = run_cli(["--batch", "--yes"], monkeypatch, database_url, capsys, tmp_path)
     assert code == 0
     state = next(json.loads(p.read_text()) for p in (tmp_path / "data/llm-batches").glob("*.json")
                  if not p.name.endswith(".mock.json"))
