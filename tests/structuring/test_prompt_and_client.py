@@ -6,12 +6,12 @@ from types import SimpleNamespace as NS
 from helpers import sample_notice
 from jsonschema import Draft202012Validator
 
-from sejong_pipeline.structuring.cost import OUTPUT_TOKENS_PER_NOTICE
 from sejong_pipeline.schema.departments import load_departments
 from sejong_pipeline.schema.validate import validate
 from sejong_pipeline.structuring import MODEL
 from sejong_pipeline.structuring.anthropic_client import AnthropicClient, build_params
 from sejong_pipeline.structuring.cost import (
+    OUTPUT_TOKENS_PER_NOTICE,
     estimate_run,
     estimate_tokens,
     usage_cost,
