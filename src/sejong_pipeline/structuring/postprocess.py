@@ -1,0 +1,189 @@
+"""LLM 출력 후처리 (docs `tech/structuring.md` §4).
+
+1. JSON 파싱, `source`·`schema_version`은 공고 정보로 덮어쓴다 (모델 출력을 믿지 않는다).
+2. 근거 `quote`가 원문(공백 정규화)에 없는 조건·규칙·자가확인, 목록에 없는 학과 코드를 쓴 조건은
+   그 항목을 빼고 `unparsed`(근거 null)로 옮긴다. 일정·유형의 근거가 틀리면 그 항목은 버리고 `unparsed`에 적는다.
+3. 원 스키마 검증(`parse_record`와 같은 검증). 조건·자가확인 하나만 어긋나면 그 항목만 `unparsed`로 옮기고,
+   그 밖의 어긋남이면 레코드 전체가 무효 → `invalid_output`.
+4. `stop_reason`: `refusal` → `refusal`, `max_tokens` → `truncated`.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+from dataclasses import dataclass, field
+
+from sejong_pipeline.schema.departments import load_departments
+from sejong_pipeline.schema.validate import _validator, normalize_ws, parse_record
+from sejong_pipeline.structuring.types import LlmResult, Notice
+
+REASON_INVALID = "invalid_output"
+REASON_REFUSAL = "refusal"
+REASON_TRUNCATED = "truncated"
+REASON_NOT_APPLICATION = "not_application"
+
+
+@dataclass
+class Outcome:
+    ok: bool
+    record: dict | None = None
+    reason: str | None = None  # 실패 사유 (notices.status_reason) 또는 not_application
+    detail: str = ""
+    moved: list[str] = field(default_factory=list)  # unparsed로 옮긴 항목 설명
+    quotes_total: int = 0
+    quotes_failed: int = 0
+
+    @property
+    def hidden(self) -> bool:
+        return self.ok and self.reason == REASON_NOT_APPLICATION
+
+
+def _quote_in(quote, haystack: str) -> bool:
+    return isinstance(quote, str) and normalize_ws(quote) != "" and normalize_ws(quote) in haystack
+
+
+def _evidence_ok(ev, haystack: str) -> bool:
+    return isinstance(ev, dict) and _quote_in(ev.get("quote"), haystack)
+
+
+def _all_quotes(node) -> list:
+    """항목 안의 모든 evidence.quote (AnyOf 안쪽 조건·중복 규칙 포함)."""
+    found = []
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == "evidence" and isinstance(v, dict):
+                found.append(v.get("quote"))
+            else:
+                found += _all_quotes(v)
+    elif isinstance(node, list):
+        for v in node:
+            found += _all_quotes(v)
+    return found
+
+
+def _describe(item: dict, label: str) -> str:
+    body = {k: v for k, v in item.items() if k != "evidence"}
+    return f"{label} (원문 근거 검증 실패, 확인 필요): {json.dumps(body, ensure_ascii=False)}"
+
+
+def _unknown_department(item) -> bool:
+    if not isinstance(item, dict):
+        return False
+    known = load_departments()
+    conds = item.get("any_of")
+    flat = [c for g in conds for c in g] if isinstance(conds, list) and all(
+        isinstance(g, list) for g in conds) else [item]
+    return any(isinstance(c, dict) and c.get("type") == "department"
+               and any(code not in known for code in c.get("include", []))
+               for c in flat)
+
+
+def _count_quotes(doc: dict) -> int:
+    return len([q for q in _all_quotes(doc) if q is not None])
+
+
+def sanitize(doc: dict, haystack: str) -> tuple[dict, list[str], int, int]:
+    """근거·학과 코드 검사. `(문서, 옮긴 항목 설명, quote 총수, 실패 수)`."""
+    doc = copy.deepcopy(doc)
+    moved: list[str] = []
+    if not isinstance(doc.get("unparsed"), list):
+        doc["unparsed"] = []
+    unparsed = doc["unparsed"]
+    total = _count_quotes(doc)
+    failed = 0
+
+    # unparsed 자체: 근거가 틀리면 근거만 비운다 (항목은 유지)
+    for u in unparsed:
+        if (isinstance(u, dict) and isinstance(u.get("evidence"), dict)
+                and not _evidence_ok(u["evidence"], haystack)):
+            u["evidence"] = None
+            failed += 1
+
+    def keep(items, label, own_only=False):
+        nonlocal failed
+        kept = []
+        for it in items if isinstance(items, list) else []:
+            if not isinstance(it, dict):
+                kept.append(it)
+                continue
+            quotes = ([(it.get("evidence") or {}).get("quote")] if own_only
+                      else _all_quotes(it))
+            bad = [q for q in quotes if not _quote_in(q, haystack)]
+            if bad or (label == "조건" and _unknown_department(it)):
+                failed += len(bad)
+                why = "" if bad else " (학과 코드 목록에 없음)"
+                unparsed.append({"text": _describe(it, label) + why, "evidence": None})
+                moved.append(f"{label}:{it.get('type', 'any_of')}")
+            else:
+                kept.append(it)
+        return kept
+
+    if isinstance(doc.get("conditions"), list):
+        doc["conditions"] = keep(doc["conditions"], "조건")
+    if isinstance(doc.get("self_checks"), list):
+        doc["self_checks"] = keep(doc["self_checks"], "자가확인")
+    # 유형 안의 중복 규칙은 규칙 단위로 먼저 옮기고, 유형은 자기 근거만 본다
+    for tr in doc.get("tracks", []) if isinstance(doc.get("tracks"), list) else []:
+        if isinstance(tr, dict) and isinstance(tr.get("duplicate_rules"), list):
+            tr["duplicate_rules"] = keep(tr["duplicate_rules"], "중복규칙")
+    for key, label in (("schedule", "일정"), ("tracks", "유형")):
+        if isinstance(doc.get(key), list):
+            doc[key] = keep(doc[key], label, own_only=True)
+    return doc, moved, total, failed
+
+
+def _fix_by_schema(doc: dict, moved: list[str]) -> tuple[dict, list[str]]:
+    """조건·자가확인 단위 스키마 위반은 그 항목만 `unparsed`로 옮기고, 남은 오류 목록을 돌려준다."""
+    errors = list(_validator("eligibility").iter_errors(doc))
+    bad: dict[str, set[int]] = {"conditions": set(), "self_checks": set()}
+    for e in errors:
+        path = list(e.path)
+        if len(path) >= 2 and path[0] in bad and isinstance(path[1], int):
+            bad[path[0]].add(path[1])
+    if any(bad.values()):
+        doc = copy.deepcopy(doc)
+        for key, label in (("conditions", "조건"), ("self_checks", "자가확인")):
+            items = doc[key]
+            keep = []
+            for i, it in enumerate(items):
+                if i in bad[key]:
+                    doc.setdefault("unparsed", []).append(
+                        {"text": _describe(it, label).replace("원문 근거 검증 실패", "스키마 검증 실패")
+                         if isinstance(it, dict) else f"{label} (스키마 검증 실패)", "evidence": None})
+                    moved.append(f"{label}:스키마")
+                else:
+                    keep.append(it)
+            doc[key] = keep
+    return doc, moved
+
+
+def process(notice: Notice, result: LlmResult, haystack: str) -> Outcome:
+    """LLM 결과 → 저장할 레코드 또는 실패 사유. `haystack`은 공백 정규화한 원문."""
+    if result.stop_reason == "refusal":
+        return Outcome(False, reason=REASON_REFUSAL, detail="모델이 응답을 거절함")
+    if result.stop_reason == "max_tokens":
+        return Outcome(False, reason=REASON_TRUNCATED, detail="출력이 max_tokens에서 잘림")
+    if not result.record_json:
+        return Outcome(False, reason=REASON_INVALID, detail="빈 출력")
+    try:
+        doc = json.loads(result.record_json)
+    except json.JSONDecodeError as e:
+        return Outcome(False, reason=REASON_INVALID, detail=f"JSON 파싱 실패: {e}")
+    if not isinstance(doc, dict):
+        return Outcome(False, reason=REASON_INVALID, detail="최상위가 객체가 아님")
+
+    doc["schema_version"] = "1"
+    doc["source"] = {"type": notice.record_source_type, "source_id": notice.source_id,
+                     **({"url": notice.url} if notice.url and notice.url.startswith("http") else {})}
+    doc, moved, total, failed = sanitize(doc, haystack)
+    doc, moved = _fix_by_schema(doc, moved)
+    try:
+        parse_record(doc)
+    except ValueError as e:
+        return Outcome(False, reason=REASON_INVALID, detail=str(e)[:500], moved=moved,
+                       quotes_total=total, quotes_failed=failed)
+    if doc.get("notice_type") != "application":
+        return Outcome(True, doc, REASON_NOT_APPLICATION, "LLM이 신청 공고가 아니라고 분류", moved,
+                       total, failed)
+    return Outcome(True, doc, moved=moved, quotes_total=total, quotes_failed=failed)

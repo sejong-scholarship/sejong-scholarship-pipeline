@@ -1,0 +1,171 @@
+"""프롬프트·실제 클라이언트(가짜 SDK)·가짜 클라이언트·비용 추정."""
+
+import json
+from types import SimpleNamespace as NS
+
+from helpers import sample_notice
+
+from sejong_pipeline.schema.departments import load_departments
+from sejong_pipeline.schema.validate import validate
+from sejong_pipeline.structuring import MODEL
+from sejong_pipeline.structuring.anthropic_client import AnthropicClient, build_params
+from sejong_pipeline.structuring.cost import (
+    estimate_run,
+    estimate_tokens,
+    usage_cost,
+)
+from sejong_pipeline.structuring.mock import MockClient, build_record
+from sejong_pipeline.structuring.prompt import (
+    _EXAMPLE,
+    build_system_prompt,
+    build_user_message,
+    system_blocks,
+)
+from sejong_pipeline.structuring.types import LlmUsage
+
+
+def test_system_prompt_is_fixed_and_cached():
+    assert build_system_prompt() == build_system_prompt()
+    blocks = system_blocks()
+    assert len(blocks) == 1 and blocks[0]["cache_control"] == {"type": "ephemeral"}
+    # 공고마다 달라지는 내용이 시스템 지시문에 섞이지 않는다
+    n1, n2 = sample_notice("a"), sample_notice("b", title="전혀 다른 제목", body_text="다른 본문")
+    assert "전혀 다른 제목" not in build_system_prompt() and n1.title not in build_system_prompt()
+    assert build_user_message(n1) != build_user_message(n2)
+
+
+def test_system_prompt_content():
+    p = build_system_prompt()
+    for must in ("self_checks", "unparsed", "target_term", "final_year", "five_year", "any_of",
+                 "한 글자도", "evidence.quote"):
+        assert must in p
+    for code, dep in load_departments().items():
+        assert f"{code}: {dep.name}" in p  # 코드·이름만 (별칭·단과대 등은 넣지 않는다)
+    assert "aliases" not in p and "program_years" not in p
+    assert validate("eligibility", _EXAMPLE) == []
+
+
+def test_user_message_has_notice_parts():
+    n = sample_notice()
+    msg = build_user_message(n)
+    for part in (n.title, n.body_text, "2027-01-20", "sejong_board", n.source_id):
+        assert part in msg
+    kosaf = sample_notice(source="kosaf_api")
+    assert "kosaf_csv" in build_user_message(kosaf)
+
+
+class FakeMessages:
+    def __init__(self):
+        self.created = []
+        self.batches = FakeBatches()
+
+    def create(self, **kw):
+        self.created.append(kw)
+        usage = NS(input_tokens=100, output_tokens=50, cache_read_input_tokens=1000,
+                   cache_creation_input_tokens=0)
+        return NS(content=[NS(type="text", text='{"a": 1}')], stop_reason="end_turn", usage=usage)
+
+
+class FakeBatches:
+    def __init__(self):
+        self.requests = None
+
+    def create(self, requests):
+        self.requests = requests
+        return NS(id="msgbatch_x")
+
+    def retrieve(self, bid):
+        return NS(processing_status="ended")
+
+    def results(self, bid):
+        ok = NS(type="succeeded", message=NS(
+            content=[NS(type="text", text="{}")], stop_reason="end_turn",
+            usage=NS(input_tokens=1, output_tokens=2, cache_read_input_tokens=None,
+                     cache_creation_input_tokens=None)))
+        return [NS(custom_id="n1", result=ok), NS(custom_id="n2", result=NS(type="expired"))]
+
+
+def test_anthropic_client_request_shape():
+    sdk = NS(messages=FakeMessages())
+    client = AnthropicClient(sdk=sdk)
+    res = client.structure(sample_notice())
+    kw = sdk.messages.created[0]
+    assert kw["model"] == "claude-haiku-5-5" == MODEL
+    assert not ({"temperature", "top_p", "top_k"} & set(kw))
+    assert kw["output_config"]["effort"] == "low"
+    fmt = kw["output_config"]["format"]
+    assert fmt["type"] == "json_schema" and "$defs" in fmt["schema"]
+    assert kw["system"][0]["cache_control"] == {"type": "ephemeral"}
+    assert kw["messages"][0]["role"] == "user"
+    assert res.usage == LlmUsage(100, 50, 1000, 0) and res.stop_reason == "end_turn"
+    assert json.loads(res.record_json) == {"a": 1}
+
+
+def test_anthropic_client_refusal_and_batches():
+    sdk = NS(messages=FakeMessages())
+    client = AnthropicClient(sdk=sdk)
+    refusal = NS(content=[], stop_reason="refusal",
+                 usage=NS(input_tokens=5, output_tokens=0, cache_read_input_tokens=0,
+                          cache_creation_input_tokens=0))
+    sdk.messages.create = lambda **kw: refusal
+    r = client.structure(sample_notice())
+    assert r.stop_reason == "refusal" and r.record_json is None
+
+    bid = client.submit_batch([sample_notice("n1"), sample_notice("n2")])
+    assert bid == "msgbatch_x"
+    reqs = sdk.messages.batches.requests
+    assert [x["custom_id"] for x in reqs] == ["n1", "n2"]
+    assert reqs[0]["params"]["model"] == "claude-haiku-5-5"
+    assert client.batch_status(bid) == "ended"
+    results = client.batch_results(bid)
+    assert results["n1"].usage == LlmUsage(1, 2, 0, 0)
+    assert results["n2"].stop_reason == "batch_expired" and results["n2"].record_json is None
+
+
+def test_build_params_is_json_serializable():
+    json.dumps(build_params(sample_notice()))
+
+
+def test_mock_record_is_valid_and_deterministic():
+    n = sample_notice()
+    rec = build_record(n)
+    assert validate("eligibility", rec) == []
+    assert rec == build_record(n)
+    types = {c["type"] for c in rec["conditions"]}
+    assert {"grade_level", "gpa", "enrollment"} <= types
+    assert rec["schedule"][0]["end"] == "2027-02-10"
+    assert rec["target_term"] == {"year": 2027, "semester": 1}
+
+
+def test_mock_scenarios():
+    c = MockClient({"r": "refusal", "t": "truncated", "j": "invalid_json"})
+    assert c.structure(sample_notice("r")).stop_reason == "refusal"
+    assert c.structure(sample_notice("t")).stop_reason == "max_tokens"
+    with __import__("pytest").raises(json.JSONDecodeError):
+        json.loads(c.structure(sample_notice("j")).record_json)
+    assert c.calls == ["r", "t", "j"]
+
+
+def test_mock_batch_roundtrip_via_state_dir(tmp_path):
+    a = MockClient(state_dir=tmp_path)
+    bid = a.submit_batch([sample_notice("x"), sample_notice("y")])
+    assert a.batch_status(bid) == "ended"
+    b = MockClient(state_dir=tmp_path)  # 다른 프로세스를 흉내
+    assert set(b.batch_results(bid)) == {"x", "y"}
+
+
+def test_cost_formula():
+    one_m = LlmUsage(input=1_000_000, output=1_000_000, cache_read=1_000_000, cache_write=0)
+    assert abs(usage_cost(one_m) - (0.10 + 0.50 + 0.01)) < 1e-9
+    assert abs(usage_cost(one_m, batch=True) - (0.10 + 0.50 + 0.01) / 2) < 1e-9
+
+
+def test_estimate_run():
+    assert estimate_run([], batch=False).cost_usd == 0
+    notices = [sample_notice(f"n{i}") for i in range(10)]
+    est = estimate_run(notices, batch=False)
+    batch = estimate_run(notices, batch=True)
+    assert est.count == 10 and est.input_tokens > 10 * 1000 and est.output_tokens == 30000
+    assert abs(batch.cost_usd - est.cost_usd / 2) < 1e-9
+    assert estimate_run(notices * 2, batch=False).cost_usd > est.cost_usd
+    assert estimate_tokens("가나다") == 3 and estimate_tokens("") == 0
