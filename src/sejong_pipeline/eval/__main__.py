@@ -1,0 +1,113 @@
+"""평가 CLI.
+
+    uv run python -m sejong_pipeline.eval score --labels eval/goldset --pred eval/runs/<시각>
+    uv run python -m sejong_pipeline.eval run --goldset eval/goldset --out eval/runs/<시각> --dry-run
+
+`score`는 API를 부르지 않는다. `run`은 `structure`와 같은 안전장치(`--dry-run` · `--yes` · `--max-cost-usd`
+· `--limit`)를 쓰고, `LLM_MOCK=true`면 가짜 응답이다. 실제 실행은 사람이 한다.
+"""
+
+from __future__ import annotations
+
+import argparse
+import pathlib
+import sys
+from datetime import datetime
+
+from sejong_pipeline.eval import run as eval_run
+from sejong_pipeline.eval import score as eval_score
+from sejong_pipeline.structuring import MODEL, runner, usage_log
+from sejong_pipeline.structuring.cost import estimate_run
+from sejong_pipeline.structuring.factory import MissingApiKey, is_mock, make_client
+
+DEFAULT_MAX_COST = 2.0
+
+
+def _parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="python -m sejong_pipeline.eval")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("score", help="라벨과 예측을 비교해 정확도 출력 (API 호출 없음)")
+    s.add_argument("--labels", type=pathlib.Path, required=True, help="라벨 폴더 (예: eval/goldset)")
+    s.add_argument("--pred", type=pathlib.Path, required=True, help="예측 폴더 (eval run의 --out)")
+    s.add_argument("--max-cases", type=int, default=10, help="필드별 틀린 사례 출력 수")
+    r = sub.add_parser("run", help="정답셋 원문을 구조화해 예측 저장")
+    r.add_argument("--goldset", type=pathlib.Path, default=pathlib.Path("eval/goldset"))
+    r.add_argument("--out", type=pathlib.Path, help="기본: eval/runs/<현재 시각>")
+    r.add_argument("--limit", type=int, help="앞에서부터 N건만 (기본: 전부)")
+    r.add_argument("--max-cost-usd", type=float, default=DEFAULT_MAX_COST)
+    r.add_argument("--yes", action="store_true")
+    r.add_argument("--dry-run", action="store_true")
+    r.add_argument("--data-dir", type=pathlib.Path, default=pathlib.Path("data"))
+    r.add_argument("--env-file", type=pathlib.Path, default=pathlib.Path(".env"))
+    return p
+
+
+def cmd_score(args) -> int:
+    if not args.labels.is_dir() or not args.pred.is_dir():
+        print("--labels와 --pred는 폴더여야 한다", file=sys.stderr)
+        return 2
+    report = eval_score.score(args.labels, args.pred)
+    if report.labels == 0:
+        print(f"라벨(JSON)이 없다: {args.labels} — 라벨은 사람이 `<source_id>.json`으로 단다 "
+              "(eval/goldset/README.md)", file=sys.stderr)
+        return 2
+    print(eval_score.format_report(report, max_cases=args.max_cases))
+    return 0
+
+
+def cmd_run(args) -> int:
+    notices = eval_run.load_goldset(args.goldset)
+    if args.limit:
+        notices = notices[: args.limit]
+    if not notices:
+        print(f"원문(.txt)이 없다: {args.goldset}", file=sys.stderr)
+        return 2
+    mock = is_mock(args.env_file)
+    est = estimate_run(notices, batch=False)
+    cost = 0.0 if mock else est.cost_usd
+    print(f"모델 {MODEL} · {'LLM_MOCK (가짜 응답, 비용 0)' if mock else '실제 API'}")
+    print("--- 실행 전 추정 (로컬 계산, API 호출 없음) ---")
+    for line in est.lines():
+        print("  " + line)
+    print(f"  1회 상한 ${args.max_cost_usd:g}")
+    if args.dry_run:
+        print("--dry-run: 여기까지.")
+        return 0
+    if cost > args.max_cost_usd:
+        print(f"예상 비용 ${cost:.4f}가 상한 ${args.max_cost_usd:g}를 넘는다 — 거부", file=sys.stderr)
+        return 3
+    if not args.yes:
+        print("실행하려면 --yes를 붙인다 (지금은 아무것도 호출하지 않았다).")
+        return 1
+    try:
+        client, _ = make_client(args.env_file, args.data_dir / "llm-batches")
+    except MissingApiKey as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    out = args.out or pathlib.Path("eval/runs") / datetime.now().strftime("%Y%m%d-%H%M%S")
+    sink = eval_run.FileSink(out)
+    usage_path = args.data_dir / "llm-usage.jsonl"
+    try:
+        summary = runner.run_sync(notices, client, sink, mock=mock, usage_path=usage_path,
+                                  progress=print)
+    except KeyboardInterrupt:
+        print("중단 — 지금까지 저장한 예측은 유지된다.")
+        return 130
+    sink.write_run_file(model=client.model, mock=mock, summary=summary)
+    u = summary.usage
+    print(f"예측 저장: {out} · " + " · ".join(f"{k} {n}" for k, n in sorted(summary.counts.items())))
+    print(f"usage: 입력 {u.input:,} · 출력 {u.output:,} · 캐시 읽기 {u.cache_read:,} · "
+          f"비용 ${summary.cost_usd:.4f}")
+    t = usage_log.totals(usage_path)
+    print(f"누적(실제 호출분): {t['calls']}건 · ${t['cost_usd']:.4f}")
+    print(f"채점: uv run python -m sejong_pipeline.eval score --labels {args.goldset} --pred {out}")
+    return 1 if summary.aborted else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parser().parse_args(argv)
+    return cmd_score(args) if args.cmd == "score" else cmd_run(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
