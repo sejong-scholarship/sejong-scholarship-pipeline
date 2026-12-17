@@ -4,6 +4,15 @@
 
 설계 문서는 [sejong-scholarship-docs](https://github.com/sejong-scholarship/sejong-scholarship-docs)를 참고한다.
 
+## 시작하기
+
+```bash
+uv sync
+uv run pytest
+```
+
+자격요건 스키마 원본은 `schema/eligibility.v1.schema.json`, 설계는 docs `tech/eligibility-schema-v1.md`.
+
 ## 브랜치
 
 - `main`: 배포 기준
