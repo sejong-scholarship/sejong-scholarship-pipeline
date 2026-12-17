@@ -10,6 +10,10 @@
 - `fixtures/judgment/*.json`은 BE 매칭 엔진·FR 클라이언트 판정이 같이 쓰는 테스트 입력이다. 기대값을 바꾸면 spec 근거를 PR에 적는다.
 - `data/departments.json`의 학과 코드는 라벨·LLM 출력이 공유한다. 코드를 바꾸거나 지우지 않는다 (추가·별칭만).
 - 수집기: 출처별 요청 간격 강제(세종대 10초), 첨부파일 스위치 기본 꺼짐(ADR-009), 원본 HTML·CSV 캐시는 커밋하지 않는다.
+  - 수집 CLI(`python -m sejong_pipeline.collect`)는 **사람이 실행한다.** 에이전트는 실행하지 않는다 (`--help`만 가능). 명령·예상 소요는 README "공고 수집".
+  - 수집기 테스트는 `tests/fixtures/sejong_board/`의 최소 HTML과 `httpx.MockTransport`만 쓴다. 실제 네트워크 요청은 conftest가 막는다.
+  - 첨부 스위치(`SEJONG_ATTACHMENTS_ENABLED`, `--attachments`)는 학교 허가 전 운영 금지, 로컬 개발은 지도교수 승인 범위. 첨부 요청은 세종대 호스트만.
+  - `.env`는 읽거나 출력하지 않는다 (공공데이터포털 키 등). 키 이름은 `.env.example`에.
 - LLM 호출은 공고당 1회. 테스트·CI는 `LLM_MOCK=true`로 외부 API를 부르지 않는다.
 - `eval/goldset/`의 라벨(JSON)은 사람이 직접 단다. 에이전트가 라벨을 만들거나 고치지 않는다 (정확도 평가 기준).
 
@@ -20,4 +24,5 @@
 | 설치 | `uv sync` |
 | 테스트 · 린트 | `uv run pytest` · `uv run ruff check .` |
 | 모델 재생성 | `bash scripts/gen_models.sh` |
+| 수집 (사람만) | `uv run python -m sejong_pipeline.collect sejong-board --max-pages 1 --only-new` |
 | 검증 | `uv run python -m sejong_pipeline.schema.validate --kind eligibility <파일·폴더>` |
