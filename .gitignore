@@ -10,3 +10,5 @@ build/
 .env.*
 .DS_Store
 .cache/
+!.env.example
+data/raw/
