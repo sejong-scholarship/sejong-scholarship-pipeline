@@ -98,6 +98,14 @@ def _no_real_network(monkeypatch):
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", refuse)
 
 
+@pytest.fixture(autouse=True)
+def _isolated_cwd(tmp_path, monkeypatch):
+    """CLI가 `.env`·`DATABASE_URL`로 개발 DB에 쓰지 않도록: 빈 폴더에서 실행하고 환경변수를 지운다."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("DATA_GO_KR_SERVICE_KEY", raising=False)
+
+
 @pytest.fixture
 def fake_sejong() -> FakeSejong:
     return FakeSejong()

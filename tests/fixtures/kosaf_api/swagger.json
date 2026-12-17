@@ -1,0 +1,66 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "version": "1",
+    "title": "한국장학재단_학자금지원정보",
+    "description": ""
+  },
+  "host": "api.odcloud.kr",
+  "basePath": "/api",
+  "schemes": [
+    "https",
+    "http"
+  ],
+  "paths": {
+    "/15028252/v1/uddi:5f7d9941-264f-4e3b-be06-94e9e863a54e": {
+      "get": {
+        "tags": [
+          "API 목록"
+        ],
+        "summary": "한국장학재단_학자금지원정보(대학생)_20261110",
+        "operationId": "getuddi:5f7d9941-264f-4e3b-be06-94e9e863a54e"
+      }
+    },
+    "/15028252/v1/uddi:d25e6d10-d504-4ed3-b427-b0825ae8710d_202003201526": {
+      "get": {
+        "tags": [
+          "API 목록"
+        ],
+        "summary": "한국장학재단_학자금지원정보_20210128",
+        "operationId": "getuddi:d25e6d10-d504-4ed3-b427-b0825ae8710d_202003201526"
+      }
+    },
+    "/15028252/v1/uddi:59b83481-4e86-4c82-b260-80d849956763": {
+      "get": {
+        "tags": [
+          "API 목록"
+        ],
+        "summary": "한국장학재단_학자금지원정보_10/12/2021",
+        "operationId": "getuddi:59b83481-4e86-4c82-b260-80d849956763"
+      }
+    },
+    "/15028252/v1/uddi:146a2f2a-3571-4768-9113-8dd47d67338b": {
+      "get": {
+        "tags": [
+          "API 목록"
+        ],
+        "summary": "한국장학재단_학자금지원정보(대학생)_20261014",
+        "operationId": "getuddi:146a2f2a-3571-4768-9113-8dd47d67338b"
+      }
+    },
+    "/15028252/v1/uddi:8678d609-2cc1-4c28-bf49-f5f77a43a2f2": {
+      "get": {
+        "tags": [
+          "API 목록"
+        ],
+        "summary": "한국장학재단_학자금지원정보(대학생)_20260910",
+        "operationId": "getuddi:8678d609-2cc1-4c28-bf49-f5f77a43a2f2"
+      }
+    },
+    "/15028252/v1/uddi:00000000-0000-0000-0000-000000000000": {
+      "get": {
+        "summary": "날짜 없는 요약"
+      }
+    }
+  }
+}

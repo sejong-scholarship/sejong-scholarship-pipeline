@@ -27,6 +27,10 @@ from psycopg.conninfo import conninfo_to_dict
 
 from sejong_pipeline.collect import ATTACHMENTS_ENV, DEFAULT_DATA_DIR, env_flag
 from sejong_pipeline.collect.__main__ import read_env_value
+from sejong_pipeline.sources.kosaf_api import KEY_ENV
+from sejong_pipeline.store import NoticeStore
+from sejong_pipeline.store_db import DbNoticeStore
+from sejong_pipeline.store_db import tables_ready as tables_ready_notices
 from sejong_pipeline.worker.db import claim_next_run, reap_stale_runs, tables_ready
 from sejong_pipeline.worker.run import execute_run
 from sejong_pipeline.worker.schedule import enqueue_due_schedules
@@ -75,8 +79,10 @@ class Worker:
                  env: dict[str, str], stop: Callable[[], bool],
                  now: Callable[[], datetime] = lambda: datetime.now(UTC),
                  clock: Callable[[], float] = time.monotonic,
-                 schedule_interval: float = SCHEDULE_INTERVAL):
+                 schedule_interval: float = SCHEDULE_INTERVAL,
+                 store: NoticeStore | None = None):
         self.conn, self.wid, self.data_dir, self.env = conn, wid, data_dir, env
+        self.store = store
         self.stop, self.now, self.clock = stop, now, clock
         self.schedule_interval = schedule_interval
         self._last_maintain: float | None = None
@@ -106,7 +112,8 @@ class Worker:
         print(f"실행 시작: {run.id} ({run.source}, {run.trigger}{who}) 옵션 {run.options}",
               flush=True)
         status = execute_run(self.conn, run, worker_id=self.wid, data_dir=self.data_dir,
-                             env=self.env, stop_requested=self.stop, on_tick=self.maintain)
+                             env=self.env, stop_requested=self.stop, on_tick=self.maintain,
+                             store=self.store)
         print(f"실행 끝: {run.id} → {status}", flush=True)
         return True
 
@@ -131,6 +138,8 @@ def main(argv: list[str] | None = None) -> int:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--poll", type=float, default=5.0, help="대기열 확인 간격(초), 기본 5")
     p.add_argument("--once", action="store_true", help="대기열 1건만 처리하고 종료")
+    p.add_argument("--store", choices=("file", "db"), default="db",
+                   help="수집 결과 저장소 (기본 db: 같은 DATABASE_URL의 notices)")
     p.add_argument("--data-dir", type=pathlib.Path, default=DEFAULT_DATA_DIR)
     p.add_argument("--env-file", type=pathlib.Path, default=pathlib.Path(".env"))
     args = p.parse_args(argv)
@@ -138,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # .env에서는 필요한 키 한 줄씩만 읽는다 (다른 값은 읽어 두지도 출력하지도 않는다)
     env: dict[str, str] = {}
-    for key in (DB_ENV, ATTACHMENTS_ENV):
+    for key in (DB_ENV, ATTACHMENTS_ENV, KEY_ENV):
         value = os.environ.get(key)
         if value is None:
             value = read_env_value(args.env_file, key)
@@ -157,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"첨부파일 수집 스위치({ATTACHMENTS_ENV}): {'켜짐' if attachments else '꺼짐'}"
           + (" — 요청에 attachments=true일 때만 받는다 (ADR-009: 학교 허가 전 운영 금지)"
              if attachments else " — 요청에 attachments=true가 있어도 받지 않는다"))
-    print(f"원문 저장: {args.data_dir} · 대기열 확인 {args.poll:g}초마다 · 자동 실행 시각 확인 "
+    print(f"원문 저장: {'DB notices' if args.store == 'db' else args.data_dir} · 대기열 확인 {args.poll:g}초마다 · 자동 실행 시각 확인 "
           f"{SCHEDULE_INTERVAL:.0f}초마다")
     print("세종대 요청은 이 PC에서 나간다 (요청 간격 10초 이상). Ctrl+C로 종료.", flush=True)
 
@@ -174,7 +183,14 @@ def main(argv: list[str] | None = None) -> int:
                 print("collection_runs·collection_schedules 테이블이 없다 — BE 마이그레이션을 "
                       "먼저 적용한다 (ADR-004)", file=sys.stderr)
                 return 2
-            Worker(conn, wid=wid, data_dir=args.data_dir, env=env, stop=stop).loop(
+            store = None
+            if args.store == "db":
+                if not tables_ready_notices(conn):
+                    print("notices·scholarship_records 테이블이 없다 — BE 마이그레이션을 "
+                          "먼저 적용한다 (ADR-004)", file=sys.stderr)
+                    return 2
+                store = DbNoticeStore(conn)
+            Worker(conn, wid=wid, data_dir=args.data_dir, env=env, stop=stop, store=store).loop(
                 poll=args.poll, once=args.once)
     except KeyboardInterrupt:
         print("즉시 중단", flush=True)

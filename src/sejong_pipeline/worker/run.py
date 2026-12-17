@@ -1,5 +1,6 @@
 """가져간 실행 1건을 `run_collection()`으로 돌리고 진행·결과를 `collection_runs`에 기록한다.
 
+- 저장소: `store`(워커가 켠 DB 저장소)가 있으면 수집 결과를 거기에, 없으면 파일 저장소에 쓴다.
 - 옵션: 행의 `options`(camelCase) → `CollectOptions`. 첨부는 요청(`attachments`) AND 워커 환경
   `SEJONG_ATTACHMENTS_ENABLED` 둘 다 참일 때만 (ADR-009).
 - 진행: 수집기 이벤트마다 `progress`를 고치되 DB 쓰기는 최소 2초 간격으로 묶는다. heartbeat는
@@ -30,6 +31,8 @@ from sejong_pipeline.collect import (
     env_flag,
     run_collection,
 )
+from sejong_pipeline.sources.kosaf_api import KEY_ENV
+from sejong_pipeline.store import NoticeStore
 from sejong_pipeline.worker.db import Run, finish_run, read_cancel, write_progress
 
 PROGRESS_MIN_INTERVAL = 2.0
@@ -55,7 +58,8 @@ def one_line(text: str, limit: int = 500) -> str:
 
 def to_collect_options(options: Mapping, *, env: Mapping[str, str],
                        data_dir: pathlib.Path = DEFAULT_DATA_DIR,
-                       should_cancel: Callable[[], bool] | None = None) -> CollectOptions:
+                       should_cancel: Callable[[], bool] | None = None,
+                       store: NoticeStore | None = None) -> CollectOptions:
     """`{maxPages?, since?, onlyNew?, attachments?}` → `CollectOptions`. 형식이 틀리면 ValueError."""
     max_pages = options.get("maxPages")
     if max_pages is not None and (type(max_pages) is not int or max_pages < 1):
@@ -77,7 +81,8 @@ def to_collect_options(options: Mapping, *, env: Mapping[str, str],
     return CollectOptions(
         since=since, max_pages=max_pages, only_new=options.get("onlyNew") is True,
         attachments_enabled=requested and env_flag(env.get(ATTACHMENTS_ENV)),
-        should_cancel=should_cancel, data_dir=pathlib.Path(data_dir),
+        should_cancel=should_cancel, data_dir=pathlib.Path(data_dir), store=store,
+        service_key=env.get(KEY_ENV) or None,
     )
 
 
@@ -170,6 +175,7 @@ def execute_run(conn: psycopg.Connection, run: Run, *, worker_id: str,
                 data_dir: pathlib.Path = DEFAULT_DATA_DIR, env: Mapping[str, str] | None = None,
                 clock: Clock = time.monotonic, stop_requested: Callable[[], bool] | None = None,
                 on_tick: Callable[[], None] | None = None,
+                store: NoticeStore | None = None,
                 collect: Callable[..., RunResult] = run_collection) -> str:
     """실행 1건을 끝까지 돌리고 최종 상태를 돌려준다. KeyboardInterrupt는 기록 후 다시 올린다."""
     env = os.environ if env is None else env
@@ -189,7 +195,7 @@ def execute_run(conn: psycopg.Connection, run: Run, *, worker_id: str,
         return finish("failed", None, f"알 수 없는 출처: {run.source}")
     try:
         options = to_collect_options(run.options, env=env, data_dir=data_dir,
-                                     should_cancel=should_cancel)
+                                     should_cancel=should_cancel, store=store)
     except ValueError as e:
         return finish("failed", None, one_line(f"옵션 오류: {e}"))
 

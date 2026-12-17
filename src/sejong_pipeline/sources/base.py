@@ -74,12 +74,25 @@ class RawNotice:
     attachments: list[Attachment] = field(default_factory=list)
     fetched_at: datetime | None = None
     content_hash: str = ""
+    # 출처가 직접 정하는 분류. 없으면(None) 제목 규칙(classify)으로 정한다.
+    notice_type: NoticeType | None = None
+    # 저장은 하되 학생에게 보이지 않게 둘 사유 (예: 'not_target'). 저장소가 status=hidden으로 옮긴다.
+    hidden_reason: str | None = None
 
     def __post_init__(self) -> None:
         self.refresh_hash()
 
     def refresh_hash(self) -> None:
         self.content_hash = compute_content_hash(self.title, self.body_text, self.attachments)
+
+    def strip_nul(self) -> None:
+        """PostgreSQL text는 NUL(`\\x00`)을 못 담는다 — 제목·본문·첨부 텍스트에서 지우고 해시를 갱신."""
+        clean = lambda v: v.replace("\x00", "") if isinstance(v, str) else v
+        self.title, self.body_text, self.department, self.url = (
+            clean(self.title), clean(self.body_text), clean(self.department), clean(self.url))
+        for a in self.attachments:
+            a.name, a.url, a.text = clean(a.name), clean(a.url), clean(a.text)
+        self.refresh_hash()
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -96,8 +109,13 @@ class RawNotice:
             body_text=d["body_text"],
             attachments=[Attachment(**a) for a in d.get("attachments", [])],
             fetched_at=datetime.fromisoformat(d["fetched_at"]) if d.get("fetched_at") else None,
+            notice_type=d.get("notice_type"), hidden_reason=d.get("hidden_reason"),
         )
         return n
+
+
+class SourceError(Exception):
+    """출처 설정·응답 문제 (인증키 없음·거부, 응답 형식 오류 등). 메시지에는 비밀값을 넣지 않는다."""
 
 
 class Source(Protocol):
