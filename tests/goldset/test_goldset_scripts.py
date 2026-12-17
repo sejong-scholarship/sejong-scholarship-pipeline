@@ -95,6 +95,14 @@ def test_sample_is_deterministic():
     assert len(set(a)) == 10
 
 
+def test_sample_more_excludes_existing_and_is_deterministic():
+    rows = [_row(번호=str(i)) for i in range(1, 101)]
+    first = {r["번호"] for r in kosaf.sample_rows(rows, 10, 7)}
+    more = [r["번호"] for r in kosaf.sample_more(rows, first, 10, 7)]
+    assert len(set(more)) == 10 and not (set(more) & first)
+    assert more == [r["번호"] for r in kosaf.sample_more(list(reversed(rows)), first, 10, 7)]
+
+
 def test_row_to_text_and_category():
     text = kosaf.row_to_text(_row(상품명="줄\n바꿈"))
     assert "상품명: 줄 바꿈\n" in text

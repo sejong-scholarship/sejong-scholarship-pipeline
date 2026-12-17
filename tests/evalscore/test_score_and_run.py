@@ -174,7 +174,7 @@ def run_args(tmp_path, *extra):
 def test_run_dry_run_and_gates(tmp_path, capsys):
     assert cli.main(run_args(tmp_path, "--dry-run")) == 0
     out = capsys.readouterr().out
-    assert "대상 50건" in out and "예상 비용" in out
+    assert "대상 75건" in out and "예상 비용" in out
     assert not (tmp_path / "out").exists()
     assert cli.main(run_args(tmp_path)) == 1  # --yes 없음
     assert not (tmp_path / "out").exists()

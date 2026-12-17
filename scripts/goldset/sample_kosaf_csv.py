@@ -8,6 +8,8 @@
     uv run python scripts/goldset/sample_kosaf_csv.py download
     # 2. 4년제 대학생 대상 장학금 행에서 25건 → eval/goldset/kosaf_csv/<번호>.txt + manifest
     uv run python scripts/goldset/sample_kosaf_csv.py sample --csv .cache/goldset/kosaf_csv/<파일>.csv
+    # 3. 25건 더 (이미 뽑힌 행은 빼고 같은 시드로, 기존 .txt·manifest 행은 그대로) → 총 50건
+    uv run python scripts/goldset/sample_kosaf_csv.py sample --csv <파일>.csv --extend
 """
 
 import argparse
@@ -20,7 +22,7 @@ import random
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from manifest import write_manifest_rows
+from manifest import read_manifest_rows, write_manifest_rows
 from polite import PoliteFetcher
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -69,6 +71,14 @@ def sample_rows(rows: list[dict], k: int = SAMPLE_SIZE, seed: int = SEED) -> lis
     return sorted(random.Random(seed).sample(ordered, k), key=lambda r: int(r["번호"]))
 
 
+def sample_more(rows: list[dict], existing_ids: set[str], k: int = SAMPLE_SIZE,
+                seed: int = SEED) -> list[dict]:
+    """이미 뽑힌 행(`existing_ids`, 번호)을 뺀 나머지에서 같은 시드로 k건 더 뽑는다."""
+    ordered = sorted((r for r in eligible_rows(rows) if r["번호"] not in existing_ids),
+                     key=lambda r: int(r["번호"]))
+    return sorted(random.Random(seed).sample(ordered, k), key=lambda r: int(r["번호"]))
+
+
 def row_to_text(row: dict) -> str:
     """행 → `컬럼명: 값` 줄. 값 안의 줄바꿈은 공백으로 바꿔 한 줄을 유지한다."""
     return "".join(f"{k}: {' '.join(v.split())}\n" for k, v in row.items())
@@ -102,11 +112,16 @@ def cmd_sample(args) -> None:
     rows = decode_csv(raw)
     four_year = [r for r in rows if is_four_year_undergrad(r)]
     eligible = eligible_rows(rows)
-    picked = sample_rows(rows, args.k, args.seed)
     OUT.mkdir(parents=True, exist_ok=True)
-    for old in OUT.glob("*.txt"):
-        old.unlink()
     manifest_rows = []
+    if args.extend:  # 기존 원문·manifest 행을 지우지 않고 새 행만 더한다
+        existing = {p.stem for p in OUT.glob("*.txt")}
+        picked = sample_more(rows, existing, args.k, args.seed)
+        manifest_rows = read_manifest_rows("kosaf_csv")
+    else:
+        picked = sample_rows(rows, args.k, args.seed)
+        for old in OUT.glob("*.txt"):
+            old.unlink()
     for r in picked:
         no = r["번호"]
         (OUT / f"{no}.txt").write_text(row_to_text(r), encoding="utf-8")
@@ -130,6 +145,8 @@ def main(argv=None) -> int:
     ps.add_argument("--csv", required=True)
     ps.add_argument("--k", type=int, default=SAMPLE_SIZE)
     ps.add_argument("--seed", type=int, default=SEED)
+    ps.add_argument("--extend", action="store_true",
+                    help="이미 뽑은 행을 빼고 같은 시드로 k건 더 (기존 파일 유지)")
     args = p.parse_args(argv)
     cmd_download(args) if args.cmd == "download" else cmd_sample(args)
     return 0

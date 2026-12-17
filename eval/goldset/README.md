@@ -6,7 +6,7 @@ LLM 자격요건 추출 정확도를 재는 기준. 라벨링 기준은 docs `pr
 eval/goldset/
 ├─ manifest.csv                  원문 목록 (출처, source_id, 제목, URL/행번호, 게시일, 구분 추정, 선택 이유)
 ├─ sejong_board/<articleNo>.txt  세종대 장학 게시판 본문 (25건)
-├─ kosaf_csv/<번호>.txt          한국장학재단 학자금지원정보 CSV 행 (25건)
+├─ kosaf_csv/<번호>.txt          한국장학재단 학자금지원정보 CSV 행 (50건)
 └─ */<source_id>.json            라벨 (사람이 단다, 아직 없음)
 ```
 
@@ -45,9 +45,9 @@ uv run python -m sejong_pipeline.schema.validate --kind eligibility --check-quot
 - 다운로드일: 2026-12-17
 - SHA256: `a18d91a4dc78817ae0039216fa8101437276e2fe561c28020f8c1deef4fc6ef0`
 - 원본 CSV는 커밋하지 않는다 (`.cache/goldset/kosaf_csv/`, gitignore). 다시 받으려면 `uv run python scripts/goldset/sample_kosaf_csv.py download`. 데이터가 갱신되면 SHA256이 달라지므로 표본도 달라질 수 있다.
-- 표본: `sample_kosaf_csv.py sample --csv <파일>`
+- 표본: `sample_kosaf_csv.py sample --csv <파일>` (처음 25건), `--extend`로 이미 뽑힌 행을 빼고 같은 시드로 25건 추가 (총 50건)
   - 4년제 대학생 대상 = `대학구분`에 "4년제" **그리고** `학년구분`에 학부 학기(대학신입생·대학2학기 … 대학8학기이상)
   - 그중 `상품구분` = 장학금 (학자금 대출 상품 제외)
   - `번호` 순 정렬 후 `random.Random(20261217).sample(…, 25)`
-- 행 수: 전체 1,944행 → 4년제 대학생 대상 1,238행 → 그중 장학금 1,185행 → 표본 25건
+- 행 수: 전체 1,944행 → 4년제 대학생 대상 1,238행 → 그중 장학금 1,185행 → 처음 표본 25건 + 추가 25건 (`--extend`, 2026-12-18)
 - 원문 형식: `컬럼명: 값` 한 줄씩 (값 안 줄바꿈은 공백으로)
