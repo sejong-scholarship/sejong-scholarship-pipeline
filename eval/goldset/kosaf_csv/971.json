@@ -1,0 +1,13 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "971"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "other",
+  "conditions": [],
+  "schedule": [],
+  "none": [],
+  "note": "판단: 대상이 국내대학 신진교수(임용 36개월 이내·임용 예정자)라 학생 대상 아님 → §4-9 표본 규칙대로 notice_type other, 조건·일정 비움 (표본 교체 대상)."
+}

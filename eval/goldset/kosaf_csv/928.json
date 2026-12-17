@@ -1,0 +1,29 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "928"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-02-10",
+      "end": "2026-02-25",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-02-25",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: 소득기준 '가정형편이 어려운 저소득층의 학생'은 구간·중위소득 기준이 없어 income으로 표현 불가 → none."
+}

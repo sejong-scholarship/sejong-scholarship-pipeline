@@ -1,0 +1,58 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "14"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        3,
+        4
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "4년제 대학교 3~4학년 재학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "type": "department",
+      "fields": [
+        "arts_sports"
+      ],
+      "evidence": {
+        "quote": "예체능계열",
+        "source_field": "학과구분"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 7,
+      "evidence": {
+        "quote": "한국장학재단 학자금 지원구간 7구간 이내의 학생",
+        "source_field": "소득기준 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-09-30",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grades"
+  ],
+  "note": "판단: '최근1년 평균성적 B+학점점 이상 (3.5/4.5 이상)'은 두 학기 평균이라 term(prev/prev2/cumulative)으로 표현 불가 → unparsed, 성적 none. 판단: '시각디자인 전공자 및 판화학과 전공'은 세종대 학과 목록에 없음 → 학과구분 계열(arts_sports)만."
+}

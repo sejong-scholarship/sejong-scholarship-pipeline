@@ -1,0 +1,37 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "903"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "min": 2,
+      "evidence": {
+        "quote": "대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상",
+        "source_field": "학년구분"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-02-12",
+      "end": "2026-03-20",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-03-20",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: 학년구분 '대학3학기~대학8학기이상'(신입생·2학기 제외) → completed_semesters min 2. 판단: '직전 2개학기 학점 평균 4.2/4.5이상'은 두 학기 평균 + '취득학점 15학점 이상인 학기' 기준이라 prev/prev2 단일 조건으로 표현 불가, 기초생활수급자 3.0 예외도 overrides 밖 → 성적 전체 unparsed 취급, grades none."
+}

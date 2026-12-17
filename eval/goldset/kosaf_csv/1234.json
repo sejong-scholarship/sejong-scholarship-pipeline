@@ -1,0 +1,39 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1234"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "gpa",
+      "term": "cumulative",
+      "min": 3.8,
+      "scale": 4.5,
+      "evidence": {
+        "quote": "평점 3.8이상",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-01-15",
+      "end": "2026-01-30",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-01-30",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단: '학업성적 우수자(평점 3.8이상/평균 85점 이상)'는 학기·만점 표시가 없어 cumulative·4.5, 괄호 안 '평균 85점'은 같은 기준의 다른 표기로 보고 gpa 3.8 하나만 (애매 — 별개 대안으로 보면 any_of gpa/percentile). 소득 '사회배려(저소득층)'는 기준값 없음 → 소득 none. 학년구분 학부 전체 → 학년 none."
+}

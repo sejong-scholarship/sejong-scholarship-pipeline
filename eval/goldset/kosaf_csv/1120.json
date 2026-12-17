@@ -1,0 +1,29 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1120"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-03-16",
+      "end": "2026-03-20",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-03-20",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: 재학생 '직전년도 30학점 이상 및 평점평균 C(2.0)'은 직전년도 기준이라 표현 불가, 신입생은 고교 내신 기준 → 성적 none. 학년구분 학부 전체 → 학년 none."
+}

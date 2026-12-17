@@ -1,0 +1,61 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "118"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "any_of": [
+        [
+          {
+            "type": "gpa",
+            "term": "prev",
+            "min": 3.0,
+            "scale": 4.5,
+            "evidence": {
+              "quote": "재학생 : 직전학년 중 한 학기 평점 3.0 이상인 자",
+              "source_field": "성적기준 상세내용"
+            }
+          }
+        ],
+        [
+          {
+            "type": "gpa",
+            "term": "prev2",
+            "min": 3.0,
+            "scale": 4.5,
+            "evidence": {
+              "quote": "재학생 : 직전학년 중 한 학기 평점 3.0 이상인 자",
+              "source_field": "성적기준 상세내용"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "재학생 : 직전학년 중 한 학기 평점 3.0 이상인 자",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2024-02-19",
+      "end": "2024-03-04",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2024-03-04",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단: '직전학년 중 한 학기 평점 3.0 이상' → any_of [[gpa prev],[gpa prev2]] (§4-9). 신입생 '성적기준 없음'은 신입생에게 직전 학기 성적이 없을 뿐이라 별도 트랙 any_of로 묶지 않음(애매 — 트랙 규칙을 엄격히 보면 신입생/재학생 any_of가 2단계가 되어 성적 none이 될 수도 있음). 학년구분 학부 전체 → 학년 none."
+}

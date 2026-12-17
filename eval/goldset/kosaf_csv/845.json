@@ -1,0 +1,49 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "845"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "credits",
+      "term": "prev",
+      "min": 10,
+      "scope": "all",
+      "evidence": {
+        "quote": "직전학기 10학점 이상 이수하고",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "type": "gpa",
+      "term": "prev",
+      "min": 2.0,
+      "scale": 4.5,
+      "evidence": {
+        "quote": "성적이 C0학점 이상인 자(4.5만점 2.0이상/4.3만점 2.0이상)",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-09-01",
+      "end": "2026-09-23",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-09-23",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단: 'C0 (4.5만점 2.0/4.3만점 2.0)'은 4.5 기준 값 하나 → gpa prev 2.0. 소득 '국민기초생활대상자/차상위 계층 또는 한부모가족'은 special_status라 소득 none."
+}

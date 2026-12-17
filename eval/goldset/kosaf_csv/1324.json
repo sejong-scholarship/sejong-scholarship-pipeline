@@ -1,0 +1,56 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1324"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "min": 1,
+      "evidence": {
+        "quote": "신입/편입의 경우 당해 학기의 재학생은 신청 불가",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "type": "gpa",
+      "term": "prev",
+      "min": 3.0,
+      "scale": 4.5,
+      "evidence": {
+        "quote": "직전학기 평점 평균이 B학점(또는 100점 만점 기준 80점) 이상",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "type": "credits",
+      "term": "prev",
+      "min": 12,
+      "scope": "all",
+      "evidence": {
+        "quote": "취득학점 직전학기 12학점 이상",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-08-06",
+      "end": "2026-08-26",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-08-26",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "department",
+    "income"
+  ],
+  "note": "판단: 자격제한 '신입/편입의 경우 당해 학기의 재학생은 신청 불가'를 학년 문장으로 보고 completed_semesters min 1. 'B학점(또는 100점 만점 기준 80점)'은 괄호 속 환산값 → §4-9대로 gpa prev 3.0 하나. '경제적으로 특히 어려운 경우 B학점 미만도 지원가능'은 완화 예외라 제외."
+}

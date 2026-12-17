@@ -1,0 +1,56 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1317"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "min": 1,
+      "evidence": {
+        "quote": "2025년도 2학기 현재 2학기 이상 재학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "type": "gpa",
+      "term": "cumulative",
+      "min": 3.0,
+      "scale": 4.5,
+      "evidence": {
+        "quote": "입학 후 전 학년 성적 평균점수가 3.0(B학점)이상",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "type": "gpa",
+      "term": "prev",
+      "min": 3.0,
+      "scale": 4.5,
+      "evidence": {
+        "quote": "장학금 지급개시 직전학기에도 평균점수가 3.0 이상",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-09-03",
+      "end": "2025-09-10",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2025-09-10",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "department",
+    "income"
+  ],
+  "note": "판단: 특정자격 '2025년도 2학기 현재 2학기 이상 재학생'이 학년 문장 → completed_semesters min 1. 성적은 cumulative 3.0 + prev 3.0 (AND). '가급적 상위 10%'는 §4-9 완화·우대라 제외. 소득 '가정형편이 곤란한 학생'은 기준값 없음 → none."
+}

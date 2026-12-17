@@ -1,0 +1,48 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1093"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        2
+      ],
+      "basis": "next_term",
+      "evidence": {
+        "quote": "2학년 진학 예정자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 3,
+      "evidence": {
+        "quote": "소득분위 3분위 이하",
+        "source_field": "소득기준 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-11-10",
+      "end": "2025-11-18",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2025-11-18",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "department",
+    "grades"
+  ],
+  "note": "판단: 특정자격 '2학년 진학 예정자'가 학년 문장이라 그것만 → grade_level [2] next_term, 학년구분(2~3학기)은 무시. 성적 '3.0/4.3'은 4.3 만점만 있어 표현 불가 → 성적 none. '소득분위 3분위 이하' → kosaf_bracket 3, 괄호의 '동급으로 가정형편이 곤란한 자'는 완화 예외라 제외. '2회 연속 직전학기 평점 3.0/4.3 이하'는 유지 기준이라 제외."
+}

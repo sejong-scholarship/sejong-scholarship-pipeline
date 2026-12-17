@@ -1,0 +1,39 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "833"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "gpa",
+      "term": "prev",
+      "min": 3.5,
+      "scale": 4.5,
+      "evidence": {
+        "quote": "재학생 직전학기 학업성적이 평균평점 3.5/4.5 학점 이상인 자",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-10-01",
+      "end": "2026-10-15",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-10-15",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단: '농어촌자녀 신청자는 교과별 학점과 무관함'은 완화 예외라 §4-9대로 달지 않고 기본 조건 gpa prev 3.5만. 학년구분 학부 전체 → 학년 none."
+}

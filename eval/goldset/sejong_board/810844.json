@@ -1,0 +1,54 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810844",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810844"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        2
+      ],
+      "basis": "next_term",
+      "evidence": {
+        "quote": "2024년 기준 2학년 1학기 진학 예정자"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.0,
+      "scale": 4.5,
+      "term": "cumulative",
+      "evidence": {
+        "quote": "전체 학기 성적 평점 평균이 3.0/4.5 이상인 자"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 6,
+      "evidence": {
+        "quote": "한국장학재단 소득분위(2023년 2학기 기준) 6분위 이내인 자"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "재단 홈페이지 접수",
+      "start": "2023-10-16",
+      "end": "2023-11-15T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "접수 기간 : 2023년 10월 16일(월) ~ 2023년 11월 15일(수) 오후 6시"
+      }
+    }
+  ],
+  "none": [
+    "department"
+  ],
+  "note": "'장학금 계속 지원 요건'(직전 2개 학기 3.0)은 선발 후 유지 조건이라 달지 않음."
+}

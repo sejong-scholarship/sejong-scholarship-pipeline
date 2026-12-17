@@ -1,0 +1,29 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "793"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-04-17",
+      "end": "2026-05-15",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-05-15",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: 학년구분이 '대학2학기대학3학기대학4학기대학6학기…대학신입생'으로 5학기만 빠져 있음 — 연속 범위가 아니라 completed_semesters로 표현 불가하고 입력 오류로 보여 학년 조건 없음(none)으로 둠. 특정자격(순천소방서 소방공무원 자녀)·지역은 채점 외."
+}

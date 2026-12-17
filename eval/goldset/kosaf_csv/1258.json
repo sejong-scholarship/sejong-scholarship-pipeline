@@ -1,0 +1,47 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1258"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "gpa",
+      "term": "prev",
+      "min": 2.5,
+      "scale": 4.5,
+      "evidence": {
+        "quote": "직전학기 성적 4.5만점 기준 2.5점 이상",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "median_income_pct",
+      "max": 100,
+      "evidence": {
+        "quote": "중위소득 100% 이하",
+        "source_field": "소득기준 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-09-01",
+      "end": "2025-09-12",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2025-09-12",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department"
+  ],
+  "note": "판단: 소득 '기초수급자/차상위계층 등 중위소득 100% 이하'는 기준값이 있는 중위소득 조건 → median_income_pct 100. 학년구분 학부 전체 → 학년 none."
+}

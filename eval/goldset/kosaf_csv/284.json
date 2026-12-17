@@ -1,0 +1,29 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "284"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-09-30",
+      "end": "2026-10-02",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-10-02",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: 학년구분의 '연령제한'은 나이 조건(만 28세 이상 제외)이라 학년 아님."
+}

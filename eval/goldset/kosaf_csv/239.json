@@ -1,0 +1,41 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "239"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        2,
+        3,
+        4
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "대학생 2~4학년",
+        "source_field": "특정자격 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-07-20",
+      "end": "2026-08-07",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-08-07",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "department",
+    "grades",
+    "income"
+  ]
+}

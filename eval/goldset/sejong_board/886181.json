@@ -1,0 +1,54 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "886181",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=886181"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "credits",
+      "term": "prev",
+      "min": 12,
+      "scope": "all",
+      "evidence": {
+        "quote": "직전학기 12학점 이상 취득"
+      }
+    },
+    {
+      "type": "percentile_score",
+      "term": "prev",
+      "min": 70,
+      "evidence": {
+        "quote": "백분위 70점 이상인 자"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "한국장학재단 홈페이지 신청",
+      "start": "2026-05-22",
+      "end": "2026-06-22T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "신청기간 : 2026년 5월 22일(금) ~ 6월 22일(월) 18시까지"
+      }
+    },
+    {
+      "step": "서류제출 및 가구원동의",
+      "end": "2026-06-29",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "서류제출 및 가구원동의 : 2026년 6월 29일까지"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단(§4-9 소득): 소득기준이 '기초생활수급자 또는 차상위계층'이라 special_status(채점 외) → income=none. 마감 단계는 학생이 처음 직접 하는 재단 신청(6/22), 서류제출·가구원동의(6/29)는 is_deadline=false."
+}

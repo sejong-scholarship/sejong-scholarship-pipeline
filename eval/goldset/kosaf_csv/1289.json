@@ -1,0 +1,61 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1289"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "any_of": [
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "basic_livelihood",
+              "near_poverty"
+            ],
+            "evidence": {
+              "quote": "○ 국민기초생활수급자○ 차상위계층",
+              "source_field": "소득기준 상세내용"
+            }
+          }
+        ],
+        [
+          {
+            "type": "income",
+            "basis": "kosaf_bracket",
+            "max": 6,
+            "evidence": {
+              "quote": "한국장학재단 소득분위 6분위 이하인 자",
+              "source_field": "소득기준 상세내용"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "○ 아래 하나 해당자○ 국민기초생활수급자○ 차상위계층○ 한국장학재단 소득분위 6분위 이하인 자",
+        "source_field": "소득기준 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-05-06",
+      "end": "2026-07-10",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-07-10",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades"
+  ],
+  "note": "판단: '소득분위 6분위' → kosaf_bracket 6. 기초·차상위·6분위 이하 중 하나('아래 하나 해당자')라 지원구간과 '또는'으로 묶임 → §4-9대로 any_of 전체."
+}

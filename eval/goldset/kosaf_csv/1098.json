@@ -1,0 +1,37 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1098"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "min": 1,
+      "evidence": {
+        "quote": "대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상",
+        "source_field": "학년구분"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2024-01-22",
+      "end": "2024-01-28",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2024-01-28",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: 학년구분 2~8학기이상(신입생만 빠짐) → completed_semesters min 1. 성적은 국가유공자 자녀(총 평점 2.5)/결손가정·장애인 등(성적요건 없음) 유형별로 다르고 결손가정 유형은 타입으로 표현 불가 → §4-9 여러 트랙 규칙대로 성적 none. 소득 '국민기초생활보장제도대상자'는 special_status → 소득 none."
+}

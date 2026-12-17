@@ -1,0 +1,38 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810931",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810931"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "gpa",
+      "term": "cumulative",
+      "min": 3.0,
+      "scale": 4.5,
+      "evidence": {
+        "quote": "全학년 총 평점평균이 4.5 점 만점 기준 3.0 이상"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "등기우편 접수",
+      "start": "2025-05-01",
+      "end": "2025-06-13",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "접수기간: 2025년 5월 1일(목) ~ 6월 13일(금)"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단: '전국 4년제 대학생'은 학년 제한이 아니므로 grade=none. 요식업주 자녀 조건은 채점 외(unparsed)."
+}

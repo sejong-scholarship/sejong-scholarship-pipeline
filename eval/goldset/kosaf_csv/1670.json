@@ -1,0 +1,39 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1670"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "gpa",
+      "term": "prev",
+      "min": 2.0,
+      "scale": 4.5,
+      "evidence": {
+        "quote": "지원 직전 학기 성적 C학점 이상",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-07-01",
+      "end": "2026-07-14",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-07-14",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단: 'C학점 이상 (백분율 환산 평균 70점 이상)'은 괄호 속 환산값 → §4-9대로 gpa prev 2.0 하나. 학년구분에 '제한없음' 포함 → 학년 none. 소득은 첨부파일 참고뿐 → none."
+}

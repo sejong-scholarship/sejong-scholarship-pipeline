@@ -1,0 +1,29 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1674"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-03-18",
+      "end": "2026-04-03",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026-04-03",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: '직전년도 성적기준 4.0 기준 3.0 이상'은 직전년도 기준이고 4.0 만점만 있어 §4-9대로 표현 불가 → 성적 none. 학년구분 '제한없음' 포함 → 학년 none."
+}

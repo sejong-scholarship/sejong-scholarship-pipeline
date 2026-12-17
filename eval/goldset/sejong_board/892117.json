@@ -1,0 +1,42 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "892117",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=892117"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "credits",
+      "term": "prev",
+      "min": 10,
+      "scope": "all",
+      "overrides": {
+        "final_year": {
+          "min": 3
+        }
+      },
+      "evidence": {
+        "quote": "직전학기 10 학점 ( 직전학기가 최종학년일경우 3 학점 ) 이상 취득"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "서류제출",
+      "end": "2026-12-31",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2 학기 : 5~10 월말까지 합격자 ( 합격자 발표일 기준 ) 로 12 월말까지 서류제출자"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단(§4-9 신청기간): 고정 신청기간 없이 '2학기: 12월말까지 서류제출'만 있어 end=2026-12-31만. 합격 조건은 unparsed 대상."
+}
