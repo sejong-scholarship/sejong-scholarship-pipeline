@@ -1,8 +1,9 @@
 """LLM 출력 후처리 (docs `tech/structuring.md` §4).
 
 1. JSON 파싱, `source`·`schema_version`은 공고 정보로 덮어쓴다 (모델 출력을 믿지 않는다).
-2. 근거 `quote`가 원문(공백 정규화)에 없는 조건·규칙·자가확인, 목록에 없는 학과 코드를 쓴 조건은
-   그 항목을 빼고 `unparsed`(근거 null)로 옮긴다. 일정·유형의 근거가 틀리면 그 항목은 버리고 `unparsed`에 적는다.
+2. 근거 `quote`가 원문(공백 정규화)에 없거나 너무 짧은(공백 제외 6자 미만) 조건·규칙·자가확인, quote 안에
+   기준값(숫자·금액·비율·날짜)이 나타나지 않는 항목, 목록에 없는 학과 코드를 쓴 조건은 그 항목을 빼고
+   `unparsed`(근거 null, 원래 quote는 text에)로 옮긴다. 일정·유형의 근거가 틀리면 그 항목은 버리고 `unparsed`에 적는다.
 3. 원 스키마 검증(`parse_record`와 같은 검증). 조건·자가확인 하나만 어긋나면 그 항목만 `unparsed`로 옮기고,
    그 밖의 어긋남이면 레코드 전체가 무효 → `invalid_output`.
 4. `stop_reason`: `refusal` → `refusal`, `max_tokens` → `truncated`.
@@ -16,6 +17,12 @@ from dataclasses import dataclass, field
 
 from sejong_pipeline.schema.departments import load_departments
 from sejong_pipeline.schema.validate import _validator, normalize_ws, parse_record
+from sejong_pipeline.structuring.quote_values import (
+    MIN_QUOTE_CHARS,
+    schedule_problems,
+    significant_len,
+    value_problems,
+)
 from sejong_pipeline.structuring.types import LlmResult, Notice
 
 REASON_INVALID = "invalid_output"
@@ -40,7 +47,8 @@ class Outcome:
 
 
 def _quote_in(quote, haystack: str) -> bool:
-    return isinstance(quote, str) and normalize_ws(quote) != "" and normalize_ws(quote) in haystack
+    return (isinstance(quote, str) and significant_len(quote) >= MIN_QUOTE_CHARS
+            and normalize_ws(quote) in haystack)
 
 
 def _evidence_ok(ev, haystack: str) -> bool:
@@ -59,6 +67,22 @@ def _all_quotes(node) -> list:
     elif isinstance(node, list):
         for v in node:
             found += _all_quotes(v)
+    return found
+
+
+def _evidenced_nodes(node) -> list[tuple[dict, str]]:
+    """`evidence.quote`를 가진 모든 안쪽 항목 `(항목, quote)` (AnyOf 안쪽 조건·중복 규칙 포함)."""
+    found: list[tuple[dict, str]] = []
+    if isinstance(node, dict):
+        ev = node.get("evidence")
+        if isinstance(ev, dict) and isinstance(ev.get("quote"), str):
+            found.append((node, ev["quote"]))
+        for k, v in node.items():
+            if k != "evidence":
+                found += _evidenced_nodes(v)
+    elif isinstance(node, list):
+        for v in node:
+            found += _evidenced_nodes(v)
     return found
 
 
@@ -110,9 +134,23 @@ def sanitize(doc: dict, haystack: str) -> tuple[dict, list[str], int, int]:
             quotes = ([(it.get("evidence") or {}).get("quote")] if own_only
                       else _all_quotes(it))
             bad = [q for q in quotes if not _quote_in(q, haystack)]
-            if bad or (label == "조건" and _unknown_department(it)):
-                failed += len(bad)
-                why = "" if bad else " (학과 코드 목록에 없음)"
+            nodes = ([(it, quotes[0])] if own_only and isinstance(quotes[0], str)
+                     else [] if own_only else _evidenced_nodes(it))
+            wrong = []  # quote는 원문에 있지만 기준값이 quote에 없는 것
+            for node, quote in nodes:
+                if _quote_in(quote, haystack):
+                    found = (schedule_problems if label == "일정" else value_problems)(node, quote)
+                    if found:
+                        wrong.append((quote, found))
+            if bad or wrong or (label == "조건" and _unknown_department(it)):
+                failed += len(bad) + len(wrong)
+                if bad:
+                    why = ""
+                elif wrong:
+                    why = (" (근거 quote에 기준값이 없음: "
+                           + "; ".join(f"{', '.join(f)} ← \"{q}\"" for q, f in wrong) + ")")
+                else:
+                    why = " (학과 코드 목록에 없음)"
                 unparsed.append({"text": _describe(it, label) + why, "evidence": None})
                 moved.append(f"{label}:{it.get('type', 'any_of')}")
             else:

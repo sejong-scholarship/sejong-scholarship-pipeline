@@ -81,7 +81,7 @@ def test_duplicate_rule_with_bad_quote_moves():
     n = sample_notice()
     rec = build_record(n)
     rec["tracks"][0]["duplicate_rules"] = [
-        {"type": "allowed", "evidence": {"quote": "50만원"}},
+        {"type": "allowed", "evidence": {"quote": "■ 장학금액 : 50만원"}},
         {"type": "no_double_support", "evidence": {"quote": "이중지원 금지(없는 문장)"}}]
     out = run(n, rec)
     assert [r["type"] for r in out.record["tracks"][0]["duplicate_rules"]] == ["allowed"]
@@ -102,7 +102,7 @@ def test_schema_violation_in_one_condition_moves_only_it():
     n = sample_notice()
     rec = build_record(n)
     gpa = next(c for c in rec["conditions"] if c["type"] == "gpa")
-    gpa["min"] = 9.9  # LLM 스키마는 범위를 모르지만 원 스키마는 안다
+    gpa["scale"] = 5.0  # LLM 스키마는 모르지만 원 스키마는 안다 (값 검증은 통과하는 위반)
     out = run(n, rec)
     assert out.ok and all(c["type"] != "gpa" for c in out.record["conditions"])
     assert "스키마 검증 실패" in out.record["unparsed"][-1]["text"]

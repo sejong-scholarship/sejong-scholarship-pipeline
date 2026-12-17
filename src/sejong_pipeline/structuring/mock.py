@@ -82,13 +82,14 @@ def build_record(notice: Notice) -> dict:
              "evidence": {"quote": notice.title}}
     if amount:
         track["amount"] = {"kind": "fixed_krw", "value": int(amount[1].replace(",", "")) * 10000}
-        track["evidence"] = {"quote": amount[0]}
+        track["evidence"] = {"quote": _line_around(text, amount)}
 
     conds: list[dict] = []
 
     def cond(m: re.Match | None, **body):
         if m:
-            conds.append({**body, "evidence": {"quote": m[0]}})
+            # 후처리의 quote 최소 길이(6자)를 넘기도록 매치가 든 줄 전체를 근거로 쓴다
+            conds.append({**body, "evidence": {"quote": _line_around(text, m)}})
 
     cond(_ENROLL.search(text), type="enrollment", statuses=["enrolled"])
     g = _GRADE.search(text)
