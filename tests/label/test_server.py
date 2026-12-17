@@ -49,6 +49,14 @@ def call(env, path, method="GET", body=None, headers=None):
         return e.code, json.loads(e.read().decode("utf-8"))
 
 
+def save(env, path, doc, base_hash="current"):
+    """저장 헬퍼: 기본은 지금 파일의 해시를 base_hash로 보낸다 (충돌 없는 정상 저장)."""
+    if base_hash == "current":
+        got = call(env, path.replace("/api/label/", "/api/notice/"))
+        base_hash = got[1].get("label_hash") if got[0] == 200 else None
+    return call(env, path, "PUT", {"base_hash": base_hash, "label": doc})
+
+
 def test_binds_loopback_only(env):
     assert env.httpd.server_address[0] == "127.0.0.1"
 
@@ -57,7 +65,8 @@ def test_static_pages_and_config(env):
     status, html = call(env, "/")
     assert status == 200 and "<html" in html
     assert call(env, "/app.js")[0] == 200
-    assert call(env, "/api/config")[1] == {"labeler": "테스터", "out": str(env.out), "total": 2}
+    assert call(env, "/api/config")[1] == {"labeler": "테스터", "out": str(env.out), "total": 2,
+                                           "shared_out": False}
 
 
 def test_list_and_notice_text(env):
@@ -75,8 +84,9 @@ def test_departments_endpoint(env):
 
 
 def test_save_complete_label_writes_file_and_updates_status(env):
-    status, res = call(env, "/api/label/sejong_board/894852", "PUT", complete_label())
-    assert status == 200 and res == {"ok": True, "status": "complete", "missing": []}
+    status, res = save(env, "/api/label/sejong_board/894852", complete_label())
+    assert status == 200 and res["ok"] and res["status"] == "complete" and res["missing"] == []
+    assert res["hash"] == call(env, "/api/notice/sejong_board/894852")[1]["label_hash"]
     saved = json.loads((env.out / "sejong_board" / "894852.json").read_text(encoding="utf-8"))
     assert saved["conditions"][0]["evidence"]["quote"] == "2학년 이상 재학중인 자"
     assert call(env, "/api/notice/sejong_board/894852")[1]["label"] == saved
@@ -87,23 +97,23 @@ def test_save_complete_label_writes_file_and_updates_status(env):
 
 
 def test_incomplete_and_excluded_statuses(env):
-    call(env, "/api/label/sejong_board/894852", "PUT", base(conditions=[GRADE], none=[]))
+    save(env, "/api/label/sejong_board/894852", base(conditions=[GRADE], none=[]))
     notice = call(env, "/api/notice/sejong_board/894852")[1]
     assert notice["status"] == "incomplete" and "department" in notice["missing"]
-    call(env, "/api/label/kosaf_csv/7", "PUT", base("result", sid="7", stype="kosaf_csv"))
+    save(env, "/api/label/kosaf_csv/7", base("result", sid="7", stype="kosaf_csv"))
     assert call(env, "/api/notice/kosaf_csv/7")[1]["status"] == "excluded"
 
 
 def test_whitespace_normalized_quote_is_accepted(env):
     doc = complete_label()
     doc["conditions"][0]["evidence"]["quote"] = "2학년   이상\n재학중인 자"
-    assert call(env, "/api/label/sejong_board/894852", "PUT", doc)[0] == 200
+    assert save(env, "/api/label/sejong_board/894852", doc)[0] == 200
 
 
 def test_quote_not_in_source_is_rejected_with_path(env):
     doc = complete_label()
     doc["conditions"][1]["evidence"] = ev("원문에 없는 구절")
-    status, res = call(env, "/api/label/sejong_board/894852", "PUT", doc)
+    status, res = save(env, "/api/label/sejong_board/894852", doc)
     assert status == 422
     assert res["errors"][0]["path"] == "$.conditions[1].evidence.quote"
     assert not (env.out / "sejong_board" / "894852.json").exists()
@@ -112,18 +122,18 @@ def test_quote_not_in_source_is_rejected_with_path(env):
 def test_schema_unknown_department_and_none_conflict_rejected(env):
     bad = base(conditions=[{"type": "gpa", "min": 9, "scale": 4.5, "term": "prev",
                             "evidence": ev("평점 3.5점")}], none=[])
-    status, res = call(env, "/api/label/sejong_board/894852", "PUT", bad)
+    status, res = save(env, "/api/label/sejong_board/894852", bad)
     assert status == 422 and any("conditions[0]" in e["path"] for e in res["errors"])
     dept = base(conditions=[{"type": "department", "include": ["nope"], "evidence": ev("2학년")}],
                 none=[])
-    assert call(env, "/api/label/sejong_board/894852", "PUT", dept)[0] == 422
+    assert save(env, "/api/label/sejong_board/894852", dept)[0] == 422
     conflict = base(conditions=[GRADE], none=["grade"])
-    status, res = call(env, "/api/label/sejong_board/894852", "PUT", conflict)
+    status, res = save(env, "/api/label/sejong_board/894852", conflict)
     assert status == 422 and "none" in res["errors"][0]["path"]
 
 
 def test_source_in_body_must_match_path(env):
-    status, _ = call(env, "/api/label/sejong_board/894852", "PUT", complete_label(sid="1"))
+    status, _ = save(env, "/api/label/sejong_board/894852", complete_label(sid="1"))
     assert status == 422
 
 
@@ -157,7 +167,7 @@ def test_put_requires_json_content_type_and_valid_json(env):
 
 def test_failed_save_keeps_existing_label_and_leaves_no_temp(env, monkeypatch):
     first = complete_label(note="처음")
-    call(env, "/api/label/sejong_board/894852", "PUT", first)
+    save(env, "/api/label/sejong_board/894852", first)
     target = env.out / "sejong_board" / "894852.json"
     before = target.read_text(encoding="utf-8")
 
@@ -165,7 +175,7 @@ def test_failed_save_keeps_existing_label_and_leaves_no_temp(env, monkeypatch):
         raise OSError("디스크 오류")
 
     monkeypatch.setattr(os, "replace", boom)
-    status, res = call(env, "/api/label/sejong_board/894852", "PUT", complete_label(note="둘째"))
+    status, res = save(env, "/api/label/sejong_board/894852", complete_label(note="둘째"))
     assert status == 500 and "저장 실패" in res["errors"][0]["message"]
     assert target.read_text(encoding="utf-8") == before
     assert [p.name for p in target.parent.iterdir()] == ["894852.json"]
@@ -174,7 +184,7 @@ def test_failed_save_keeps_existing_label_and_leaves_no_temp(env, monkeypatch):
 def test_labeler_filled_from_server_option_when_missing(env):
     doc = complete_label()
     del doc["labeler"]
-    assert call(env, "/api/label/sejong_board/894852", "PUT", doc)[0] == 200
+    assert save(env, "/api/label/sejong_board/894852", doc)[0] == 200
     saved = json.loads((env.out / "sejong_board" / "894852.json").read_text(encoding="utf-8"))
     assert saved["labeler"] == "테스터"
 
@@ -194,12 +204,101 @@ def test_cli_rejects_missing_goldset(tmp_path, capsys):
 def test_condition_errors_name_the_offending_field(env):
     bad = base(conditions=[{"type": "gpa", "min": 3.5, "scale": 4.5, "term": "specific",
                             "evidence": ev("평점 3.5점")}], none=[])
-    _, res = call(env, "/api/label/sejong_board/894852", "PUT", bad)
+    _, res = save(env, "/api/label/sejong_board/894852", bad)
     messages = " ".join(e["message"] for e in res["errors"])
     assert "year" in messages and "any of the given schemas" not in messages
     assert res["errors"][0]["path"].startswith("$.conditions[0]")
     nested = base(conditions=[{"any_of": [[{"type": "income", "basis": "kosaf_bracket",
                                             "evidence": ev("8구간")}], [GRADE]],
                                "evidence": ev("또는")}], none=[])
-    _, res = call(env, "/api/label/sejong_board/894852", "PUT", nested)
+    _, res = save(env, "/api/label/sejong_board/894852", nested)
     assert any("any_of[0][0]" in e["path"] and "max" in e["message"] for e in res["errors"])
+
+
+# --- PR #10 리뷰: 덮어쓰기 방지(409), 레거시 라벨 읽기 전용, 공용 폴더 표시 ---
+
+P = "/api/label/sejong_board/894852"
+N = "/api/notice/sejong_board/894852"
+
+
+def test_get_returns_null_hash_without_file_and_hash_with_file(env):
+    assert call(env, N)[1]["label_hash"] is None
+    save(env, P, complete_label())
+    h = call(env, N)[1]["label_hash"]
+    import hashlib
+    assert h == hashlib.sha256((env.out / "sejong_board" / "894852.json").read_bytes()).hexdigest()
+
+
+def test_put_requires_base_hash(env):
+    status, res = call(env, P, "PUT", {"label": complete_label()})
+    assert status == 400 and "base_hash" in json.dumps(res, ensure_ascii=False)
+    assert call(env, P, "PUT", complete_label())[0] == 400  # 옛 형식(라벨만)
+    assert not (env.out / "sejong_board" / "894852.json").exists()
+
+
+def test_two_tabs_second_save_gets_409_and_file_is_kept(env):
+    h0 = call(env, N)[1]["label_hash"]  # 두 탭 모두 같은 시점에 연다 (파일 없음)
+    a = call(env, P, "PUT", {"base_hash": h0, "label": complete_label(note="탭A")})
+    assert a[0] == 200
+    b = call(env, P, "PUT", {"base_hash": h0, "label": complete_label(note="탭B")})
+    assert b[0] == 409 and b[1]["error"] == "conflict"
+    saved = json.loads((env.out / "sejong_board" / "894852.json").read_text(encoding="utf-8"))
+    assert saved["note"] == "탭A"
+    # 새로 불러온 해시로는 저장된다
+    h1 = call(env, N)[1]["label_hash"]
+    assert call(env, P, "PUT", {"base_hash": h1, "label": complete_label(note="탭B")})[0] == 200
+    # 응답의 hash를 이어 쓸 수 있다
+    r = call(env, P, "PUT", {"base_hash": a[1]["hash"], "label": complete_label()})
+    assert r[0] == 409
+
+
+def test_null_base_hash_conflicts_when_file_exists_and_stale_hash_when_missing(env):
+    save(env, P, complete_label())
+    assert call(env, P, "PUT", {"base_hash": None, "label": complete_label()})[0] == 409
+    (env.out / "sejong_board" / "894852.json").unlink()
+    assert call(env, P, "PUT", {"base_hash": "0" * 64, "label": complete_label()})[0] == 409
+
+
+def test_legacy_full_schema_label_is_read_only(env):
+    legacy = {"source": {"type": "sejong_board", "source_id": "894852"}, "notice_type": "application",
+              "conditions": [], "schedule": [], "summary": "다른 필드"}
+    path = env.out / "sejong_board" / "894852.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(legacy, ensure_ascii=False), encoding="utf-8")
+    notice = call(env, N)[1]
+    assert notice["readonly"] == "legacy" and notice["label"] == legacy
+    before = path.read_bytes()
+    status, res = save(env, P, complete_label())
+    assert status == 403 and path.read_bytes() == before
+    assert call(env, "/api/notice/kosaf_csv/7")[1]["readonly"] is None
+
+
+def test_unreadable_existing_file_is_read_only_too(env):
+    path = env.out / "sejong_board" / "894852.json"
+    path.parent.mkdir(parents=True)
+    path.write_text("{깨짐", encoding="utf-8")
+    assert call(env, N)[1]["readonly"] == "unreadable"
+    assert save(env, P, complete_label())[0] == 403
+    assert path.read_text(encoding="utf-8") == "{깨짐"
+
+
+def test_shared_out_flag_when_out_equals_goldset(env):
+    app = srv.LabelApp(env.gold, env.gold)
+    assert app.shared_out is True
+    assert srv.LabelApp(env.gold, env.out).shared_out is False
+
+
+def test_cli_prints_shared_folder_warning(env, monkeypatch, capsys):
+    class Stop(Exception):
+        pass
+
+    def boom(*a, **k):
+        raise Stop
+
+    monkeypatch.setattr("sejong_pipeline.label.__main__.make_server", boom)
+    with pytest.raises(Stop):
+        label_main(["serve", "--goldset", str(env.gold), "--no-browser"])
+    assert "공용 폴더에 저장 중" in capsys.readouterr().out
+    with pytest.raises(Stop):
+        label_main(["serve", "--goldset", str(env.gold), "--out", str(env.out), "--no-browser"])
+    assert "공용 폴더에 저장 중" not in capsys.readouterr().out

@@ -3,6 +3,9 @@
 - 원문은 `--goldset/<출처>/<source_id>.txt` 목록(시작 시 확정)만 열 수 있다. 요청 경로의 출처·id는
   이 목록과 정확히 일치해야 하므로 경로 조작이 통하지 않는다.
 - 원문 .txt는 쓰지 않는다. 라벨은 `--out/<출처>/<source_id>.json`에 임시 파일 → `os.replace`로 쓴다.
+- 덮어쓰기 방지: GET 라벨 응답에 파일 해시(`label_hash`, 파일이 없으면 null)를 담고, PUT은
+  `{"base_hash": <불러올 때의 해시>, "label": {...}}`를 받는다. 지금 파일 해시와 다르면 409.
+- 전체 스키마 라벨(`label_version` 없음)·깨진 JSON 파일은 읽기 전용이다 (저장하면 다른 필드가 사라진다) — PUT은 403.
 - 저장 시 라벨 스키마 + 학과 코드 + 근거 quote(원문 부분 문자열) + none 모순을 검사한다.
 - LLM·외부 네트워크를 쓰지 않는다.
 """
@@ -10,11 +13,13 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 import pathlib
 import re
 import tempfile
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit
 
@@ -31,6 +36,24 @@ STATIC = pathlib.Path(__file__).parent / "static"
 MAX_BODY = 1_000_000
 HOSTS = {"127.0.0.1", "localhost"}
 NOT_STARTED = "not_started"
+
+
+class Conflict(Exception):
+    """불러온 뒤 다른 곳에서 파일이 바뀌었다."""
+
+
+class ReadOnly(Exception):
+    def __init__(self, kind: str):
+        super().__init__(kind)
+        self.kind = kind
+
+
+def file_hash(path: pathlib.Path) -> str | None:
+    """파일 내용의 sha256 (파일이 없으면 None)."""
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except FileNotFoundError:
+        return None
 
 
 class SaveError(Exception):
@@ -66,6 +89,8 @@ class LabelApp:
         self.goldset = goldset.resolve()
         self.out = out.resolve()
         self.labeler = labeler
+        self.shared_out = self.out == self.goldset  # 공용 정답셋 폴더에 직접 저장 중인가
+        self._lock = threading.Lock()  # 해시 확인 + 쓰기를 한 덩어리로
         self.titles = self._manifest_titles()
         # (출처, source_id) → 원문 경로. 이 목록이 허용 목록(화이트리스트)이다.
         self.notices: dict[tuple[str, str], pathlib.Path] = {}
@@ -110,11 +135,21 @@ class LabelApp:
                          "status": status, "missing": missing})
         return rows
 
+    def readonly_kind(self, key: tuple[str, str]) -> str | None:
+        """저장하면 기존 내용이 사라지는 파일: legacy(전체 스키마 라벨), unreadable(깨진 JSON)."""
+        if not self.label_path(key).exists():
+            return None
+        doc = self.read_label(key)
+        if doc is None:
+            return "unreadable"
+        return None if goldset_label.is_goldset_label(doc) else "legacy"
+
     def get_notice(self, key: tuple[str, str]) -> dict:
         doc = self.read_label(key)
         status, missing = self.status(doc)
         return {"source": key[0], "source_id": key[1], "text": self.notices[key].read_text(
-            encoding="utf-8"), "label": doc, "status": status, "missing": missing}
+            encoding="utf-8"), "label": doc, "status": status, "missing": missing,
+            "label_hash": file_hash(self.label_path(key)), "readonly": self.readonly_kind(key)}
 
     def departments(self) -> list[dict]:
         return [{"code": d.code, "name": d.name, "college": d.college, "field": d.field,
@@ -148,15 +183,23 @@ class LabelApp:
                 out.append(e)
         return out
 
-    def save_label(self, key: tuple[str, str], doc: object) -> dict:
+    def save_label(self, key: tuple[str, str], doc: object, base_hash: str | None) -> dict:
         if isinstance(doc, dict) and not doc.get("labeler") and self.labeler:
             doc = {**doc, "labeler": self.labeler}
-        errors = self.check_label(key, doc)
-        if errors:
-            raise SaveError(errors)
-        atomic_write_json(self.label_path(key), doc)  # type: ignore[arg-type]
+        path = self.label_path(key)
+        with self._lock:
+            if file_hash(path) != base_hash:
+                raise Conflict
+            kind = self.readonly_kind(key)
+            if kind:
+                raise ReadOnly(kind)
+            errors = self.check_label(key, doc)
+            if errors:
+                raise SaveError(errors)
+            atomic_write_json(path, doc)  # type: ignore[arg-type]
+            new_hash = file_hash(path)
         status, missing = self.status(doc)  # type: ignore[arg-type]
-        return {"ok": True, "status": status, "missing": missing}
+        return {"ok": True, "status": status, "missing": missing, "hash": new_hash}
 
 
 def make_handler(app: LabelApp):
@@ -204,7 +247,8 @@ def make_handler(app: LabelApp):
                 return self._static("app.js", "text/javascript; charset=utf-8")
             if path == "/api/config":
                 return self._json(200, {"labeler": app.labeler, "out": str(app.out),
-                                        "total": len(app.notices)})
+                                        "total": len(app.notices),
+                                        "shared_out": app.shared_out})
             if path == "/api/notices":
                 return self._json(200, app.list_notices())
             if path == "/api/departments":
@@ -237,8 +281,18 @@ def make_handler(app: LabelApp):
                 doc = json.loads(self.rfile.read(length).decode("utf-8"))
             except (UnicodeDecodeError, json.JSONDecodeError):
                 return self._json(400, {"errors": [{"path": "$", "message": "JSON이 아니다"}]})
+            if not isinstance(doc, dict) or "base_hash" not in doc or "label" not in doc \
+                    or not (doc["base_hash"] is None or isinstance(doc["base_hash"], str)):
+                return self._json(400, {"errors": [{"path": "$", "message": (
+                    'PUT 본문은 {"base_hash": <불러올 때의 label_hash 또는 null>, "label": {...}} 형식이다')}]})
             try:
-                self._json(200, app.save_label(key, doc))
+                self._json(200, app.save_label(key, doc["label"], doc["base_hash"]))
+            except Conflict:
+                self._json(409, {"error": "conflict", "message": (
+                    "다른 곳에서 저장됨 — 다시 불러오기")})
+            except ReadOnly as e:
+                self._json(403, {"error": "readonly", "kind": e.kind, "errors": [{
+                    "path": "$", "message": "읽기 전용 파일이라 저장하지 않는다 (다른 필드가 사라진다)"}]})
             except SaveError as e:
                 self._json(422, {"errors": e.errors})
             except OSError as e:

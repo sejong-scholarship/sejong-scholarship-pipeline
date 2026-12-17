@@ -34,6 +34,8 @@ def main(argv: list[str] | None = None) -> int:
     if not app.notices:
         print(f"원문(.txt)이 없다: {args.goldset}", file=sys.stderr)
         return 2
+    if app.shared_out:
+        print("*** 공용 폴더에 저장 중 — 시범은 --out eval/goldset-pilot/<이름> ***")
     try:
         server = make_server(app, args.port)
     except OSError as e:
