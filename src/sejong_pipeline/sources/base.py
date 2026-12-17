@@ -85,6 +85,15 @@ class RawNotice:
     def refresh_hash(self) -> None:
         self.content_hash = compute_content_hash(self.title, self.body_text, self.attachments)
 
+    def strip_nul(self) -> None:
+        """PostgreSQL text는 NUL(`\\x00`)을 못 담는다 — 제목·본문·첨부 텍스트에서 지우고 해시를 갱신."""
+        clean = lambda v: v.replace("\x00", "") if isinstance(v, str) else v
+        self.title, self.body_text, self.department, self.url = (
+            clean(self.title), clean(self.body_text), clean(self.department), clean(self.url))
+        for a in self.attachments:
+            a.name, a.url, a.text = clean(a.name), clean(a.url), clean(a.text)
+        self.refresh_hash()
+
     def to_dict(self) -> dict:
         d = asdict(self)
         d["posted_at"] = self.posted_at.isoformat() if self.posted_at else None

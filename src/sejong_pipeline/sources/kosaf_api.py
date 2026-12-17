@@ -23,7 +23,7 @@ from urllib.parse import quote, unquote
 
 import httpx
 
-from sejong_pipeline.http_client import PoliteClient, RetryableStatusError
+from sejong_pipeline.http_client import HostNotAllowed, PoliteClient, RetryableStatusError
 from sejong_pipeline.sources.base import NoticeRef, RawNotice, SourceError
 
 log = logging.getLogger(__name__)
@@ -138,6 +138,13 @@ def row_to_notice(row: dict, *, fetched_at: datetime | None = None) -> RawNotice
     )
 
 
+def _dup_rank(row: dict) -> tuple:
+    """같은 (운영기관명, 상품명) 중복 행 중 쓸 행의 순위 (작을수록 우선) — 입력 순서와 무관하게
+    결정적이다: 모집시작일이 늦을수록(없으면 가장 뒤), 같으면 본문 문자열이 앞설수록."""
+    start = _parse_date(row.get("모집시작일"))
+    return (start is None, -(start.toordinal() if start else 0), row_to_notice(row).body_text)
+
+
 class KosafApiSource:
     """`list_notices()`가 API를 끝까지 읽어 행마다 `NoticeRef`를 내고, `fetch_notice()`는 이미 받은
     행으로 `RawNotice`를 만든다 (행마다 따로 요청하지 않는다)."""
@@ -149,6 +156,7 @@ class KosafApiSource:
         self.endpoint: str | None = None
         self.version: date | None = None
         self.notes: list[str] = []
+        self.warnings: list[str] = []
         self.total = 0
         self.targets = 0
         self._rows: dict[str, dict] = {}
@@ -166,6 +174,8 @@ class KosafApiSource:
             raise KosafApiError(mask_secret(f"HTTP {code} {url}{hint}", self._key)) from None
         except (httpx.HTTPError, RetryableStatusError) as e:
             raise KosafApiError(mask_secret(f"{type(e).__name__}: {e}", self._key)) from None
+        except HostNotAllowed as e:  # ValueError의 하위 — JSON 오류보다 먼저 잡는다
+            raise KosafApiError(mask_secret(str(e), self._key)) from None
         except ValueError:
             raise KosafApiError(f"JSON이 아닌 응답: {url}") from None
         if not isinstance(data, dict):
@@ -181,6 +191,7 @@ class KosafApiSource:
         endpoint = self.endpoint or self.resolve_endpoint()
         limit = min(max_pages or MAX_PAGES, MAX_PAGES)
         seen = 0
+        capped = False
         for page in range(1, limit + 1):
             data = self._get_json(f"{endpoint}?page={page}&perPage={self.per_page}", auth=True)
             rows = data.get("data")
@@ -193,12 +204,17 @@ class KosafApiSource:
             total = data.get("totalCount")
             if isinstance(total, int) and seen >= total:
                 return
+            capped = page == limit and (max_pages is None or max_pages > MAX_PAGES)
+        if capped:
+            self.warnings.append(f"페이지 상한({MAX_PAGES}쪽)에 닿아 이후 행은 읽지 않았다 — "
+                                 "결과가 잘렸다")
 
     # ---------- Source 인터페이스 ----------
 
     def list_notices(self, *, since: date | None = None,
                      max_pages: int | None = None) -> Iterable[NoticeRef]:
         duplicates = invalid = 0
+        chosen: dict[str, tuple[tuple, dict]] = {}
         for rows in self._pages(max_pages):
             for row in rows:
                 if not isinstance(row, dict):
@@ -208,23 +224,26 @@ class KosafApiSource:
                 if not (org and product):
                     invalid += 1
                     continue
-                posted = _parse_date(row.get("모집시작일"))
-                if since is not None and posted is not None and posted < since:
-                    continue
                 sid = source_id_for(org, product)
-                if sid in self._rows:  # 같은 (운영기관명, 상품명) 중복 — 첫 행만
+                if sid in chosen:
                     duplicates += 1
-                    continue
-                self._rows[sid] = row
-                self.total += 1
-                self.targets += is_target(row)
-                yield NoticeRef(SOURCE_TYPE, sid, _text(row.get("홈페이지 주소")), product, org,
-                                posted)
+                if sid not in chosen or _dup_rank(row) < chosen[sid][0]:
+                    chosen[sid] = (_dup_rank(row), row)
+        for sid, (_, row) in chosen.items():
+            posted = _parse_date(row.get("모집시작일"))
+            if since is not None and posted is not None and posted < since:
+                continue
+            self._rows[sid] = row
+            self.total += 1
+            self.targets += is_target(row)
+            yield NoticeRef(SOURCE_TYPE, sid, _text(row.get("홈페이지 주소")),
+                            _text(row.get("상품명")), _text(row.get("운영기관명")), posted)
         self.notes.append(f"버전 {self.version} · {self.endpoint.removeprefix(BASE_URL)}")
         self.notes.append(f"행 {self.total}건 중 4년제 대학생 대상 {self.targets}건 "
                           f"(나머지는 저장하되 hidden/not_target)")
         if duplicates:
-            self.notes.append(f"같은 운영기관명·상품명 중복 {duplicates}행은 첫 행만 썼다")
+            self.notes.append(f"같은 운영기관명·상품명 중복 {duplicates}행은 모집시작일이 가장 늦은 "
+                              "행(같으면 본문 정렬 첫 행)만 썼다")
         if invalid:
             self.notes.append(f"운영기관명·상품명이 없는 {invalid}행은 건너뛰었다")
 

@@ -21,6 +21,7 @@ from datetime import UTC, date, datetime
 from typing import Literal
 
 import httpx
+import psycopg
 
 from sejong_pipeline.attachments import AttachmentProcessor
 from sejong_pipeline.classify import classify_notice_type
@@ -59,6 +60,9 @@ COUNT_KEYS = ("new", "changed", "unchanged", "skipped", "failed")
 NOTICE_ERRORS = (httpx.HTTPError, RetryableStatusError, RobotsDisallowed, SourceError,
                  ValueError)
 
+# 저장 중 그 글에만 해당하는 DB 오류 (잘못된 값·제약 위반). 연결 끊김 등은 포함하지 않는다.
+DB_NOTICE_ERRORS = (psycopg.DataError, psycopg.IntegrityError)
+
 EventKind = Literal["start", "info", "warning", "listed", "notice", "error", "cancelled", "finish"]
 
 
@@ -77,6 +81,7 @@ class CollectOptions:
     data_dir: pathlib.Path = DEFAULT_DATA_DIR
     client: PoliteClient | None = None  # 테스트용 주입. 없으면 make_client()
     store: NoticeStore | None = None  # 없으면 FileNoticeStore(data_dir)
+    service_key: str | None = None  # 인증키가 필요한 출처용. 없으면 환경변수 (os.environ은 바꾸지 않는다)
 
 
 @dataclass
@@ -117,21 +122,24 @@ class SourceSpec:
     hosts: frozenset[str] = frozenset({SEJONG_HOST})  # 요청을 허용할 호스트
     min_interval: float | None = None  # None이면 PoliteClient 기본(세종대 10초)
     attachments: bool = True  # 첨부파일을 받는 출처인가 (API 출처는 아니다)
+    needs_key: bool = False  # `build`가 세 번째 인자로 인증키(`CollectOptions.service_key`)를 받는다
 
 
 def _build_sejong_board(client: PoliteClient, attachments_enabled: bool) -> Source:
     return SejongBoardSource(client, AttachmentProcessor(client, enabled=attachments_enabled))
 
 
-def _build_kosaf_api(client: PoliteClient, attachments_enabled: bool) -> Source:
-    return KosafApiSource(client, get_service_key())
+def _build_kosaf_api(client: PoliteClient, attachments_enabled: bool,
+                     service_key: str | None = None) -> Source:
+    return KosafApiSource(client, service_key or get_service_key())
 
 
 # 출처 키 → 사양. 테스트는 네트워크 없는 가짜 출처를 여기에 등록한다 (monkeypatch.setitem).
 SOURCES: dict[str, SourceSpec] = {
     "sejong-board": SourceSpec("세종대 장학 게시판", BASE_URL, _build_sejong_board),
     "kosaf-api": SourceSpec("한국장학재단 학자금지원정보 API", KOSAF_BASE_URL, _build_kosaf_api,
-                            hosts=KOSAF_HOSTS, min_interval=KOSAF_MIN_INTERVAL, attachments=False),
+                            hosts=KOSAF_HOSTS, min_interval=KOSAF_MIN_INTERVAL, attachments=False,
+                            needs_key=True),
 }
 
 
@@ -175,7 +183,8 @@ def run_collection(source: str, options: CollectOptions,
     client.should_cancel = options.should_cancel
     store = options.store or FileNoticeStore(pathlib.Path(options.data_dir))
     try:
-        src = spec.build(client, attachments)
+        src = (spec.build(client, attachments, options.service_key) if spec.needs_key
+               else spec.build(client, attachments))
     except SourceError as e:  # 인증키 없음 등 — 이번 실행만 실패로 끝낸다
         if own_client:
             client.close()
@@ -226,14 +235,25 @@ def run_collection(source: str, options: CollectOptions,
                                       "error": f"{type(e).__name__}: {e}"})
                 emit(ProgressEvent("error", f"[failed] {label} — {e}", ref.source_id, "failed"))
                 continue
+            notice.strip_nul()  # PostgreSQL text는 NUL을 못 담는다 (해시도 정리한 값 기준)
             previous = store.get(notice.source_type, notice.source_id)
             notice = carry_over_attachments(previous, notice)
             change = detect_change(previous, notice)
-            if change == "unchanged":
-                store.touch(notice.source_type, notice.source_id, notice.fetched_at)
-            else:
-                store.save(notice, change=change,
-                           notice_type=notice.notice_type or classify_notice_type(notice.title))
+            try:
+                if change == "unchanged":
+                    store.touch(notice.source_type, notice.source_id, notice.fetched_at)
+                else:  # 집계는 저장소가 실제로 한 일 기준 (파일 저장소는 None → 호출자 판단)
+                    change = store.save(
+                        notice, change=change,
+                        notice_type=notice.notice_type or classify_notice_type(notice.title)
+                    ) or change
+            except DB_NOTICE_ERRORS as e:  # 그 글 하나만 실패 — 연결 오류(OperationalError)는 전파
+                result.counts["failed"] += 1
+                result.errors.append({"source_id": ref.source_id, "url": ref.url,
+                                      "error": f"{type(e).__name__}: {" ".join(str(e).split())}"})
+                emit(ProgressEvent("error", f"[failed] {label} — {type(e).__name__}",
+                                   ref.source_id, "failed"))
+                continue
             result.counts[change] += 1
             emit(ProgressEvent("notice", f"[{change}] {label}", ref.source_id, change))
     except CollectionCancelled:
@@ -250,6 +270,9 @@ def run_collection(source: str, options: CollectOptions,
 
     for note in getattr(src, "notes", []):
         emit(ProgressEvent("info", note))
+    for msg in getattr(src, "warnings", []):
+        result.warnings.append(msg)
+        emit(ProgressEvent("warning", msg))
     if result.listed == 0 and not result.cancelled and not result.errors:
         msg = "목록 0건 — 사이트 구조가 바뀌었을 수 있다. 기존 데이터는 그대로 둔다 (PRD-001)."
         result.warnings.append(msg)

@@ -1,5 +1,7 @@
 """kosaf_api 출처가 DB 저장소·워커·CLI에서 동작한다 (가짜 API, 임시 DB)."""
 
+import os
+
 import pytest
 from psycopg.rows import dict_row
 from test_kosaf_api import FakeOdcloud, source_id_for
@@ -73,12 +75,11 @@ def test_cli_kosaf_api_to_db(conn, odcloud, database_url, tmp_path, monkeypatch,
 def test_cli_reads_key_only_from_env_file_line(conn, odcloud, tmp_path, monkeypatch, capsys):
     env = tmp_path / "my.env"
     env.write_text("OTHER_VALUE=nope\nDATA_GO_KR_SERVICE_KEY=fromfile\n", encoding="utf-8")
-    monkeypatch.delenv("DATA_GO_KR_SERVICE_KEY", raising=False)
     assert cli.main(["kosaf-api", "--dry-run", "--env-file", str(env),
                      "--data-dir", str(tmp_path)]) == 0
     out = capsys.readouterr().out
     assert "fromfile" not in out and "nope" not in out and "목록 4건" in out
-    monkeypatch.delenv("DATA_GO_KR_SERVICE_KEY", raising=False)
+    assert "DATA_GO_KR_SERVICE_KEY" not in os.environ  # .env 값을 프로세스 환경에 넣지 않는다
 
 
 def test_worker_runs_kosaf_api_and_writes_notices(conn, odcloud, database_url, tmp_path,
@@ -109,3 +110,17 @@ def test_worker_missing_key_marks_run_failed_without_leaking(conn, database_url,
         "SELECT status, error FROM collection_runs WHERE id = %s", (run_id,)).fetchone()
     assert run["status"] == "failed"
     assert "DATA_GO_KR_SERVICE_KEY" in run["error"]
+
+
+def test_worker_reads_key_from_env_file_without_touching_os_environ(
+        conn, odcloud, database_url, tmp_path, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    env = tmp_path / "my.env"
+    env.write_text(f"DATA_GO_KR_SERVICE_KEY={FAKE_KEY}\n", encoding="utf-8")
+    run_id = conn.execute("INSERT INTO collection_runs (source, trigger) "
+                          "VALUES ('kosaf_api', 'manual') RETURNING id").fetchone()[0]
+    assert worker_cli.main(["--once", "--data-dir", str(tmp_path), "--env-file", str(env)]) == 0
+    status = conn.execute("SELECT status FROM collection_runs WHERE id = %s",
+                          (run_id,)).fetchone()[0]
+    assert status == "succeeded"
+    assert "DATA_GO_KR_SERVICE_KEY" not in os.environ

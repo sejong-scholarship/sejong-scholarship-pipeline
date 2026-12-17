@@ -3,6 +3,7 @@
 실제 네트워크 없음 — Swagger·행은 `tests/fixtures/kosaf_api/`의 JSON, 요청은 `httpx.MockTransport`.
 """
 
+import itertools
 import json
 import pathlib
 from datetime import date
@@ -285,3 +286,68 @@ def test_get_service_key_unquotes_portal_encoded_key():
     assert kosaf_api.get_service_key({"DATA_GO_KR_SERVICE_KEY": "ab%2Bc%2F"}) == "ab+c/"
     with pytest.raises(KosafApiError):
         kosaf_api.get_service_key({})
+
+
+# ---------- 중복 행 선택 (결정적) ----------
+
+def _dup(start, extra="", url="https://x.invalid"):
+    return {"운영기관명": "중복재단", "상품명": "중복 상품", "상품구분": "장학금",
+            "대학구분": "4년제", "홈페이지 주소": url, "모집시작일": start, "비고": extra}
+
+
+def _chosen(rows, tmp_path=None):
+    fake = FakeOdcloud(rows=rows)
+    src = KosafApiSource(fake.client(), KEY, per_page=2)
+    refs = list(src.list_notices())
+    assert len(refs) == 1
+    n = src.fetch_notice(refs[0])
+    return n.url, n.content_hash, any("중복" in x for x in src.notes)
+
+
+def test_duplicate_rows_pick_latest_start_date_regardless_of_order():
+    rows = [_dup("2026-03-01", url="https://old.invalid"), _dup("2026-09-01", url="https://new.invalid"),
+            _dup("", url="https://none.invalid")]
+    results = {_chosen(list(p))[:2] for p in itertools.permutations(rows)}
+    assert len(results) == 1 and results.pop()[0] == "https://new.invalid"
+    assert _chosen(rows)[2] is True
+
+
+def test_duplicate_rows_with_same_start_date_pick_first_body_in_sort_order():
+    rows = [_dup("2026-09-01", extra="나", url="https://b.invalid"),
+            _dup("2026-09-01", extra="가", url="https://a.invalid"),
+            _dup("2026-09-01", extra="다", url="https://c.invalid")]
+    results = {_chosen(list(p))[:2] for p in itertools.permutations(rows)}
+    assert len(results) == 1 and results.pop()[0] == "https://a.invalid"
+
+
+# ---------- 상한·호스트 오류 ----------
+
+def test_page_cap_is_reported_as_warning(monkeypatch, tmp_path):
+    monkeypatch.setattr(kosaf_api, "MAX_PAGES", 1)
+    rows = [dict(_dup("2026-09-01"), 상품명=f"상품{i}") for i in range(5)]
+    fake = FakeOdcloud(rows=rows)
+    spec = collect.SOURCES["kosaf-api"]
+    monkeypatch.setitem(collect.SOURCES, "kosaf-api", collect.SourceSpec(
+        spec.label, spec.url, lambda client, att, *a: KosafApiSource(client, KEY, per_page=2),
+        hosts=spec.hosts, min_interval=spec.min_interval, attachments=False))
+    events = []
+    result = run_collection("kosaf-api", CollectOptions(data_dir=tmp_path, client=fake.client()),
+                            progress=events.append)
+    assert result.listed == 2
+    assert len(result.warnings) == 1 and "상한" in result.warnings[0]
+    assert any(e.kind == "warning" for e in events)
+
+
+def test_user_max_pages_does_not_warn(odcloud, tmp_path):
+    result = run_collection("kosaf-api", CollectOptions(
+        data_dir=tmp_path, client=odcloud.client(), max_pages=1, dry_run=True))
+    assert not result.warnings
+
+
+def test_host_not_allowed_is_not_reported_as_non_json():
+    client = PoliteClient(allowed_hosts={"example.invalid"}, default_interval=0.5,
+                          sleep=lambda s: None)
+    src = KosafApiSource(client, KEY)
+    with pytest.raises(kosaf_api.KosafApiError) as e:
+        src.resolve_endpoint()
+    assert "허용하지 않은 호스트" in str(e.value) and "JSON" not in str(e.value)

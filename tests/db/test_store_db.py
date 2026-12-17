@@ -4,6 +4,7 @@ import json
 import os
 from datetime import UTC, date, datetime, timedelta
 
+import psycopg
 import pytest
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
@@ -169,6 +170,57 @@ def test_requires_notices_tables():
         connect(admin)
 
 
+# ---------- 레코드 없는 행 · 관리자 숨김 · 사유 유지 ----------
+
+def _stored(store, conn, **cols):
+    store.save(notice(), change="new", notice_type="application")
+    for k, v in cols.items():
+        conn.execute(f"UPDATE notices SET {k} = %s::notice_status WHERE source_id = '896512'"
+                     if k == "status" else
+                     f"UPDATE notices SET {k} = %s WHERE source_id = '896512'", (v,))
+
+
+@pytest.mark.parametrize("reason", [None, "관리자 숨김", "스팸", "not_application_manual"])
+def test_changed_keeps_admin_hidden_without_record(store, conn, reason):
+    _stored(store, conn, status="hidden", status_reason=reason)
+    store.save(notice("바뀐 본문", fetched=T1), change="changed", notice_type="application")
+    r = row(conn)
+    assert (r["status"], r["status_reason"], r["needs_review"]) == ("hidden", reason, False)
+    assert r["body_text"] == "바뀐 본문"  # 원문은 갱신
+
+
+def test_changed_keeps_admin_hidden_even_if_collector_would_hide_for_other_reason(store, conn):
+    _stored(store, conn, status="hidden", status_reason="관리자 사유")
+    store.save(notice("바뀜", fetched=T1), change="changed", notice_type="result")
+    assert (row(conn)["status"], row(conn)["status_reason"]) == ("hidden", "관리자 사유")
+
+
+@pytest.mark.parametrize("old_reason", ["not_application", "not_target"])
+def test_changed_reclassifies_collector_hidden_without_record(store, conn, old_reason):
+    _stored(store, conn, status="hidden", status_reason=old_reason)
+    store.save(notice("바뀜", fetched=T1), change="changed", notice_type="application")
+    r = row(conn)
+    assert (r["status"], r["status_reason"]) == ("collected", None)
+    store.save(notice("또 바뀜", fetched=T1), change="changed", notice_type="result")
+    assert (row(conn)["status"], row(conn)["status_reason"]) == ("hidden", "not_application")
+
+
+def test_changed_failed_without_record_is_reclassified(store, conn):
+    _stored(store, conn, status="failed", status_reason="구조화 실패")
+    store.save(notice("바뀜", fetched=T1), change="changed", notice_type="result")
+    assert (row(conn)["status"], row(conn)["status_reason"]) == ("hidden", "not_application")
+
+
+def test_status_reason_is_kept_when_status_is_kept(store, conn):
+    _stored(store, conn)
+    add_record(conn, row(conn)["id"], "admin")
+    conn.execute("UPDATE notices SET status = 'published', status_reason = '관리자 메모' "
+                 "WHERE source_id = '896512'")
+    store.save(notice("바뀜", fetched=T1), change="changed", notice_type="application")
+    r = row(conn)
+    assert (r["status"], r["status_reason"], r["needs_review"]) == ("published", "관리자 메모", True)
+
+
 # ---------- run_collection + DB ----------
 
 class OneShotSource:
@@ -226,15 +278,16 @@ def test_import_files_is_idempotent_and_applies_rules(store, conn, tmp_path):
     folder = seed_files(tmp_path / "raw")
     lines = []
     counts = import_files(folder, store, progress=lines.append)
-    assert counts == {"new": 3, "changed": 0, "unchanged": 0, "failed": 0}
+    assert counts == {"new": 3, "changed": 0, "unchanged": 0, "skipped": 0, "failed": 0}
     assert row(conn, "1002")["status"] == "hidden"  # result → hidden/not_application
     assert row(conn, "1000")["status"] == "collected"
     assert row(conn, "1000")["first_seen_at"] == T0  # 파일의 first_collected_at 보존
     again = import_files(folder, store, progress=lambda m: None)
-    assert again == {"new": 0, "changed": 0, "unchanged": 3, "failed": 0}
+    assert again == {"new": 0, "changed": 0, "unchanged": 3, "skipped": 0, "failed": 0}
     # 파일 쪽 본문이 바뀌면 changed
-    FileNoticeStore(tmp_path / "raw").save(notice("바뀐 본문", sid="1000", title="신청 안내 0"),
-                                           change="changed", notice_type="application")
+    FileNoticeStore(tmp_path / "raw").save(
+        notice("바뀐 본문", sid="1000", title="신청 안내 0", fetched=T1),
+        change="changed", notice_type="application")
     assert import_files(folder, store, progress=lambda m: None)["changed"] == 1
     assert row(conn, "1000")["body_text"] == "바뀐 본문"
     assert conn.execute("SELECT count(*) FROM notices").fetchone()[0] == 3
@@ -254,7 +307,143 @@ def test_import_root_folder_skips_runs(store, tmp_path):
     assert counts["new"] == 3 and counts["failed"] == 0
 
 
+def write_copy(folder, name, n):
+    """`n`을 FileNoticeStore 형식으로 `<folder>/<name>/sejong_board/<id>.json`에 쓴다."""
+    FileNoticeStore(folder / name).save(n, change="new", notice_type="application")
+    return folder / name
+
+
+def test_import_files_does_not_overwrite_newer_db_row_with_older_file(store, conn, tmp_path):
+    store.save(notice("DB의 새 본문", fetched=T1), change="new", notice_type="application")
+    folder = write_copy(tmp_path, "old", notice("오래된 파일 본문", fetched=T0))
+    counts = import_files(folder, store, progress=lambda m: None)
+    assert counts["skipped"] == 1 and counts["changed"] == 0 and counts["failed"] == 0
+    r = row(conn)
+    assert r["body_text"] == "DB의 새 본문" and r["fetched_at"] == T1
+
+
+def test_import_files_older_file_with_same_hash_does_not_move_fetched_at_back(store, conn,
+                                                                            tmp_path):
+    store.save(notice(fetched=T1), change="new", notice_type="application")
+    counts = import_files(write_copy(tmp_path, "old", notice(fetched=T0)), store,
+                          progress=lambda m: None)
+    assert counts["new"] == counts["changed"] == 0 and row(conn)["fetched_at"] == T1
+
+
+def test_import_files_newer_file_updates_db(store, conn, tmp_path):
+    store.save(notice("DB 본문", fetched=T0), change="new", notice_type="application")
+    folder = write_copy(tmp_path, "new", notice("파일의 새 본문", fetched=T1))
+    assert import_files(folder, store, progress=lambda m: None)["changed"] == 1
+    assert (row(conn)["body_text"], row(conn)["fetched_at"]) == ("파일의 새 본문", T1)
+
+
+@pytest.mark.parametrize("newest_first", [True, False])
+def test_import_files_same_source_id_in_many_files_uses_newest_only(store, conn, tmp_path,
+                                                                    newest_first):
+    names = ("a", "z") if newest_first else ("z", "a")
+    write_copy(tmp_path, names[0], notice("가장 새 본문", fetched=T1 + timedelta(days=1)))
+    write_copy(tmp_path, names[1], notice("옛 본문", fetched=T0))
+    write_copy(tmp_path, "m", notice("중간 본문", fetched=T1))
+    counts = import_files(tmp_path, store, progress=lambda m: None)
+    assert counts["new"] == 1 and counts["skipped"] == 2 and counts["failed"] == 0
+    assert row(conn)["body_text"] == "가장 새 본문"
+
+
+def test_import_files_finds_files_under_a_parent_named_runs(store, conn, tmp_path):
+    folder = seed_files(tmp_path / "runs" / "backup" / "raw")
+    counts = import_files(folder, store, progress=lambda m: None)
+    assert counts["new"] == 3 and counts["failed"] == 0
+    # 가져오는 폴더 안의 runs/는 여전히 건너뛴다
+    assert import_files(folder.parent, store, progress=lambda m: None)["new"] == 0
+
+
+def test_import_files_strips_nul(store, conn, tmp_path):
+    folder = write_copy(tmp_path, "n", notice("가\x00나", fetched=T0, title="제\x00목"))
+    assert import_files(folder, store, progress=lambda m: None)["new"] == 1
+    assert (row(conn)["body_text"], row(conn)["title"]) == ("가나", "제목")
+
+
+# ---------- DB 오류 격리 · NUL ----------
+
+class FlakyStore:
+    """DB 저장소를 감싸 특정 글에서 오류를 낸다."""
+
+    def __init__(self, inner, fail_on, exc):
+        self.inner, self.fail_on, self.exc = inner, fail_on, exc
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def save(self, notice, **kw):
+        if notice.source_id == self.fail_on:
+            raise self.exc
+        return self.inner.save(notice, **kw)
+
+
+def _run_fake(store, tmp_path, monkeypatch, src=None):
+    src = src or OneShotSource()
+    monkeypatch.setitem(collect.SOURCES, "fake-board",
+                        collect.SourceSpec("가짜", "https://fake.invalid/", src.build))
+    return run_collection("fake-board", CollectOptions(
+        data_dir=tmp_path, store=store, client=collect.PoliteClient()))
+
+
+def test_data_error_on_one_notice_fails_only_that_notice(store, tmp_path, monkeypatch):
+    flaky = FlakyStore(store, "1", psycopg.errors.UntranslatableCharacter("bad"))
+    result = _run_fake(flaky, tmp_path, monkeypatch)
+    assert result.counts["new"] == 1 and result.counts["failed"] == 1
+    assert [e["source_id"] for e in result.errors] == ["1"]
+    assert store.known_ids("fake_board") == {"2"}
+
+
+def test_operational_error_stops_the_run(store, tmp_path, monkeypatch):
+    flaky = FlakyStore(store, "1", psycopg.OperationalError("connection lost"))
+    with pytest.raises(psycopg.OperationalError):
+        _run_fake(flaky, tmp_path, monkeypatch)
+
+
+def test_counts_follow_save_return_value(store, tmp_path, monkeypatch):
+    class Racy(FlakyStore):
+        def save(self, notice, **kw):
+            self.inner.save(notice, **kw)
+            return "unchanged"  # 다른 실행이 먼저 저장한 경우
+
+    result = _run_fake(Racy(store, None, None), tmp_path, monkeypatch)
+    assert result.counts["unchanged"] == 2 and result.counts["new"] == 0
+
+
+def test_nul_characters_are_stripped_before_saving(store, conn, tmp_path, monkeypatch):
+    src = OneShotSource()
+    src.bodies["1"] = "본\x00문"
+    orig = src.fetch_notice
+
+    def fetch(ref):
+        n = orig(ref)
+        n.title = n.title + "\x00"
+        n.attachments = [Attachment("a\x00.pdf", "https://x/a.pdf", "pdf", text="첨\x00부")]
+        n.refresh_hash()
+        return n
+
+    src.fetch_notice = fetch
+    result = _run_fake(store, tmp_path, monkeypatch, src)
+    assert result.counts["new"] == 2 and result.counts["failed"] == 0
+    r = row(conn, "1", "fake_board")
+    assert r["body_text"] == "본문" and r["title"] == "신청 안내 1"
+    assert r["attachments"][0]["name"] == "a.pdf" and r["attachments"][0]["text"] == "첨부"
+    again = _run_fake(store, tmp_path, monkeypatch, src)  # 해시도 정리된 값이라 unchanged
+    assert again.counts["unchanged"] == 2
+
+
 # ---------- CLI ----------
+
+def test_cli_import_files_with_nothing_to_import_warns_and_exits_1(conn, database_url, tmp_path,
+                                                                   monkeypatch, capsys):
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    assert cli.main(["import-files", "--from", str(empty)]) == 1
+    assert "가져올 파일이 없다" in capsys.readouterr().err
+
 
 def test_cli_import_files(conn, database_url, tmp_path, monkeypatch, capsys):
     folder = seed_files(tmp_path / "raw")

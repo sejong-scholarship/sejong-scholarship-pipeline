@@ -31,6 +31,7 @@ from sejong_pipeline.collect import (
     env_flag,
     run_collection,
 )
+from sejong_pipeline.sources.kosaf_api import KEY_ENV
 from sejong_pipeline.store import NoticeStore
 from sejong_pipeline.worker.db import Run, finish_run, read_cancel, write_progress
 
@@ -81,6 +82,7 @@ def to_collect_options(options: Mapping, *, env: Mapping[str, str],
         since=since, max_pages=max_pages, only_new=options.get("onlyNew") is True,
         attachments_enabled=requested and env_flag(env.get(ATTACHMENTS_ENV)),
         should_cancel=should_cancel, data_dir=pathlib.Path(data_dir), store=store,
+        service_key=env.get(KEY_ENV) or None,
     )
 
 

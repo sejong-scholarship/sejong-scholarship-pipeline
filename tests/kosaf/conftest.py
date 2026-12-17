@@ -16,3 +16,4 @@ def _no_real_network(monkeypatch):
 def _isolated_env(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("DATA_GO_KR_SERVICE_KEY", raising=False)  # CLI가 .env 값을 남기지 않는지 본다

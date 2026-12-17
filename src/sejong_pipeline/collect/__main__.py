@@ -112,7 +112,12 @@ def import_main(argv: list[str]) -> int:
     with conn:
         counts = import_files(args.source_dir, DbNoticeStore(conn), progress=lambda m: print(m))
     print(f"\n결과: new {counts['new']} · changed {counts['changed']} · "
-          f"unchanged {counts['unchanged']} · failed {counts['failed']}")
+          f"unchanged {counts['unchanged']} · skipped {counts['skipped']} · "
+          f"failed {counts['failed']}")
+    if not any(counts.values()):
+        print(f"가져올 파일이 없다: {args.source_dir} (*.json, runs/ 제외) — 폴더를 확인한다",
+              file=sys.stderr)
+        return 1
     return 1 if counts["failed"] else 0
 
 
@@ -143,8 +148,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         attachments = env_flag(read_env_value(args.env_file, ATTACHMENTS_ENV))
 
-    if KEY_ENV not in os.environ and (key := read_env_value(args.env_file, KEY_ENV)):
-        os.environ[KEY_ENV] = key  # 인증키는 .env에서 그 한 줄만 (출력 안 함)
+    # 인증키는 .env에서 그 한 줄만 읽어 옵션으로 넘긴다 (os.environ에 넣지 않고 출력도 안 한다)
+    service_key = os.environ.get(KEY_ENV) or read_env_value(args.env_file, KEY_ENV) or None
 
     store = None
     conn = None
@@ -170,7 +175,7 @@ def main(argv: list[str] | None = None) -> int:
         result = run_collection(args.source, CollectOptions(
             since=args.since, max_pages=args.max_pages, dry_run=args.dry_run,
             only_new=args.only_new, attachments_enabled=attachments, should_cancel=cancel,
-            data_dir=args.data_dir, store=store,
+            data_dir=args.data_dir, store=store, service_key=service_key,
         ), progress=_print_event)
     finally:
         signal.signal(signal.SIGINT, previous)

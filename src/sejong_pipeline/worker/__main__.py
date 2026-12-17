@@ -153,8 +153,6 @@ def main(argv: list[str] | None = None) -> int:
             value = read_env_value(args.env_file, key)
         if value is not None:
             env[key] = value
-    if env.get(KEY_ENV):
-        os.environ.setdefault(KEY_ENV, env[KEY_ENV])  # kosaf_api 출처가 환경변수에서 읽는다
     url = env.get(DB_ENV)
     if not url:
         print(f"{DB_ENV}가 없다 — BE와 같은 개발 DB 주소를 환경변수나 .env에 넣는다 "
