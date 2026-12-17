@@ -44,7 +44,6 @@ log = logging.getLogger(__name__)
 
 ATTACHMENTS_ENV = "SEJONG_ATTACHMENTS_ENABLED"
 DEFAULT_DATA_DIR = pathlib.Path("data/raw")
-SOURCES = {"sejong-board": "세종대 장학 게시판"}
 COUNT_KEYS = ("new", "changed", "unchanged", "skipped", "failed")
 
 # 상세 요청 중 받을 수 있는 오류 — 한 건 실패로 세고 계속한다
@@ -98,6 +97,25 @@ class RunResult:
         return d
 
 
+@dataclass(frozen=True)
+class SourceSpec:
+    """출처 레지스트리 항목. `build(client, attachments_enabled)`가 출처 객체를 만든다."""
+
+    label: str
+    url: str
+    build: Callable[[PoliteClient, bool], Source]
+
+
+def _build_sejong_board(client: PoliteClient, attachments_enabled: bool) -> Source:
+    return SejongBoardSource(client, AttachmentProcessor(client, enabled=attachments_enabled))
+
+
+# 출처 키 → 사양. 테스트는 네트워크 없는 가짜 출처를 여기에 등록한다 (monkeypatch.setitem).
+SOURCES: dict[str, SourceSpec] = {
+    "sejong-board": SourceSpec("세종대 장학 게시판", BASE_URL, _build_sejong_board),
+}
+
+
 def make_client(options: CollectOptions) -> PoliteClient:
     """세종대 호스트만, 요청 간격 10초 이상, 요청 로그는 `<data_dir>/requests.log`."""
     return PoliteClient(allowed_hosts={SEJONG_HOST},
@@ -113,12 +131,6 @@ def estimate_message(*, max_pages: int | None, interval: float) -> str:
     return f"요청당 {interval:.0f}초 · 최대 약 {minutes}분 (요청 최대 {requests}건, 첨부 제외)"
 
 
-def _build_source(source: str, client: PoliteClient, attachments_enabled: bool) -> Source:
-    if source == "sejong-board":
-        return SejongBoardSource(client, AttachmentProcessor(client, enabled=attachments_enabled))
-    raise ValueError(f"알 수 없는 출처: {source} (가능: {', '.join(SOURCES)})")
-
-
 def run_collection(source: str, options: CollectOptions,
                    progress: Callable[[ProgressEvent], None] | None = None) -> RunResult:
     if source not in SOURCES:
@@ -132,11 +144,12 @@ def run_collection(source: str, options: CollectOptions,
     client = make_client(options) if own_client else options.client
     client.should_cancel = options.should_cancel
     store = options.store or FileNoticeStore(pathlib.Path(options.data_dir))
-    src = _build_source(source, client, attachments)
+    spec = SOURCES[source]
+    src = spec.build(client, attachments)
 
     interval = client.interval_for(SEJONG_HOST)
     emit(ProgressEvent("start", "\n".join([
-        f"대상: {SOURCES[source]} ({BASE_URL})",
+        f"대상: {spec.label} ({spec.url})",
         (f"범위: since={options.since or '처음부터'} · max_pages={options.max_pages or '제한 없음'}"
         f"{' · 목록만(dry-run)' if options.dry_run else ''}"
         f"{' · 새 글만' if options.only_new else ''}"),

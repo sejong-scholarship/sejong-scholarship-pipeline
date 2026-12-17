@@ -9,6 +9,18 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      # 워커 테스트용 PostgreSQL (테스트가 임시 DB를 만들고 지운다). CI에서는 DB 테스트 필수.
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      WORKER_TEST_ADMIN_URL: postgresql://postgres@localhost:5432/postgres
+      WORKER_DB_TESTS_REQUIRED: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
