@@ -69,6 +69,10 @@ ALTER TABLE "notices" ADD CONSTRAINT "notices_current_record_id_fkey" FOREIGN KE
 -- AddForeignKey
 ALTER TABLE "scholarship_records" ADD CONSTRAINT "scholarship_records_notice_id_fkey" FOREIGN KEY ("notice_id") REFERENCES "notices"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
+-- BE 20261217104711_auth_hardening: 공고는 자기 공고의 구조화 결과만 가리킬 수 있다
+CREATE UNIQUE INDEX "scholarship_records_id_notice_id_key" ON "scholarship_records"("id", "notice_id");
+ALTER TABLE "notices" ADD CONSTRAINT "notices_current_record_same_notice_fkey" FOREIGN KEY ("current_record_id", "id") REFERENCES "scholarship_records"("id", "notice_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
 -- 시드 (tables.md 2주차): 한국장학재단 API 자동 실행 설정, 기본 꺼짐.
 INSERT INTO "collection_schedules" ("source", "enabled", "times", "options", "updated_at")
 VALUES ('kosaf_api', false, ARRAY['06:00']::TEXT[], '{}', CURRENT_TIMESTAMP)
