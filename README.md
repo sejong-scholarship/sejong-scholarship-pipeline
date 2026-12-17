@@ -148,13 +148,31 @@ uv run python -m sejong_pipeline.label serve --labeler 이름
 - 덮어쓰기 방지: 공고를 열 때 받은 파일 해시(`label_hash`, 파일이 없으면 null)를 저장 때 `base_hash`로 보낸다(`PUT {"base_hash", "label"}`, 필수). 그 사이 파일이 바뀌었으면 서버가 **409**, 화면에 "다른 곳에서 저장됨 — 다시 불러오기"가 뜨고 저장되지 않는다(다시 불러오면 화면의 변경이 사라진다).
 - 학년 카드에서 예외(`overrides`)도 입력한다: `grade_level`은 5년제·최종학년 학년 목록(예: "3학년 1학기 진학예정(5년제는 4학년)" → 학년 3 · 다음 학기 · 5년제 4), `completed_semesters`는 5년제·최종학년 최소·최대.
 - 전체 스키마 라벨(`label_version` 없음)이나 깨진 JSON 파일은 읽기 전용으로 열리고 경고가 뜬다 (저장하면 다른 필드가 사라진다, 서버는 403).
-- `--out`을 생략하면 공용 `eval/goldset`에 저장하므로 콘솔과 화면 위에 "공용 폴더에 저장 중 — 시범은 --out eval/goldset-pilot/<이름>"이 뜬다.
+- `--out`·`--mode pilot` 없이 띄우면(본 라벨링) 공용 `eval/goldset`에 저장하므로 화면 위에 "본 라벨링 — 공용 폴더" 배지와 경고가 뜬다.
 - 라벨 검증: `uv run python -m sejong_pipeline.schema.validate --kind goldset-label --check-quotes eval/goldset` (`--source-dir eval/goldset`: 시범 폴더처럼 옆에 `.txt`가 없을 때, `--require-complete`: 미확정 필드도 실패).
+
+### 관리자 페이지에서 쓰기 (FR `/admin/labeling`)
+
+FR 관리자 페이지가 이 도구를 iframe으로 띄운다 (FR dev·preview 서버가 `/labeling-tool` → `127.0.0.1:8765`로 프록시, `changeOrigin`으로 Host를 `127.0.0.1:8765`로 바꿔 보낸다). 도구는 **사람이 따로 켜 둔다** (127.0.0.1 바인딩 그대로, 새 DB·BE API 없음).
+
+```bash
+# 시범 10건 (각자 자기 이름으로, 화면에서 이름 입력) — 맥·Windows 같음
+uv run python -m sejong_pipeline.label serve --mode pilot --no-browser
+# 본 라벨링 (공용 eval/goldset에 저장)
+uv run python -m sejong_pipeline.label serve --no-browser
+```
+
+- 정적 페이지의 모든 요청이 상대 경로라 `http://localhost:5173/labeling-tool/` 아래에서도, 직접 `http://127.0.0.1:8765/`에서도 동작한다.
+- `--mode pilot`: 화면 상단에서 라벨러 이름(한글·영문·숫자·`-_` 1~20자)을 입력하면 `eval/goldset-pilot/<이름>/`에 저장하고, **그 이름의 라벨만** 목록·API에 보인다 (서버는 요청마다 `?labeler=이름`을 받아 폴더를 정한다). 목록은 시범 10건(manifest 위에서부터 출처별 5건)뿐이다 (`--pilot-ids 출처/id,...`로 직접 지정 가능). 상단 배지 "시범 모드 — 다른 사람 라벨은 보이지 않습니다". 같은 PC에서 이름만 바꾸면 남의 폴더가 열리므로 **서로 보지 않고 다는 것은 사람 약속**이다.
+- `--mode final`(기본): 저장 위치는 `eval/goldset`, 라벨러 이름은 화면 상단 입력 (브라우저 localStorage에 기억). 배지 "본 라벨링 — 공용 폴더".
+- `--out`·`--labeler`를 주면 모드와 상관없이 그대로 우선한다 (옛 방식 호환).
+- 배포 대비 `--allowed-host 도메인`(반복 가능)으로 허용 Host를 늘릴 수 있다. 기본은 `127.0.0.1`·`localhost`뿐이고, 바인딩 주소를 바꾸는 옵션은 없다.
 
 ### 시범 10건 (labeling-guide §5)
 
 ```bash
-# 각자 자기 폴더에 (커밋하지 않음, .gitignore). 시범 10건 = manifest.csv 위에서부터 출처별 5건
+# 화면에서 이름을 고르는 방식(위): serve --mode pilot --no-browser
+# 또는 각자 자기 폴더에 (옛 방식) (커밋하지 않음, .gitignore). 시범 10건 = manifest.csv 위에서부터 출처별 5건
 uv run python -m sejong_pipeline.label serve --labeler 이규형 --out eval/goldset-pilot/이규형
 uv run python -m sejong_pipeline.label serve --labeler 박서현 --out eval/goldset-pilot/박서현 --port 8766
 # 검증 후 두 사람 라벨 비교 → 불일치 목록으로 함께 원문 보고 결정

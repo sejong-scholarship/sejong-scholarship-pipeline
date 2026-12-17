@@ -374,22 +374,56 @@ function assignErrors(errs) {
   });
 }
 
+// 모든 요청은 상대 경로다 (프록시 하위 경로 /labeling-tool/ 아래에서도, 직접 127.0.0.1:8765/ 에서도 동작).
+// pilot 모드는 요청마다 ?labeler=이름 으로 저장 폴더를 정한다.
+function labelerName() { return $("#labeler").value.trim(); }
+function withLabeler(path) {
+  const n = labelerName();
+  return n ? path + (path.includes("?") ? "&" : "?") + "labeler=" + encodeURIComponent(n) : path;
+}
 async function api(path, opts) {
-  const r = await fetch(path, opts);
+  const r = await fetch(withLabeler(path), opts);
   return { status: r.status, body: await r.json() };
 }
+const NAME_RE = /^[0-9A-Za-z가-힣_-]{1,20}$/;
 async function loadList() {
-  S.notices = (await api("/api/notices")).body;
+  if (S.cfg.mode === "pilot" && !NAME_RE.test(labelerName())) {
+    S.notices = [];
+    renderList();
+    $("#list").innerHTML = '<div class="grp">상단에 라벨러 이름을 입력하세요 (한글·영문·숫자·-_ 1~20자)</div>';
+    return;
+  }
+  const r = await api("api/notices");
+  S.notices = r.status === 200 ? r.body : [];
   renderList();
+}
+function rememberName(n) {
+  try {
+    const names = JSON.parse(localStorage.getItem("labelers") || "[]").filter((x) => x !== n);
+    names.unshift(n);
+    localStorage.setItem("labelers", JSON.stringify(names.slice(0, 8)));
+    localStorage.setItem("labeler", n);
+  } catch (e) { /* 무시 */ }
+}
+function fillNameList() {
+  try {
+    const names = JSON.parse(localStorage.getItem("labelers") || "[]");
+    $("#labelers").innerHTML = names.map((n) => `<option value="${esc(n)}">`).join("");
+  } catch (e) { /* 무시 */ }
+}
+function resetView() {
+  S.cur = null; S.model = null; S.text = ""; S.dirty = false; S.errors = []; S.msg = null; S.activeId = null;
+  $("#text").textContent = "왼쪽에서 공고를 고르세요.";
+  $("#form").innerHTML = "";
 }
 async function openNotice(source, source_id, force = false) {
   if (!force && S.dirty && !confirm("저장하지 않은 변경이 있습니다. 버리고 이동할까요?")) return;
-  const { status, body } = await api(`/api/notice/${encodeURIComponent(source)}/${encodeURIComponent(source_id)}`);
+  const { status, body } = await api(`api/notice/${encodeURIComponent(source)}/${encodeURIComponent(source_id)}`);
   if (status !== 200) return;
   S.cur = { source, source_id };
   S.text = body.text;
   S.model = body.label ? modelFromLabel(body.label) : emptyModel();
-  if (body.label && body.label.labeler && !$("#labeler").value) $("#labeler").value = body.label.labeler;
+  if (S.cfg.mode !== "pilot" && body.label && body.label.labeler && !$("#labeler").value) $("#labeler").value = body.label.labeler;
   S.dirty = false; S.errors = []; S.activeId = null; S.selection = "";
   S.hash = body.label_hash ?? null; S.readonly = body.readonly || null; S.conflict = false;
   const missing = body.missing.map((k) => NONE_LABEL[k]).join(", ");
@@ -423,10 +457,11 @@ async function save() {
   if (!S.cur || S.readonly) return;
   const labeler = $("#labeler").value.trim();
   if (!labeler) { setMsg("errbox", "상단에 라벨러 이름을 입력하세요."); renderForm(); return; }
-  try { localStorage.setItem("labeler", labeler); } catch (e) { /* 무시 */ }
+  if (S.cfg.mode === "pilot" && !NAME_RE.test(labeler)) { setMsg("errbox", "이름은 한글·영문·숫자·-_ 1~20자만 쓸 수 있습니다."); renderForm(); return; }
+  rememberName(labeler);
   let L;
   try { L = buildLabel(); } catch (e) { setMsg("errbox", e.message); renderForm(); return; }
-  const { status, body } = await api(`/api/label/${encodeURIComponent(S.cur.source)}/${encodeURIComponent(S.cur.source_id)}`,
+  const { status, body } = await api(`api/label/${encodeURIComponent(S.cur.source)}/${encodeURIComponent(S.cur.source_id)}`,
     { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ base_hash: S.hash, label: L }) });
   S.conflict = false;
   if (status === 200) {
@@ -449,13 +484,26 @@ async function save() {
 // ---------- 이벤트 ----------
 document.addEventListener("DOMContentLoaded", async () => {
   try { const v = localStorage.getItem("labeler"); if (v) $("#labeler").value = v; } catch (e) { /* 무시 */ }
-  S.cfg = (await api("/api/config")).body;
+  fillNameList();
+  S.cfg = (await api("api/config")).body;
   if (S.cfg.labeler) $("#labeler").value = S.cfg.labeler;
+  const badge = $("#modebadge");
+  badge.className = "mbadge " + (S.cfg.mode === "pilot" ? "pilot" : "final");
+  badge.textContent = S.cfg.mode === "pilot" ? "시범 모드 — 다른 사람 라벨은 보이지 않습니다" : "본 라벨링 — 공용 폴더";
   $("#outdir").textContent = "저장: " + S.cfg.out;
-  if (S.cfg.shared_out) { const b = $("#banner"); b.hidden = false; b.textContent = "공용 폴더에 저장 중 — 시범은 --out eval/goldset-pilot/<이름>"; }
-  S.deps = (await api("/api/departments")).body;
+  if (S.cfg.mode === "final" && S.cfg.shared_out) { const b = $("#banner"); b.hidden = false; b.textContent = "공용 폴더(eval/goldset)에 저장됩니다 — 시범은 서버를 --mode pilot 으로 띄우세요"; }
+  S.deps = (await api("api/departments")).body;
   S.depMap = Object.fromEntries(S.deps.map((d) => [d.code, d]));
   await loadList();
+});
+$("#labeler").addEventListener("change", async () => {
+  const n = labelerName();
+  if (S.cfg.mode === "pilot") {
+    if (S.dirty && !confirm("저장하지 않은 변경이 있습니다. 버리고 이름을 바꿀까요?")) return;
+    resetView();
+    if (NAME_RE.test(n)) { rememberName(n); fillNameList(); }
+    await loadList();
+  } else if (n) { rememberName(n); fillNameList(); }
 });
 $("#q").addEventListener("input", renderList);
 $("#sf").addEventListener("change", renderList);

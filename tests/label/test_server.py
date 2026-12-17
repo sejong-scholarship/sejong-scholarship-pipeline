@@ -66,7 +66,7 @@ def test_static_pages_and_config(env):
     assert status == 200 and "<html" in html
     assert call(env, "/app.js")[0] == 200
     assert call(env, "/api/config")[1] == {"labeler": "테스터", "out": str(env.out), "total": 2,
-                                           "shared_out": False}
+                                           "shared_out": False, "mode": "final"}
 
 
 def test_list_and_notice_text(env):
