@@ -110,7 +110,7 @@ uv run python -m sejong_pipeline.worker --poll 10 --data-dir data/raw
 uv run python -m sejong_pipeline.structure --dry-run                  # 1. 대상·예상 토큰·예상 비용만 (API 호출 없음)
 uv run python -m sejong_pipeline.structure --limit 10 --yes           # 2. 소량 (일반 호출)
 uv run python -m sejong_pipeline.eval run --goldset eval/goldset --out eval/runs/<시각> --yes   # 3. 정답셋 구조화 (라벨은 사람이 달아 둔 뒤)
-uv run python -m sejong_pipeline.eval score --labels eval/goldset --pred eval/runs/<시각>        #    채점 (API 없음, --strict: 미완료·깨진 라벨이면 실패)
+uv run python -m sejong_pipeline.eval score --labels eval/goldset --pred eval/runs/<시각> --json eval/runs/<시각>/_score.json   #    채점 (API 없음, --strict: 미완료·깨진 라벨이면 실패, --json: 그래프·표용 결과 파일)
 uv run python -m sejong_pipeline.structure --batch --limit 2000 --yes # 4. 전체 (Message Batches, 50% 할인)
 uv run python -m sejong_pipeline.structure --resume <batch_id>        #    Ctrl+C로 끊었으면 결과만 수거
 ```
