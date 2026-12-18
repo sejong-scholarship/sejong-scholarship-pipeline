@@ -1,0 +1,218 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810664",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810664"
+  },
+  "notice_type": "application",
+  "name": "2020학년 신입생 장학금 신청 안내",
+  "organization": "학생지원과",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "target_term": {
+    "year": 2020,
+    "semester": 2
+  },
+  "documents": [
+    "가족관계증명서",
+    "재학증명서(휴학자는 휴학증명서)",
+    "차기입학생의 통장사본",
+    "부모님의 재직증명서",
+    "학생명의 통장사본",
+    "장애인증명서",
+    "신분증 사본",
+    "국가유공자 본인 및 자녀: 가족관계증명서, 대학수업료등면제대상자 증명서(보훈청 발급)",
+    "북한이탈주민 본인 및 자녀: 교육지원대상자증명서(시·군·구청 발급), 학력인정증명서, 가족관계증명서"
+  ],
+  "schedule": [
+    {
+      "step": "해당 서류 제출",
+      "start": "2020-03-16",
+      "end": "2020-04-17",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "03.16(월)~04.17(금)까지 해당서류를 학생지원과(집현관 104호)로 제출하여주시기바랍니다",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "세종가족장학금",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "등록금의 30%",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_ratio",
+        "value": 0.3
+      },
+      "duplicate_rules": []
+    },
+    {
+      "name": "재직자녀장학금",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "재직자녀 : 등록금 전액 / 대양재단 재직자녀 : 등록금 50%",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": []
+    },
+    {
+      "name": "장애인장학금",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "중증 : 등록금전액 / 경증 : 등록금 30%",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": []
+    },
+    {
+      "name": "보훈장학금",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "등록금 전액 ( 국고 50%, 교비 50%)",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "any_of": [
+        [
+          {
+            "type": "credits",
+            "min": 15,
+            "scope": "all",
+            "term": "prev",
+            "evidence": {
+              "quote": "직전학기 15 학점 이상취득",
+              "source_field": "body"
+            }
+          }
+        ],
+        [
+          {
+            "type": "credits",
+            "min": 15,
+            "scope": "all",
+            "term": "prev",
+            "overrides": {
+              "final_year": {
+                "min": 10
+              }
+            },
+            "evidence": {
+              "quote": "직전학기 15 학점 ( 최종학년 10 학점 ) 이상 취득",
+              "source_field": "body"
+            }
+          },
+          {
+            "type": "gpa",
+            "min": 2.0,
+            "term": "cumulative",
+            "scale": 4.5,
+            "evidence": {
+              "quote": "평점평균 2.0 이상",
+              "source_field": "body"
+            }
+          }
+        ],
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "disabled"
+            ],
+            "evidence": {
+              "quote": "장애인복지법에 의거 장애등급판정을 받은 학생",
+              "source_field": "body"
+            }
+          }
+        ],
+        [
+          {
+            "type": "percentile_score",
+            "min": 70,
+            "term": "prev",
+            "evidence": {
+              "quote": "직전학기 백분율 70 점 이상",
+              "source_field": "body"
+            }
+          },
+          {
+            "type": "special_status",
+            "any_of": [
+              "veteran_family",
+              "north_korean_defector"
+            ],
+            "evidence": {
+              "quote": "국가유공자 본인 및 자녀 , 북한이탈주민 본인 및 자녀",
+              "source_field": "body"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "직전학기 15 학점 이상취득 , 학사경고자 제외",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "학생 명의 통장을 보유하고 있어야 함",
+      "evidence": {
+        "quote": "학생명의 통장사본",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "본교(일반·특수 대학원 포함)에 형제·자매·배우자 또는 직계존비속 1명 이상이 재적 중이어야 함 (세종가족장학금)",
+      "evidence": {
+        "quote": "해당 학기 현재 형제 , 자매 , 배우자 및 직계존비속 1 명 이상이 본교",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "세종가족장학금은 차기 입학자 1인에게 지급 (선발 방식)",
+      "evidence": {
+        "quote": "차기 입학자 1 인에게 지급",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "본교 또는 대양재단에 재직 중인 교직원의 직계자녀여야 함 (재직자녀장학금)",
+      "evidence": {
+        "quote": "본교 또는 대양재단에 재직 중인 교직원의 직계자녀",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "학사경고자는 제외 (장애인장학금·세종가족장학금)",
+      "evidence": {
+        "quote": "학사경고자 제외",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "조건 (원문 근거 검증 실패, 확인 필요): {\"type\": \"completed_semesters\", \"max\": 0} (근거 quote에 기준값이 없음: max=0 ← \"2020학년 신입생중 다음의 장학금에 해당되는 학생\")",
+      "evidence": null
+    }
+  ]
+}

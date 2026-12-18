@@ -1,0 +1,127 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "239"
+  },
+  "notice_type": "application",
+  "name": "토성장학회 특기장학생",
+  "organization": "토성장학회",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "선발방법은 기관확인 필요, 선발인원 1명",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "장학금 신청서",
+    "직전학기 성적 증명서",
+    "교육비 납입증명서 또는 등록금 고지서",
+    "재학증명서",
+    "1년 거주 확인되는 주민등록등본(전입일 확인)",
+    "건강보험료 납부확인서(최근 6개월분) 부/모 각각 제출",
+    "입상 상장 및 자격증 사본"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-07-20",
+      "end": "2026-08-07",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-08-07",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "특기장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "○ 100만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "국가장학금 및 당해 학기 전액장학금을 받은 자는 신청 불가",
+          "evidence": {
+            "quote": "국가장학금 및 당해 학기 전액장학금을 받은 자는 신청 불가",
+            "source_field": "자격제한 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year"
+      ],
+      "evidence": {
+        "quote": "대학구분: 4년제(5~6년제포함)",
+        "source_field": "대학구분"
+      }
+    },
+    {
+      "type": "grade_level",
+      "values": [
+        2,
+        3,
+        4
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "대학생 2~4학년",
+        "source_field": "특정자격 상세내용"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "품행이 단정하고 문화·예술·체육·과학·기능 분야에 소질과 재능이 뛰어난 자",
+      "evidence": {
+        "quote": "품행이 단정하고 문화·예술·체육·과학·기능 분야에 소질과 재능이 뛰어난 자로서",
+        "source_field": "특정자격 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "도단위 이상의 대회 및 경진대회에서 입상한 자(공고일로부터 1년 이내)",
+      "evidence": {
+        "quote": "도단위 이상의 대회 및 경진대회에서 입상한 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "직전년도 본회의 장학금 미 수혜자",
+      "evidence": {
+        "quote": "직전년도 본회의 장학금 미 수혜자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "공고일 현재 토성면에 1년 이상 주민등록을 두고 실 거주중인 주민 또는 주민의 자녀 (시도 정보 없음)",
+      "evidence": {
+        "quote": "공고일 현재 토성면에 1년 이상 주민등록을 두고 실 거주중인 주민 또는 주민의 자녀",
+        "source_field": "지역거주여부 상세내용"
+      }
+    },
+    {
+      "text": "국가장학금 및 당해 학기 전액장학금을 받은 자는 신청 불가",
+      "evidence": {
+        "quote": "국가장학금 및 당해 학기 전액장학금을 받은 자는 신청 불가",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}

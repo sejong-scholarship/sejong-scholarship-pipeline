@@ -1,0 +1,125 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810703",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810703"
+  },
+  "notice_type": "application",
+  "name": "2021학년도 봉은재단 장학생 선발 안내",
+  "organization": "(재)봉은재단",
+  "category": "external_recommended",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "※ 학교 추천 인원 초과시 직전학기 성적 우수자, 전체학기 성적 우수자 순으로 추천자 선발",
+  "target_term": {
+    "year": 2021,
+    "semester": 1
+  },
+  "documents": [
+    "추천서(학장 또는 학과장)",
+    "성적증명서",
+    "주민등록등본",
+    "보호자의 지방세 세목별 과세증명서(부/모 각 1부)",
+    "동의서(재단)",
+    "개인정보동의서"
+  ],
+  "schedule": [
+    {
+      "step": "서류 제출",
+      "end": "2018-11-06",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "학생은 2018. 11. 6.(금)까지 기한엄수하여 학생지원과(집현관 104호)에 서류 제출",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "unknown",
+      "evidence": {
+        "quote": "다. 장학금액: 300만원"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 3000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "exclude_if_received",
+          "names": [
+            "한국장학재단 장학금",
+            "학자금대출"
+          ],
+          "evidence": {
+            "quote": "2021학년도 제1학기 한국장학재단 장학금, 학자금대출 받을 예정자 신청 불가"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "정규학기 학부 화학 및 물리학전공 재학생"
+      }
+    },
+    {
+      "type": "department",
+      "include": [
+        "chemistry",
+        "physics_astronomy"
+      ],
+      "evidence": {
+        "quote": "화학 및 물리학전공"
+      }
+    },
+    {
+      "type": "grade_level",
+      "values": [
+        2,
+        3
+      ],
+      "basis": "next_term",
+      "evidence": {
+        "quote": "2021학년도 제1학기 2~3학년 재학 예정자"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.5,
+      "term": "prev",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "직전학기 성적평균 3.5 이상인 자"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "학사경고, 제적, 정학 등 징계처분을 받은 자가 아님",
+      "evidence": {
+        "quote": "※ 학사경고를 받은 자, 제적, 정학등의 징계처분을 받은 자 신청 불가"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "생활보호대상자 또는 가계곤란자 중 성적우수자 (가계곤란자 기준이 명시되지 않아 표현 불가)",
+      "evidence": {
+        "quote": "생활보호대상자 또는 가계곤란자 중 성적우수자"
+      }
+    },
+    {
+      "text": "기초과학 연구분야에 소질이 있고 장래가 촉망되는 자 (판단 기준 없음)",
+      "evidence": {
+        "quote": "기초과학 연구분야에 소질이 있고 장래가 촉망되는"
+      }
+    }
+  ]
+}

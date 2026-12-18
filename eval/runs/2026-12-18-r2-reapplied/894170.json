@@ -1,0 +1,121 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "894170",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=894170"
+  },
+  "notice_type": "application",
+  "name": "학업수석총장장학금",
+  "organization": "학생지원처",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "별도 신청 없이 매학기 성적 확정 후 학생지원처에서 선발. 선발인원 총 5명. 동점시 우선선발 기준: 재수강 또는 학기재수강 이력이 없는 자 > 2026-1학기 이전 2개학기 평점 평균이 높은 순 > 총 이수학점 대비 전공 이수학점 비율이 높은 자 > 총 이수학점이 높은 자",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [],
+  "schedule": [
+    {
+      "step": "장학금 지급",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "지급시기 : 2026년 10월중순 예정",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "mixed",
+      "evidence": {
+        "quote": "장학금액 : 수업료 전액 및 학업보조비 200만원",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "단, 타장학금 일부 수혜자는 등록금범위내 차액 지급",
+            "source_field": "body"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "within_regular_semesters": true,
+      "evidence": {
+        "quote": "3학년 이상의 정규학기 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 4.5,
+      "term": "prev",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "2026-1학기 평점 4.5점 취득",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 18,
+      "scope": "all",
+      "term": "prev",
+      "evidence": {
+        "quote": "18학점 이상 취득자",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "grade_level",
+      "values": [
+        3,
+        4,
+        5
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "3학년 이상의 정규학기 재학생"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "아래의 기관에서 대출을 이용하는 경우 본인이 즉시 상환해야 함 (미상환 시 이중지원자로 분류되어 타장학금 수혜 불가)",
+      "evidence": {
+        "quote": "아래의 기관에서 대출이용자는 본인이 즉시 상환하여야 함.",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "2026-1학기 이전 2개학기 각 평점 4.3점 이상 (직전 2개 학기 각각의 평점 기준이며 gpa 조건으로 표현할 수 없음)",
+      "evidence": {
+        "quote": "2026-1학기 이전 2개학기 각 평점 4.3점 이상인 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "2026-1학기 이전 2개학기 평점 평균 4.4점 이상 (직전 2개학기 평균은 표현할 수 없음)",
+      "evidence": {
+        "quote": "2026-1학기 이전 2개학기 평점 평균이 4.4점 이상인 자",
+        "source_field": "body"
+      }
+    }
+  ]
+}

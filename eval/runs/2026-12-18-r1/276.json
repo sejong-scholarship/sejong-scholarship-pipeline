@@ -1,0 +1,128 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "276"
+  },
+  "notice_type": "application",
+  "name": "산외면장학회 장학생",
+  "organization": "산외면장학회",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "※ 기관확인필요",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "장학생 신청서",
+    "장학생 추천서",
+    "개인정보 수집·이용 동의서",
+    "재학증명서(신입생은 대학교 합격증)",
+    "성적증명서(신입생은 고등학교 성적증명서)",
+    "부 또는 모의 주민등록초본",
+    "부·모의 건강보험료 납부확인서 각 1부",
+    "부·모의 지방세 세목별(재산세) 과세증명서 각 1부"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-02-02",
+      "end": "2026-02-20",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-02-20",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "○ 100만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year",
+        "junior_college"
+      ],
+      "evidence": {
+        "quote": "4년제(5~6년제포함)전문대(2~3년제)",
+        "source_field": "대학구분"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "본 장학회 장학금 기수혜자가 아니어야 함",
+      "evidence": {
+        "quote": "○ 본 장학회 장학금 기수혜자",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "학년구분: 대학 2~8학기 이상 및 신입생 (학기 단위 학년 조건으로 변환 불가)",
+      "evidence": {
+        "quote": "학년구분: 대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상대학신입생",
+        "source_field": "학년구분"
+      }
+    },
+    {
+      "text": "부 또는 모가 충북 보은군 산외면에 추천일 현재 5년 이상 계속 실제 거주 (읍면 단위 거주지는 조건 형식으로 표현 불가)",
+      "evidence": {
+        "quote": "부나 모가 충북 보은군 산외면에 주소를 두고 추천일 현재 5년 이상 계속해서 실제 거주하고 있는 주민",
+        "source_field": "지역거주여부 상세내용"
+      }
+    },
+    {
+      "text": "결손가정은 조부나 조모가 실제 거주하는 경우도 해당",
+      "evidence": {
+        "quote": "결손가정은 조부나 조모가 실제 거주하고 있는 자",
+        "source_field": "지역거주여부 상세내용"
+      }
+    },
+    {
+      "text": "대학교(전문대학 포함)에 입학·재학 중인 학생",
+      "evidence": {
+        "quote": "대학교(전문대학 포함)에 입학·재학 중인 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "장학회비를 3회 이상 납부한 가정의 학생",
+      "evidence": {
+        "quote": "장학회비를 3회 이상 납부한 가정의 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "학업성적이 우수하고 품행이 방정한 학생",
+      "evidence": {
+        "quote": "학업성적이 우수하고 품행이 방정한 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "가정형편이 어려운 학생 및 기타 장학회에서 장학금이 필요하다고 인정하는 학생",
+      "evidence": {
+        "quote": "가정형편이 어려운 학생 및 기타 장학회에서 장학금이 필요하다고 인정하는 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1667"
+  },
+  "notice_type": "application",
+  "name": "재단법인 우석장학문화재단(상주) 장학생",
+  "organization": "재단법인 우석장학문화재단(상주)",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "자기소개서/학업성적/소득분위 등 종합 평가",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "장학생 지원서",
+    "재학증명서",
+    "성적증명서",
+    "자기소개서",
+    "개인정보활용동의서",
+    "등록금납입영수증",
+    "기타 추가 서류"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-03-23",
+      "end": "2026-04-10",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-04-10",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "장학생",
+      "nature": "living",
+      "evidence": {
+        "quote": "1인당 장학금 350만원(생활비 장학금 지원)",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 3500000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "휴학생 및 휴학 예정자 신청 불가",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "type": "residence",
+      "regions": [
+        {
+          "sido": "경상북도"
+        }
+      ],
+      "basis": "high_school",
+      "evidence": {
+        "quote": "신청자 본인은 경상북도에 소재한 고등학교를 졸업",
+        "source_field": "지역거주여부 상세내용"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "특정자격: 아래 5가지 전형(소득분위 1~8분위 및 직전학기 평점 3.0 이상, 장애인, 다자녀 가정, 대학생 2명 이상인 가정, 기초 수급자 가정) 중 하나에 속해야 함. 전형 간 묶음 구조가 원문에서 명확하지 않아 조건으로 표현하지 않음",
+      "evidence": {
+        "quote": "아래 5가지 전형 중 어느 하나에 속하면 신청 가능",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "현재 대구/경북에 소재한 대학에 재학 중이어야 함 (재학 대학 지역 조건)",
+      "evidence": {
+        "quote": "현재 대구/경북에 소재한 대학에 재학중이어야 함",
+        "source_field": "지역거주여부 상세내용"
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "783"
+  },
+  "notice_type": "application",
+  "name": "진안사랑장학재단 복지장학생",
+  "organization": "진안사랑장학재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "별도 구분 접수하고 성적 배점기준표가산점에 의해 순위 결정 후 재단 이사회에서 선정",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "장학금 지원 신청서",
+    "개인정보 수집 및 활용 동의서",
+    "신청인 서약서",
+    "진안사랑장학재단 장학인의 다짐",
+    "주민등록초본",
+    "재학증명서",
+    "성적증명서",
+    "통장사본",
+    "기타 추가서류",
+    "등록금(수업료) 고지서",
+    "복지증명서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-04-01",
+      "end": "2026-04-30",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-04-30",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "unknown",
+      "evidence": {
+        "quote": "최대 200만원 (재학 중 1회)",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "no_double_support",
+          "evidence": {
+            "quote": "일반특기복지 장학생 중복 신청 불가",
+            "source_field": "자격제한 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year",
+        "junior_college",
+        "graduate"
+      ],
+      "evidence": {
+        "quote": "2년제 이상 대학교에 재학중인 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "type": "special_status",
+      "any_of": [
+        "basic_livelihood",
+        "near_poverty",
+        "orphan_or_facility",
+        "single_parent",
+        "disabled"
+      ],
+      "evidence": {
+        "quote": "국민기초수급차상위 계층소년소녀가장한부모가정가정보호시설출신자장애인",
+        "source_field": "소득기준 상세내용"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "본인 또는 보호자(부모)가 2025.1.1부터 진안군에 계속하여 주민등록되어 있을 것 (시도 정보 없이 시군명만 있어 조건으로 표현하지 않음)",
+      "evidence": {
+        "quote": "본인 또는 그의 보호자(부모)가 2025.1.1부터 진안군에 계속하여 주민등록이 되어있는 자",
+        "source_field": "지역거주여부 상세내용"
+      }
+    },
+    {
+      "text": "복지 대상 자녀의 경우 읍면장의 확인 필요 (대상 범위 해석 불명확)",
+      "evidence": {
+        "quote": "국민기초수급차상위 계층소년소녀가장한부모가정가정보호시설출신자장애인 자녀 중 읍면장의 확인을 받은 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "조건 (스키마 검증 실패, 확인 필요): {\"type\": \"enrollment\", \"within_regular_semesters\": true}",
+      "evidence": null
+    }
+  ]
+}

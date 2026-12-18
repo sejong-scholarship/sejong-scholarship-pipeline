@@ -1,0 +1,159 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810635",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810635"
+  },
+  "notice_type": "application",
+  "name": "2019-2학기 성적향상장학금",
+  "organization": "학생지원과",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "직직전학기 대비 직전학기 성적이 월등히 향상된 학생 중 선발",
+  "target_term": {
+    "year": 2019,
+    "semester": 2
+  },
+  "documents": [
+    "성적향상장학금 신청서",
+    "성적증명서"
+  ],
+  "schedule": [
+    {
+      "step": "신청서 제출",
+      "start": "2019-10-14",
+      "end": "2019-11-01",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2019.10.14(월) ~ 11.01(금) 16:00까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "성적향상장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "1) 장 학 금 : 100만원 (※ 등록금 범위내에서만 타장학금과 중복수혜 가능 )",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "※ 등록금 범위내에서만 타장학금과 중복수혜 가능"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "2019-2학기 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 15,
+      "scope": "all",
+      "term": "prev",
+      "overrides": {
+        "final_year": {
+          "min": 10
+        }
+      },
+      "evidence": {
+        "quote": "직전학기 15학점(최종학년 10학점)이상 취득",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.5,
+      "term": "prev",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "평점 3.5이상인 자이어야 하며",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 15,
+      "scope": "all",
+      "term": "prev2",
+      "overrides": {
+        "final_year": {
+          "min": 10
+        }
+      },
+      "evidence": {
+        "quote": "직직전학기 15학점(최종학년 10학점) 이상 취득",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.0,
+      "term": "prev2",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "평점 3.0이상인 학생 중 성적이 월등히",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "휴학 등으로 직전학기 및 직직전학기가 불연속이어도 됨 (해당 시 제외 아님)",
+      "evidence": {
+        "quote": "휴학으로 직전학기 및 직직전학기가 불연속이어도 됨",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "제외 대상: 2019-2학기 신입생, 편입생, 재입학생, 해외교류학생, 학기초과자, 기타 교내/외 전액 장학금 수혜자, 한국장학재단 이중지원자 (본인 해당 여부 확인 필요)",
+      "evidence": null
+    },
+    {
+      "text": "성적평가과목 취득학점이 9학점(최종학년 6학점) 미만이면 제외",
+      "evidence": {
+        "quote": "단 성적평가과목 취득학점이 9학점(최종학년 6학점) 미만인 자 제외",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "직직전학기 대비 직전학기 성적이 월등히 향상된 자 (향상 정도 기준 불명확)",
+      "evidence": {
+        "quote": "성적이 월등히",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "대출 이용자 중 지정 기관(사립학교교직원공단, 서울메트로 등) 대출자는 즉시 상환해야 하며, 미상환 시 이중지원자로 분류되어 타장학금 수혜 불가",
+      "evidence": {
+        "quote": "상환하지 않을 경우, 이중지원자로 구분되어 타장학금 수혜가 불가함!!!",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "일정 (원문 근거 검증 실패, 확인 필요): {\"step\": \"최종발표 및 지급\", \"start\": \"2019-11-01\", \"end\": \"2019-11-30\", \"is_deadline\": false} (근거 quote에 기준값이 없음: start=2019-11-01, end=2019-11-30 ← \"6) 최종발표 및 지급 : 2019년 11월말\")",
+      "evidence": null
+    }
+  ]
+}

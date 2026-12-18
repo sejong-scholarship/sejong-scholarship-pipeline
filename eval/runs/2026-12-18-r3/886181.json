@@ -1,0 +1,159 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "886181",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=886181"
+  },
+  "notice_type": "application",
+  "name": "2026-2 주거안정지원장학금 신청안내",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "비(非)기숙사생 > 기숙사생 > 기초생활수급자 > 차상위계층 > 다문화가정 > 다자녀가정 > 직전학기 성적이 높은 자 > 전체 성적이 높은 자 순으로 우선선발하며, 이 기준은 연간 예산 대비 장학생 지원금이 초과할 경우에만 적용",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "schedule": [
+    {
+      "step": "주거안정지원장학 신청",
+      "start": "2026-05-22",
+      "end": "2026-06-22T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026년 5월 22일(금) ~ 6월 22일(월) 18시까지",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "서류제출 및 가구원동의",
+      "end": "2026-06-29",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2026년 6월 29일까지",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "결과발표",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2026년 10월중 홈페이지 공지예정",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "living",
+      "evidence": {
+        "quote": "월 20만원 한도 내 주거 관련 지출 비용 지원",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "국토교통부 청년 주거급여 분리지급 및 청년 월세 한시지원 사업과 국가 및 지방자치단체 등에서 지원하는 주거 관련 지원금을 수혜한 경우 지원 불가",
+          "evidence": {
+            "quote": "국토교통부 청년 주거급여 분리지급 및 청년 월세 한시지원 사업과 국가 및 지방자지단체에서 지원",
+            "source_field": "body"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "원거리 대학 진학으로 주거 부담이 있는 저소득층 가정의 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "any_of": [
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "basic_livelihood"
+            ],
+            "evidence": {
+              "quote": "기초생활수급자 또는 차상위계층",
+              "source_field": "body"
+            }
+          }
+        ],
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "near_poverty"
+            ],
+            "evidence": {
+              "quote": "기초생활수급자 또는 차상위계층",
+              "source_field": "body"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "당해 학기 학자급 지원구간 산정 시, 기초생활수급자 또는 차상위계층",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 12,
+      "scope": "all",
+      "term": "prev",
+      "evidence": {
+        "quote": "직전학기 12학점 이상 취득",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "percentile_score",
+      "min": 70,
+      "term": "prev",
+      "evidence": {
+        "quote": "백분위 70점 이상인 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "age",
+      "max": 39,
+      "evidence": {
+        "quote": "당해연도 1월1일 기준 만 39세 이하",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "미혼",
+      "evidence": {
+        "quote": "당해연도 1월1일 기준 만 39세 이하, 미혼",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "부모 주민등록상 주소지가 학생 소속 대학을 기준으로 통학이 힘든 원거리 지역일 것 (거리기준)",
+      "evidence": {
+        "quote": "부모 주민등록상 주소지가 학생 소속 대학을 기준으로 통학이 힘든 원거리 지역",
+        "source_field": "body"
+      }
+    }
+  ],
+  "documents": []
+}

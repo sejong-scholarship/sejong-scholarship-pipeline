@@ -1,0 +1,99 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "364"
+  },
+  "notice_type": "application",
+  "name": "푸른등대 JDC 환경장학금 기부장학금",
+  "organization": "(재)한국장학재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "가계소득(60점) + 성적(40점)",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "푸른등대 JDC 환경장학금 자격 확인서(장학금 신청자 서명본)",
+    "개인정보 수집·이용·제공 및 조회 동의서(환경미화원 서명본)",
+    "환경미화원 신분증 사본"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-08-26",
+      "end": "2026-09-10",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-09-10",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "푸른등대 JDC 환경장학금",
+      "nature": "living",
+      "evidence": {
+        "quote": "학기당 200만 원 생활비 장학금 지원(1개 학기 지원)",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 2000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "percentile_score",
+      "min": 80,
+      "term": "prev",
+      "evidence": {
+        "quote": "직전 정규학기 성적 백분위 80점 이상",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 12,
+      "scope": "all",
+      "term": "prev",
+      "evidence": {
+        "quote": "최소 12학점 이상 이수",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "제주특별자치도 환경미화원(공무직)의 대학생 자녀",
+      "evidence": {
+        "quote": "제주특별자치도 환경미화원(공무직)의 대학생 자녀",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "전공대·대학원대·원격대학·기능대·평생교육원 재학생 제외",
+      "evidence": {
+        "quote": "전공대/대학원대/원격대학(방송통신대/사이버대 등)/기능대/평생교육원은 제외",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "신청 시작일 기준 현재 잔여 정규학기 1개 학기 이상",
+      "evidence": {
+        "quote": "신청 시작일 기준 현재 잔여 정규학기가 1개 학기 이상인 자",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "조건 (원문 근거 검증 실패, 확인 필요): {\"type\": \"completed_semesters\", \"min\": 1} (근거 quote에 기준값이 없음: min=1 ← \"신입생·편입생 제외\")",
+      "evidence": null
+    }
+  ]
+}

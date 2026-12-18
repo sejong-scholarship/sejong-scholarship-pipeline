@@ -1,0 +1,148 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1120"
+  },
+  "notice_type": "application",
+  "name": "군포사랑장학회 근로자장학금",
+  "organization": "군포사랑장학회",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "선발인원 7명, 선발방법은 공고상 기관확인 필요",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "장학금지원신청서",
+    "재학증명서",
+    "등록금 납입증명서(또는 납부확인서)",
+    "성적증명서",
+    "재직증명서(공고일 현재 6개월이상 관내 사업장근무)",
+    "재직자의 사업장 사업자등록증",
+    "가족사항이 기록된 주민등록등본(분리세대일 경우 가족관계 증명서 첨부)",
+    "거주지 변동 사항이 기록된 신청자 본인의 초본",
+    "2025년도 건강보험료 납부확인서(본인)",
+    "개인(신용)정보 수집 이용 제공 및 조회 동의서",
+    "지급받을 통장 사본",
+    "관내 고등학교 졸업증명서 (해당자)",
+    "장애인증명서(본인) (해당자)",
+    "2025년도 자원봉사 활동 확인서 (해당자)"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-03-16",
+      "end": "2026-03-20",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-03-20",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "unknown",
+      "evidence": {
+        "quote": "지원내역 상세내용: ○ 200만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 2000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "exclude_if_other_coverage",
+          "min_ratio": 0.7,
+          "evidence": {
+            "quote": "타 기관으로부터 수업료를 포함한 상반기 등록금 전액(신입생의 경우 입학금 제외)의 70% 이상을 장학금 명목으로 지원받은 자",
+            "source_field": "자격제한 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "국내대학에 재학 중인 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "type": "residence",
+      "regions": [
+        {
+          "sido": "경기도",
+          "sigungu": "군포시"
+        }
+      ],
+      "basis": "student",
+      "min_years": 1,
+      "evidence": {
+        "quote": "공고일 현재 군포시에 계속하여 1년이상 주소를 두고 거주하는 자",
+        "source_field": "지역거주여부 상세내용"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "신입생: 고등학교 3학년 내신 원점수 평균 70점 이상",
+      "evidence": {
+        "quote": "○ 신입생 : 고등학교 3학년 내신 원점수 평균 70점 이상",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "재학생: 직전년도 30학점 이상 이수 및 4.5만점 기준 평점평균 2.0(C) 이상",
+      "evidence": {
+        "quote": "직전년도 30학점이상 이수 및 4.5만점 기준 평점평균 C(2.0)학점 이상인 자",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "공고일 현재 4대 보험이 적용되는 국내 기업·사업장에 공고일 기준 6개월 이상 계속 근로 중인 대학생",
+      "evidence": {
+        "quote": "공고일 현재 4대 보험이 적용되는 국내에 소재한 기업 또는 사업장에 공고일 기준 6개월 이상 계속 근로 중인 대학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "대학 학년구분(대학2학기~8학기 이상, 신입생)",
+      "evidence": {
+        "quote": "학년구분: 대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상대학신입생",
+        "source_field": "학년구분"
+      }
+    },
+    {
+      "text": "본 재단 장학생으로 고/대학별 2회 이상 수혜 받은 자는 제외",
+      "evidence": {
+        "quote": "본 재단 장학생으로 고/대학별 2회 이상 수혜 받은 자",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "8학기 이수 후 계절학기 또는 한학기 수료 후 졸업 예정자는 제외",
+      "evidence": {
+        "quote": "8학기 이수 후 계절학기 또는 한학기 수료 후 졸업 예정자",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "점수산정 기간 성적표에 D학점이 있으면 지원 불가",
+      "evidence": {
+        "quote": "점수산정 기간 성적표에 D학점 있을경우 지원불가",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}

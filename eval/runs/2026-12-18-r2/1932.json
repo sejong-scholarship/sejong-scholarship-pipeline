@@ -1,0 +1,149 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1932"
+  },
+  "notice_type": "application",
+  "name": "GS SHOP 콘텐츠 리더 장학금",
+  "organization": "한국언론학회",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "one_of",
+  "selection_note": "지원 학생의 소득분위 학점 방송영상 분야에서의 대내외 수상실적 자기소개서 등을 고려하여 심사위원회의 심사를 거쳐 선발",
+  "target_term": {
+    "year": 2025,
+    "semester": 2
+  },
+  "documents": [
+    "장학금 신청서",
+    "자기소개서",
+    "성적증명서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-08-04",
+      "end": "2025-08-25",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2025-08-25",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "대학생",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "대학생 150만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1500000
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "기수여 받은 학생들은 중복 지원 불가",
+          "evidence": {
+            "quote": "기수여 받은 학생들은 중복 지원 불가",
+            "source_field": "자격제한 상세내용"
+          }
+        }
+      ]
+    },
+    {
+      "name": "대학원생",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "대학원생 200만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 2000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "기수여 받은 학생들은 중복 지원 불가",
+          "evidence": {
+            "quote": "기수여 받은 학생들은 중복 지원 불가",
+            "source_field": "자격제한 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "any_of": [
+        [
+          {
+            "type": "credits",
+            "min": 18,
+            "scope": "all",
+            "term": "cumulative",
+            "evidence": {
+              "quote": "직전 학기까지 취득학점이 대학생은 18학점 이상",
+              "source_field": "성적기준 상세내용"
+            }
+          }
+        ],
+        [
+          {
+            "type": "credits",
+            "min": 9,
+            "scope": "all",
+            "term": "cumulative",
+            "evidence": {
+              "quote": "대학원생은 9학점 이상",
+              "source_field": "성적기준 상세내용"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "직전 학기까지 취득학점이 대학생은 18학점 이상○ 대학원생은 9학점 이상",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.0,
+      "term": "cumulative",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "평균 평점2.5/4.0 또는 3.0/4.5 이상인 학생",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "국내 대학 및 대학원의 방송영상제작 관련 학과(부)에 재학 예정인 학생 (목록에 없는 학과 계열)",
+      "evidence": {
+        "quote": "방송영상제작 관련 학과(부)에 재학 예정 중인 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "수료생, 8월 졸업 예정자, 2025학년도 2학기 휴학생, 초과학기 등록생, 해외 교환학생 등 지원 불가",
+      "evidence": {
+        "quote": "수료생 및 8월 졸업 예정자 2025학년도 2학기 휴학생 초과학기 등록생 해외 교환학생 등은 지원 불가",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "소득기준은 첨부파일 또는 홈페이지에서 확인 필요",
+      "evidence": {
+        "quote": "※ 자세한 사항은 첨부파일 또는 홈페이지 참고",
+        "source_field": "소득기준 상세내용"
+      }
+    }
+  ]
+}

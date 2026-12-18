@@ -1,0 +1,97 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "833"
+  },
+  "notice_type": "application",
+  "name": "(재)여수시인재육성장학회 학업성적우수장학금",
+  "organization": "(재)여수시인재육성장학회",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "성적 80%, 생활정도 20%로 선발하며 동점자는 내부규정에 따라 차순 선발",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "장학금신청서",
+    "정보제공동의서",
+    "직전학기성적증명서",
+    "재학증명서",
+    "주민등록등본",
+    "학자금지원 소득구간 산정표"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-10-01",
+      "end": "2026-10-15",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-10-15",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "학업성적우수장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "지원내역 상세내용: ○ 150만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1500000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "재학생 직전학기 학업성적이 평균평점 3.5/4.5 학점 이상인 자",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.5,
+      "term": "prev",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "재학생 직전학기 학업성적이 평균평점 3.5/4.5 학점 이상인 자",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "공고일 현재 국가장학금과 교내장학금을 제외한 타 장학금을 받고 있지 않아야 함",
+      "evidence": {
+        "quote": "공고일 현재 국가장학금과 교내장학금을 제외한 타 장학금 수혜자",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "농어촌자녀(여수 관내 7개 읍면지역) 신청자는 교과별 학점과 무관하게 지원 가능 (성적 기준 예외)",
+      "evidence": {
+        "quote": "농어촌자녀(여수 관내 7개 읍면지역) 신청자는 교과별 학점과 무관함",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "조건 (원문 근거 검증 실패, 확인 필요): {\"any_of\": [[{\"type\": \"residence\", \"regions\": [{\"sido\": \"전라남도\", \"sigungu\": \"여수시\"}], \"basis\": \"student\", \"min_years\": 0.5, \"evidence\": {\"quote\": \"공고일 현재 여수시에 6개월이상 주소를 둔 시민 또는 시민의 자녀\", \"source_field\": \"지역거주여부 상세내용\"}}], [{\"type\": \"residence\", \"regions\": [{\"sido\": \"전라남도\", \"sigungu\": \"여수시\"}], \"basis\": \"guardian\", \"min_years\": 0.5, \"evidence\": {\"quote\": \"공고일 현재 여수시에 6개월이상 주소를 둔 시민 또는 시민의 자녀\", \"source_field\": \"지역거주여부 상세내용\"}}]]} (근거 quote에 기준값이 없음: min_years=0.5 ← \"공고일 현재 여수시에 6개월이상 주소를 둔 시민 또는 시민의 자녀\"; min_years=0.5 ← \"공고일 현재 여수시에 6개월이상 주소를 둔 시민 또는 시민의 자녀\")",
+      "evidence": null
+    }
+  ]
+}

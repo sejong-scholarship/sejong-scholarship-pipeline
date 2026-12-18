@@ -1,0 +1,101 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "356"
+  },
+  "notice_type": "application",
+  "name": "푸른등대 정인욱학술장학재단(대학생)",
+  "organization": "(재)한국장학재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "1차 가계소득(60점)+성적(40점), 2차 자기소개서(100점), 선발인원 10명",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "자립준비청년(보호연장아동 포함) 증빙서류"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-08-26",
+      "end": "2026-09-10",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-09-10",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "living",
+      "evidence": {
+        "quote": "학기당 250만 원 생활비 장학금 지원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 2500000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "percentile_score",
+      "min": 80,
+      "term": "prev",
+      "evidence": {
+        "quote": "직전 정규학기 성적 백분위 80점 이상",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 12,
+      "scope": "all",
+      "term": "prev",
+      "evidence": {
+        "quote": "최소 12학점 이상 이수",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 3,
+      "evidence": {
+        "quote": "학자금 지원구간 3구간 이하",
+        "source_field": "소득기준 상세내용"
+      }
+    },
+    {
+      "type": "completed_semesters",
+      "min": 1,
+      "evidence": {
+        "quote": "학년구분: 대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "자립준비청년(보호연장아동 포함) 자격",
+      "evidence": {
+        "quote": "자립준비청년(보호연장아동 포함)이며 학자금 지원구간 3구간 이하 대학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "자격제한 기관확인 필요",
+      "evidence": {
+        "quote": "※ 기관확인필요",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}

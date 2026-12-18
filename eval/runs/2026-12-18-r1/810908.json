@@ -1,0 +1,93 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810908",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810908"
+  },
+  "notice_type": "application",
+  "name": "2025년도 제12기 운해장학재단 신규 장학생 신청 안내",
+  "organization": "학생지원과",
+  "category": "external_recommended",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "총장 추천을 받은 학생 중에서 선발",
+  "target_term": {
+    "year": 2024,
+    "semester": 2
+  },
+  "documents": [],
+  "schedule": [
+    {
+      "step": "장학생 선발 공고",
+      "start": "2024-11-25",
+      "end": "2024-11-25",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "장학생 선발 공고 : 2024년 11월 25일(월)",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "신청지원서류 접수",
+      "end": "2024-12-13",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2024년 12월 13일(금)까지 집현관 104호 학생지원과 제출",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "장학생 최종선발 공고",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "장학생 최종선발 공고 : 2025년 2월 중 재단 홈페이지에 게재 및 학교별 통보",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "운해장학금",
+      "nature": "living",
+      "evidence": {
+        "quote": "1인당 800만원/년",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 8000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "이공계 전문 학생 또는 학업성적 우수 학생 중 가정형편 때문에 학업에 곤란을 겪는 학생이며, 해당학기 평점평균 4.0 이상이어야 함",
+      "evidence": {
+        "quote": "해당학기 평점평균 4.0 이상",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "대학교 총장의 추천을 받은 학생이어야 함",
+      "evidence": {
+        "quote": "대학교 총장의 추천을 받은 학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "5년제 전공 학생은 5학년도 신청 가능 (5년제 예외 적용 방식 불명확)",
+      "evidence": {
+        "quote": "5년제 전공을 하는 경우는 5학년생 신청 가능",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "조건 (원문 근거 검증 실패, 확인 필요): {\"type\": \"grade_level\", \"values\": [1, 2, 3], \"basis\": \"current\"} (근거 quote에 기준값이 없음: values=1, values=2, values=3 ← \"재학중인 대학교 1,2,3학년생\")",
+      "evidence": null
+    }
+  ]
+}

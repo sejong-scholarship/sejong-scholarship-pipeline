@@ -1,0 +1,139 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810674",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810674"
+  },
+  "notice_type": "application",
+  "name": "2020-1학기 성적향상장학금",
+  "organization": "세종대학교 학생지원과",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "성적향상정도가 높은순으로 선발",
+  "target_term": {
+    "year": 2020,
+    "semester": 1
+  },
+  "documents": [
+    "성적향상장학금 신청서",
+    "성적증명서"
+  ],
+  "schedule": [
+    {
+      "step": "신청 (이메일 접수)",
+      "start": "2020-04-20",
+      "end": "2020-05-07T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2020.4.20(월) ~ 05.07(목) 16:00까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "성적향상장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "2) 장학금액 : 100만원 (등록금 범위내 지급)",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "대출 이용자가 상환하지 않으면 이중지원자로 구분되어 타장학금 수혜 불가",
+          "evidence": {
+            "quote": "상환하지 않을 경우, 이중지원자로 구분되어 타장학금 수혜가 불가함",
+            "source_field": "body"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "within_regular_semesters": true,
+      "evidence": {
+        "quote": "2020-1학기 정규학기이내 재학생으로",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.5,
+      "term": "prev",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "직전학기 15학점(최종학년 10학점)이상 취득 및 평점 3.5이상",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 15,
+      "scope": "all",
+      "term": "prev",
+      "overrides": {
+        "final_year": {
+          "min": 10
+        }
+      },
+      "evidence": {
+        "quote": "직전학기 15학점(최종학년 10학점)이상 취득 및 평점 3.5이상",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.0,
+      "term": "prev2",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "직직전학기 15학점(최종학년 10학점) 이상 취득 및 평점 3.0이상",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 15,
+      "scope": "all",
+      "term": "prev2",
+      "overrides": {
+        "final_year": {
+          "min": 10
+        }
+      },
+      "evidence": {
+        "quote": "직직전학기 15학점(최종학년 10학점) 이상 취득 및 평점 3.0이상",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "성적평가과목 취득학점 9학점 이상(최종학년 6학점 이상) 필요, 미만이면 선발 제외 (기준 학기 불명확)",
+      "evidence": {
+        "quote": "성적평가과목 취득학점이 9학점(최종학년 6학점) 미만인자 선발제외",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "직전학기·직직전학기 성적이 없는 신편입생, 재입학생, 해외교류학생, 학기초과자는 신청 불가",
+      "evidence": {
+        "quote": "직전학기, 직직전학기 성적이 없는 신편입생, 재입학생, 해외교류학생 및 학기초과자 신청불가",
+        "source_field": "body"
+      }
+    }
+  ]
+}

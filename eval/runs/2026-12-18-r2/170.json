@@ -1,0 +1,114 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "170"
+  },
+  "notice_type": "application",
+  "name": "재일한국인본국투자협회 장학생",
+  "organization": "재일한국인본국투자협회",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "1차 서류심사, 2차 면접 후 소득·학업성적·품행 등을 종합 평가하여 선발",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "장학생 지원서",
+    "장학생 추천서",
+    "본인소개서",
+    "성적증명서",
+    "소득관련 증빙서류",
+    "재학증명서",
+    "가족관계증명서(일본인의 경우 주민표)",
+    "학교생활기록부",
+    "대학수학능력시험성적표(입학생/재외국민전형으로 입학할시 학교생활기록부로 대체)",
+    "합격증명서(입학생)"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-01-02",
+      "end": "2026-02-04",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-02-04",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "장학생",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "○ 협회의 규정에 의해 결정",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year"
+      ],
+      "evidence": {
+        "quote": "4년제(5~6년제포함)",
+        "source_field": "대학구분"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "품행이 단정해야 함",
+      "evidence": {
+        "quote": "품행이 단정하며",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "당 협회 장학생 활동에 적극적으로 참여 가능해야 함",
+      "evidence": {
+        "quote": "당 협회 장학생 활동에 적극적으로 참여 가능한 자",
+        "source_field": "특정자격 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "대한민국 국적을 보유했었거나 현재 보유한 재일한국인 또는 그 자녀",
+      "evidence": {
+        "quote": "대한민국 국적을 보유했었거나 현재 보유한 재일한국인 또는 그 자녀",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "잔여 학기가 2학기 이상인 자 (해당연도 기준 신입생 포함)",
+      "evidence": {
+        "quote": "잔여 학기가 2학기 이상인 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "학업성적이 양호할 것 (기준 없음)",
+      "evidence": {
+        "quote": "학업성적이 양호하고",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "생활 및 학업 환경이 어려운 저소득층(자녀)",
+      "evidence": {
+        "quote": "생활 및 학업 환경이 어려운 저소득층(자녀)",
+        "source_field": "소득기준 상세내용"
+      }
+    }
+  ]
+}

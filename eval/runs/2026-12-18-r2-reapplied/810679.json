@@ -1,0 +1,84 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810679",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810679"
+  },
+  "notice_type": "application",
+  "name": "최종학기 재학생 대상 어학우수장학금 추가신청안내",
+  "organization": "학생지원처",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "target_term": {
+    "year": 2020,
+    "semester": 1
+  },
+  "documents": [
+    "어학시험성적표",
+    "신분증사본",
+    "통장사본"
+  ],
+  "schedule": [
+    {
+      "step": "추가신청 제출",
+      "end": "2020-06-05",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "제출날짜 : 2020.06.05.(금)까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "어학우수장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "대상장학 : 어학우수장학금",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "unknown"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "graduating"
+      ],
+      "evidence": {
+        "quote": "2020-1학기 현재 최종학기 재학생",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "학과별 최종학기 기준 이수 학기(건축학 10학기, 그 외 학과 8학기)",
+      "evidence": {
+        "quote": "건축학 10학기, 이외학과 8학기 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "공인 어학시험(TOEIC·HSK·JPT) 취득 및 시험별 점수 기준(비전공자·전공자 구분) 충족",
+      "evidence": {
+        "quote": "아래 시험 자격취득자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "코로나19로 취소된 시험 중 재개된 첫 시험 응시 결과만 인정",
+      "evidence": {
+        "quote": "재개된 첫 시험에 한함",
+        "source_field": "body"
+      }
+    }
+  ]
+}

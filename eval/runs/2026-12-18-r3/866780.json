@@ -1,0 +1,117 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "866780",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=866780"
+  },
+  "notice_type": "application",
+  "name": "2026-1 햇빛장학금 신청안내",
+  "organization": "학생지원처",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "학생 본인 신분증 사본",
+    "통장 사본",
+    "가족관계증명서",
+    "외국인등록증 사본 또는 외국인등록사실증명서",
+    "교육지원대상자증명서",
+    "장애인증명서"
+  ],
+  "schedule": [
+    {
+      "step": "신청서 제출(방문 제출)",
+      "start": "2026-05-06",
+      "end": "2026-05-22T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026년 5월 6일(수) ~ 5월 22일(금) 오후 4시까지 기한엄수",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "햇빛장학금 (입학 첫학기 학업보조비)",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "입학 첫학기 50만원(학업보조비)",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 500000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "max": 0,
+      "evidence": {
+        "quote": "2026학년도 신입생중 다문화가정자녀, 북한이탈주민자녀, 장애인 학생"
+      }
+    },
+    {
+      "any_of": [
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "multicultural"
+            ],
+            "evidence": {
+              "quote": "학생 본인이 대한민국 국적자이며 , 부 또는 모 중 1 인의 국적이 외국국가인 학생"
+            }
+          }
+        ],
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "north_korean_defector"
+            ],
+            "evidence": {
+              "quote": "북한이탈주민 ( 본인 , 자녀 )"
+            }
+          }
+        ],
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "disabled"
+            ],
+            "evidence": {
+              "quote": "장애인복지법에 의거 장애등급판정을 받은 학생"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "2026학년도 신입생중 다문화가정자녀, 북한이탈주민자녀, 장애인 학생"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "북한이탈주민 자녀의 경우: 부 또는 모가 '93.12.11. 이전에 보호 결정되고 '93.12.11. 이전에 출생한 북한이탈주민의 자녀라는 세부 요건",
+      "evidence": {
+        "quote": "부 또는 모가 ’93.12.11. 이전에 보호 결정"
+      }
+    },
+    {
+      "text": "2026년3월 '북한이탈주민 국고보조금' 및 '장애인장학금' 신청자는 별도 신청 불요 (해당 학생은 신청 대상에서 제외되는지 확인 필요)",
+      "evidence": {
+        "quote": "※2026년3월, ‘북한이탈주민 국고보조금’ 및 ‘장애인장학금’ 신청자는 별도 신청 불요."
+      }
+    }
+  ]
+}

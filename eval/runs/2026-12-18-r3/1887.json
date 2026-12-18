@@ -1,0 +1,125 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1887"
+  },
+  "notice_type": "application",
+  "name": "북한이탈주민 장학생",
+  "organization": "사단법인 북한인권시민연합",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "장학생 선발 심사위원회에서 1차 서류 심의 후 합격자 대상으로 면접 심의",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "장학금 신청서",
+    "북한이탈주민확인서 및 증명서류",
+    "경제상황 증명서류",
+    "추천서",
+    "개인정보 수집 이용 동의서",
+    "학업계획서",
+    "성적 증명서",
+    "재학증명서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-01-12",
+      "end": "2026-02-01",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-02-01",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "360만원(12개월 분할 지급)",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 3600000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year"
+      ],
+      "evidence": {
+        "quote": "4년제(5~6년제포함)",
+        "source_field": "대학구분"
+      }
+    },
+    {
+      "type": "completed_semesters",
+      "min": 2,
+      "max": 6,
+      "evidence": {
+        "quote": "대학3학기대학4학기대학5학기대학6학기대학7학기",
+        "source_field": "학년구분"
+      }
+    },
+    {
+      "type": "special_status",
+      "any_of": [
+        "north_korean_defector"
+      ],
+      "evidence": {
+        "quote": "상품명: 북한이탈주민 장학생",
+        "source_field": "상품명"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "선발 후 장학생 수여식 참석 가능",
+      "evidence": {
+        "quote": "선발 후 장학생 수여식에 참석할 수 있는 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "북한인권시민연합 교육팀 프로그램에 정기적으로 참여 가능",
+      "evidence": {
+        "quote": "북한인권시민연합 교육팀 프로그램에 정기적으로 참여할 수 있는 자",
+        "source_field": "특정자격 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "성적이 우수한 자 (기준 불명확)",
+      "evidence": {
+        "quote": "성적이 우수한 자",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "어려운 환경에서도 학구열이 높은 자 (소득 기준 수치 없음)",
+      "evidence": {
+        "quote": "어려운 환경에서도 학구열이 높은 자",
+        "source_field": "소득기준 상세내용"
+      }
+    },
+    {
+      "text": "기업·타 재단 장학금 등 중복수혜를 받지 않은 자 우선 고려 (우선 고려 사항)",
+      "evidence": {
+        "quote": "기업 · 타 재단 장학금 등 중복수혜 받지 않은 자 우선 고려",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}

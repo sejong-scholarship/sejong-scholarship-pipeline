@@ -1,0 +1,144 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1075"
+  },
+  "notice_type": "application",
+  "name": "진학장학금",
+  "organization": "용인시장학재단(학생지원)",
+  "category": "external_recommended",
+  "apply_route": "both",
+  "track_selection": "single",
+  "selection_note": "선발인원: 수능 35명, 내신 12명",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "장학금 지원신청서",
+    "장학금 지원대상자 추천서",
+    "개인정보 수집·이용·제공 및 조회동의서",
+    "신청인 서약서",
+    "주소이력을 포함한 주민등록 등본 또는 초본",
+    "2026년 대학수학능력 성적표 또는 2025년도 고등학교 내신성적표",
+    "장학금 비수혜(수혜) 확인서",
+    "재학증명서(대학교)"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-03-18",
+      "end": "2026-04-10",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-04-10",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "진학장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "○ 250만원(등록금 범위 내)",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 2500000
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "장학금 이중지원 제한에 따라 타 장학금과 합산한 장학금액이 등록금 범위를 초과하는 경우 장학금 지급 중지 또는 장학금액 변경",
+            "source_field": "자격제한 상세내용"
+          }
+        },
+        {
+          "type": "other",
+          "text": "장학금 수령 후 타 장학금 중복수혜 사유 발생 시 장학금 반납",
+          "evidence": {
+            "quote": "장학금 수령 후 타 장학금 중복수혜 사유 발생 시 장학금 반납",
+            "source_field": "자격제한 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "any_of": [
+        [
+          {
+            "type": "residence",
+            "regions": [
+              {
+                "sido": "경기도",
+                "sigungu": "용인시"
+              }
+            ],
+            "basis": "student",
+            "min_years": 2,
+            "evidence": {
+              "quote": "공고일 현재 계속하여 2년 이상 용인시에 주민등록을 두고 거주한 시민 및 직계비속",
+              "source_field": "지역거주여부 상세내용"
+            }
+          }
+        ],
+        [
+          {
+            "type": "residence",
+            "regions": [
+              {
+                "sido": "경기도",
+                "sigungu": "용인시"
+              }
+            ],
+            "basis": "guardian",
+            "min_years": 2,
+            "evidence": {
+              "quote": "공고일 현재 계속하여 2년 이상 용인시에 주민등록을 두고 거주한 시민 및 직계비속",
+              "source_field": "지역거주여부 상세내용"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "공고일 현재 계속하여 2년 이상 용인시에 주민등록을 두고 거주한 시민 및 직계비속",
+        "source_field": "지역거주여부 상세내용"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "소속 대학 총장 또는 학교장의 추천이 필요함",
+      "evidence": {
+        "quote": "○ 대학(총)장 또는 소속학교장",
+        "source_field": "추천필요여부 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "수능성적 기준: 한국사·국어·수학·영어·탐구(2)영역 등급 합 12 이내",
+      "evidence": {
+        "quote": "등급 합 12 이내 인자",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "내신성적 기준: 해당연도 내신성적 상위 10% 이내 (석차 비율 기준)",
+      "evidence": {
+        "quote": "내신성적 상위 10% 이내 인 자",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "조건 (원문 근거 검증 실패, 확인 필요): {\"type\": \"completed_semesters\", \"max\": 0} (근거 quote에 기준값이 없음: max=0 ← \"학년구분: 대학신입생\")",
+      "evidence": null
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "284"
+  },
+  "notice_type": "application",
+  "name": "함흥시장학회 장학생",
+  "organization": "함흥시장학회",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "가정환경/학업성적/향토기여도",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "지원서",
+    "가정환경조서",
+    "성적증명서",
+    "재학증명서",
+    "국가장학금 및 학교장학금 지급내역서(1학년부터 현재까지)",
+    "사진(3x4cm 정도)",
+    "주민등록등본 및 가족관계증명서",
+    "제적등본"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-09-30",
+      "end": "2026-10-02",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-10-02",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "unknown",
+      "evidence": {
+        "quote": "지원내역 상세내용: ※ 기관확인필요",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "unknown"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "정규대학·전문대학 재학생",
+        "source_field": "특정자격 상세내용"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "학업성적이 우수하나 경제적으로 도움을 받고 싶은 자 (성적 기준 수치 없음)",
+      "evidence": {
+        "quote": "학업성적이 우수하나 경제적으로 도움을 받고 싶은 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "함흥시 청년회 활동에 적극 참여할 자 (미참여시 익년도 미지급)",
+      "evidence": {
+        "quote": "함흥시 청년회 활동에 적극 참여할 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "함흥시 출신 손자녀 (지역 거주 조건, 표현할 수 있는 시도 목록에 없음)",
+      "evidence": {
+        "quote": "함흥시 출신 손자녀",
+        "source_field": "지역거주여부 상세내용"
+      }
+    },
+    {
+      "text": "조건 (원문 근거 검증 실패, 확인 필요): {\"type\": \"age\", \"max\": 27} (근거 quote에 기준값이 없음: max=27 ← \"만 28세 이상자\")",
+      "evidence": null
+    },
+    {
+      "text": "중복규칙 (원문 근거 검증 실패, 확인 필요): {\"type\": \"exclude_if_other_coverage\", \"min_ratio\": 1} (근거 quote에 기준값이 없음: min_ratio=1 ← \"타 기관에서 연간 등록금 이상 장학금을 받는 자\")",
+      "evidence": null
+    }
+  ]
+}

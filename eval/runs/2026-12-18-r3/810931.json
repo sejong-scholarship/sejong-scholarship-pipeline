@@ -1,0 +1,106 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810931",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810931"
+  },
+  "notice_type": "application",
+  "name": "2025학년도 하이트진로 장학생 선발 안내",
+  "organization": "하이트진로홀딩스㈜",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "서류심사 후 선발 확정",
+  "target_term": {
+    "year": 2025,
+    "semester": 1
+  },
+  "documents": [],
+  "schedule": [
+    {
+      "step": "장학생 접수(작성양식 2종 및 증빙서류 우편 접수)",
+      "end": "2025-06-13",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "가. 접수기간: 2025년 5월 1일(목) ~ 6월 13일(금)",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "하이트진로 장학금",
+      "nature": "living",
+      "evidence": {
+        "quote": "지원금액: 400만원, (일회성 지급)",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 4000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "allowed",
+          "evidence": {
+            "quote": "국가 장학금 및 교내 성적우수 장학금과 중복 수혜 가능함"
+          }
+        },
+        {
+          "type": "other",
+          "text": "타 기업 장학금과 중복 수혜 불가",
+          "evidence": {
+            "quote": "타 기업 장학금과는 중복 수혜 불가"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year"
+      ],
+      "evidence": {
+        "quote": "전국 4년제 대학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.0,
+      "term": "cumulative",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "全학년 총 평점평균이 4.5 점 만점 기준 3.0 이상",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "초과학기생, 수료자, 졸업예정자는 신청 불가",
+      "evidence": {
+        "quote": "현재 초과학기생, 수료자, 졸업예정자 신청불가",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "2025학년도 2학기 휴학예정자는 신청 불가",
+      "evidence": {
+        "quote": "2025학년도 2학기 휴학예정자 신청불가",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "요식업주 및 휴·폐업 자영업자의 자녀이어야 함(요식업 업종 기준: 일반음식점, 주점, 슈퍼, 할인점, 마트, 편의점)",
+      "evidence": {
+        "quote": "요식업주 및 휴·폐업 자영업자의 자녀",
+        "source_field": "body"
+      }
+    }
+  ]
+}

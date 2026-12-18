@@ -1,0 +1,133 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1234"
+  },
+  "notice_type": "application",
+  "name": "의성김씨대종회웅대장학재단 장학금",
+  "organization": "의성김씨대종회웅대장학재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "서류심사로 선발, 25명 (3개 분야). 선발된 학생은 대종회 정기임원총회 필수참여",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "장학생 신청서",
+    "개인정보 수집이용·제공 동의서",
+    "가족관계확인서",
+    "자기소개서",
+    "주민등록등본",
+    "등록(입학)금 납입고지서",
+    "부모의 재산세 납입증명서",
+    "입학허가통지서",
+    "재학증명서",
+    "성적증명서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-01-15",
+      "end": "2026-01-30",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-01-30",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "지원내역 상세내용: ○ 200만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 2000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "any_of": [
+        [
+          {
+            "type": "gpa",
+            "min": 3.8,
+            "term": "cumulative",
+            "scale": 4.5,
+            "evidence": {
+              "quote": "평점 3.8이상"
+            }
+          }
+        ],
+        [
+          {
+            "type": "percentile_score",
+            "min": 85,
+            "term": "cumulative",
+            "evidence": {
+              "quote": "평균 85점 이상"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "학업성적 우수자(평점 3.8이상/평균 85점 이상)",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "전국 의성김문의 자녀",
+      "evidence": {
+        "quote": "전국 의성김문의 자녀",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "품행이 방정하고 타의 모범이 되는 학생",
+      "evidence": {
+        "quote": "품행이 방정하고 타의 모범이 되는 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "남다르게 효행선행을 실천하는 학생",
+      "evidence": {
+        "quote": "남다르게 효행선행을 실천하는 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "기타 사회적 배려 대상인 학생",
+      "evidence": {
+        "quote": "기타 사회적 배려 대상인 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "사회배려(저소득층) 학생 (소득 기준 수치 없음)",
+      "evidence": {
+        "quote": "사회배려(저소득층) 학생",
+        "source_field": "소득기준 상세내용"
+      }
+    },
+    {
+      "text": "자격제한 기관확인 필요",
+      "evidence": {
+        "quote": "※ 기관확인필요",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}

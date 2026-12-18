@@ -1,0 +1,11 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "971"
+  },
+  "notice_type": "other",
+  "name": "포스코사이언스펠로십",
+  "organization": "포스코청암재단",
+  "unparsed": []
+}

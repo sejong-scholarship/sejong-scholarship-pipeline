@@ -1,0 +1,113 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810768",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810768"
+  },
+  "notice_type": "application",
+  "name": "2022-1학기 정수장학회 장학생 선발 안내",
+  "organization": "학생지원과",
+  "category": "external_recommended",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "추천된 신규 선발대상자는 재단의 서류심사 및 개별면접을 거쳐 선발",
+  "target_term": {
+    "year": 2022,
+    "semester": 1
+  },
+  "documents": [
+    "장학생 지원서",
+    "추천서",
+    "자기소개서 및 사진파일",
+    "성적증명서",
+    "소득수준 증빙서류"
+  ],
+  "schedule": [
+    {
+      "step": "제출 기간",
+      "end": "2022-01-19T12:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2022년 1월 19일 12시까지 집현관 104호 제출",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "정수장학금",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "등록금 전액을 졸업시까지 지원",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "department",
+      "fields": [
+        "humanities",
+        "natural"
+      ],
+      "evidence": {
+        "quote": "2022-1학기 2학년 진학예정인 인문계열 및 자연계열 재학생"
+      }
+    },
+    {
+      "type": "grade_level",
+      "values": [
+        1
+      ],
+      "basis": "next_term",
+      "evidence": {
+        "quote": "2022-1학기 2학년 진학예정인 인문계열 및 자연계열 재학생"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "타 장학금을 받지 않아야 함",
+      "evidence": {
+        "quote": "타 장학금을 받지 않는 학생",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "가정형편이 곤란하고 타의 모범이 되는 학생",
+      "evidence": {
+        "quote": "가정형편이 곤란하고 타의 모범이 되는 학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "장차 국가와 사회에 유익하게 기여하리라 인정되는 학생",
+      "evidence": {
+        "quote": "장차 국가와 사회에 유익하게 기여하리라 인정되는 학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "학업석차 10% 이내 (석차 비율 조건)",
+      "evidence": {
+        "quote": "학업석차가 10% 이내인 학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "조건 (원문 근거 검증 실패, 확인 필요): {\"type\": \"age\", \"min\": 0} (근거 quote에 기준값이 없음: min=0 ← \"1997년 1월 1일 이후 출생자\")",
+      "evidence": null
+    },
+    {
+      "text": "조건 (스키마 검증 실패, 확인 필요): {\"any_of\": [[{\"type\": \"percentile_score\", \"min\": 85, \"term\": \"specific\", \"year\": 2021, \"semester\": 1, \"evidence\": {\"quote\": \"학업성적이 2021-1학기 평균점수 85점(백분위 점수) 이상\"}}]]}",
+      "evidence": null
+    }
+  ]
+}

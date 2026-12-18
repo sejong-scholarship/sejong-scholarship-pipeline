@@ -1,0 +1,165 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "886181",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=886181"
+  },
+  "notice_type": "application",
+  "name": "2026-2 주거안정지원장학금",
+  "organization": "학생지원과",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "비(非)기숙사생 > 기숙사생 > 기초생활수급자 > 차상위계층 > 다문화가정 > 다자녀가정 > 직전학기 성적이 높은 자 > 전체 성적이 높은 자 (우선선발기준은 본 장학금 연간 예산 대비 장학생 지원금이 초과할 경우에만 적용)",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [],
+  "schedule": [
+    {
+      "step": "신청기간",
+      "start": "2026-05-22",
+      "end": "2026-06-22T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026년 5월 22일(금) ~ 6월 22일(월) 18시까지",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "서류제출 및 가구원동의",
+      "end": "2026-06-29",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2026년 6월 29일까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "주거안정지원장학금",
+      "nature": "living",
+      "evidence": {
+        "quote": "월 20만원 한도 내 주거 관련 지출 비용 지원",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "unknown"
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "국토교통부 청년 주거급여 분리지급 및 청년 월세 한시지원 사업 등 주거 관련 지원금을 수혜한 경우 지원 불가",
+          "evidence": {
+            "quote": "국토교통부 청년 주거급여 분리지급 및 청년 월세 한시지원 사업과 국가 및 지방자지단체에서 지원",
+            "source_field": "body"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "재학예정인 학생(대학원생, 글로벌지식교육원 제외)",
+        "source_field": "body"
+      }
+    },
+    {
+      "any_of": [
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "basic_livelihood"
+            ],
+            "evidence": {
+              "quote": "기초생활수급자 또는 차상위계층"
+            }
+          }
+        ],
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "near_poverty"
+            ],
+            "evidence": {
+              "quote": "기초생활수급자 또는 차상위계층"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "기초생활수급자 또는 차상위계층",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 12,
+      "scope": "all",
+      "term": "prev",
+      "evidence": {
+        "quote": "직전학기 12학점 이상 취득",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "percentile_score",
+      "min": 70,
+      "term": "prev",
+      "evidence": {
+        "quote": "백분위 70점 이상인 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "age",
+      "max": 39,
+      "evidence": {
+        "quote": "당해연도 1월1일 기준 만 39세 이하",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "국토교통부 청년 주거급여 분리지급 및 청년 월세 한시지원 사업 등 주거 관련 지원금을 수혜하지 않은 자",
+      "evidence": {
+        "quote": "국토교통부 청년 주거급여 분리지급 및 청년 월세 한시지원 사업과 국가 및 지방자지단체에서 지원",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "원거리 대학 진학으로 주거 부담이 있는 저소득층 가정의 재학생 (부모 주민등록상 주소지가 학생 소속 대학 기준 통학이 힘든 원거리 지역)",
+      "evidence": {
+        "quote": "부모 주민등록상 주소지가 학생 소속 대학을 기준으로 통학이 힘든 원거리 지역",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "미혼",
+      "evidence": {
+        "quote": "당해연도 1월1일 기준 만 39세 이하, 미혼",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "최대지원횟수: 4년제 8회, 5년제 10회",
+      "evidence": {
+        "quote": "최대지원횟수 : 4년제(8회), 5년제(10회)",
+        "source_field": "body"
+      }
+    }
+  ]
+}

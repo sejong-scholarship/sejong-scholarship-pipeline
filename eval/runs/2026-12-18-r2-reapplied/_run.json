@@ -1,0 +1,487 @@
+{
+  "model": "claude-haiku-5-5",
+  "mock": false,
+  "counts": {
+    "saved": 71,
+    "failed:invalid_output": 4
+  },
+  "quotes_total": 722,
+  "quotes_failed": 48,
+  "failures": {
+    "810756": "invalid_output: 자격요건 레코드 검증 실패:\n$.schedule: [] should be non-empty",
+    "810857": "invalid_output: 자격요건 레코드 검증 실패:\n$.schedule: [] should be non-empty",
+    "810908": "invalid_output: 자격요건 레코드 검증 실패:\n$: 'self_checks' is a required property\n$: 'documents' is a required property",
+    "892117": "invalid_output: 자격요건 레코드 검증 실패:\n$.schedule: [] should be non-empty"
+  },
+  "per_notice": {
+    "810612": {
+      "quotes_total": 14,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "810632": {
+      "quotes_total": 8,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:gpa"
+      ]
+    },
+    "810635": {
+      "quotes_total": 13,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "810664": {
+      "quotes_total": 18,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "810674": {
+      "quotes_total": 10,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "810679": {
+      "quotes_total": 6,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "810703": {
+      "quotes_total": 9,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "810714": {
+      "quotes_total": 7,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "810756": {
+      "quotes_total": 7,
+      "quotes_failed": 1,
+      "moved": [
+        "일정:any_of"
+      ]
+    },
+    "810768": {
+      "quotes_total": 10,
+      "quotes_failed": 0,
+      "moved": [
+        "조건:스키마"
+      ]
+    },
+    "810844": {
+      "quotes_total": 12,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "810857": {
+      "quotes_total": 8,
+      "quotes_failed": 2,
+      "moved": [
+        "일정:any_of",
+        "일정:any_of"
+      ]
+    },
+    "810908": {
+      "quotes_total": 6,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:grade_level"
+      ]
+    },
+    "810931": {
+      "quotes_total": 9,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "855189": {
+      "quotes_total": 22,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "855190": {
+      "quotes_total": 8,
+      "quotes_failed": 0,
+      "moved": [
+        "조건:스키마"
+      ]
+    },
+    "862431": {
+      "quotes_total": 9,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "863795": {
+      "quotes_total": 21,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "866780": {
+      "quotes_total": 7,
+      "quotes_failed": 2,
+      "moved": [
+        "조건:grade_level",
+        "조건:any_of"
+      ]
+    },
+    "886181": {
+      "quotes_total": 12,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "892116": {
+      "quotes_total": 10,
+      "quotes_failed": 0,
+      "moved": [
+        "조건:스키마",
+        "조건:스키마"
+      ]
+    },
+    "892117": {
+      "quotes_total": 11,
+      "quotes_failed": 2,
+      "moved": [
+        "일정:any_of"
+      ]
+    },
+    "894170": {
+      "quotes_total": 10,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:grade_level"
+      ]
+    },
+    "894852": {
+      "quotes_total": 13,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "896512": {
+      "quotes_total": 12,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "100": {
+      "quotes_total": 5,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "1075": {
+      "quotes_total": 10,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "1093": {
+      "quotes_total": 10,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "1098": {
+      "quotes_total": 9,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "1120": {
+      "quotes_total": 10,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "118": {
+      "quotes_total": 7,
+      "quotes_failed": 0,
+      "moved": [
+        "조건:스키마"
+      ]
+    },
+    "1214": {
+      "quotes_total": 9,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "123": {
+      "quotes_total": 11,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "1234": {
+      "quotes_total": 10,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "1236": {
+      "quotes_total": 12,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "1258": {
+      "quotes_total": 11,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "1279": {
+      "quotes_total": 13,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters",
+        "조건:스키마"
+      ]
+    },
+    "1281": {
+      "quotes_total": 14,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "1289": {
+      "quotes_total": 9,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:any_of"
+      ]
+    },
+    "1314": {
+      "quotes_total": 6,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "1317": {
+      "quotes_total": 8,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "1324": {
+      "quotes_total": 8,
+      "quotes_failed": 2,
+      "moved": [
+        "조건:completed_semesters",
+        "조건:gpa"
+      ]
+    },
+    "14": {
+      "quotes_total": 8,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "1491": {
+      "quotes_total": 12,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "15": {
+      "quotes_total": 15,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters",
+        "조건:department(전 계열=제한 없음)",
+        "조건:스키마"
+      ]
+    },
+    "1527": {
+      "quotes_total": 8,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "1622": {
+      "quotes_total": 8,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "1667": {
+      "quotes_total": 8,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "1670": {
+      "quotes_total": 10,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:gpa"
+      ]
+    },
+    "1674": {
+      "quotes_total": 4,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "1698": {
+      "quotes_total": 12,
+      "quotes_failed": 2,
+      "moved": [
+        "조건:grade_level",
+        "조건:gpa"
+      ]
+    },
+    "170": {
+      "quotes_total": 8,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "1704": {
+      "quotes_total": 10,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "174": {
+      "quotes_total": 9,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "1772": {
+      "quotes_total": 10,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "1830": {
+      "quotes_total": 6,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "1887": {
+      "quotes_total": 10,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "1932": {
+      "quotes_total": 11,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "233": {
+      "quotes_total": 7,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "239": {
+      "quotes_total": 9,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "276": {
+      "quotes_total": 14,
+      "quotes_failed": 8,
+      "moved": [
+        "조건:any_of"
+      ]
+    },
+    "284": {
+      "quotes_total": 7,
+      "quotes_failed": 2,
+      "moved": [
+        "조건:age",
+        "중복규칙:exclude_if_other_coverage"
+      ]
+    },
+    "356": {
+      "quotes_total": 7,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "364": {
+      "quotes_total": 7,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "582": {
+      "quotes_total": 11,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "597": {
+      "quotes_total": 10,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "783": {
+      "quotes_total": 7,
+      "quotes_failed": 0,
+      "moved": [
+        "조건:스키마"
+      ]
+    },
+    "793": {
+      "quotes_total": 11,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "833": {
+      "quotes_total": 8,
+      "quotes_failed": 2,
+      "moved": [
+        "조건:any_of"
+      ]
+    },
+    "845": {
+      "quotes_total": 9,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "903": {
+      "quotes_total": 11,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "928": {
+      "quotes_total": 8,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "95": {
+      "quotes_total": 9,
+      "quotes_failed": 1,
+      "moved": [
+        "조건:completed_semesters"
+      ]
+    },
+    "971": {
+      "quotes_total": 0,
+      "quotes_failed": 0,
+      "moved": []
+    },
+    "993": {
+      "quotes_total": 4,
+      "quotes_failed": 0,
+      "moved": []
+    }
+  },
+  "usage": {
+    "input": 81710,
+    "output": 241682,
+    "cache_read": 870092,
+    "cache_write": 11758
+  },
+  "cost_usd": 0.139183
+}

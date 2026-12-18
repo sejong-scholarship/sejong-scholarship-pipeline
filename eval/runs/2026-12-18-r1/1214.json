@@ -1,0 +1,143 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1214"
+  },
+  "notice_type": "application",
+  "name": "관우장학금",
+  "organization": "(재)관우장학회(서울)",
+  "category": "external_recommended",
+  "apply_route": "both",
+  "track_selection": "single",
+  "selection_note": "기관확인필요",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "관우장학금 지급 신청서",
+    "학교장 추천서",
+    "2025년 2학기/2026년 1학기 성적증명서",
+    "복학증명서류 및 성적증명서(복학생)",
+    "가족관계등록부",
+    "개인정보이용동의서",
+    "2026년도 관우장학금 지급 대상자 명단(현직관우자녀)",
+    "경력증명서(전직관우자녀)",
+    "학생 본인 입금계좌 사본"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-09-18",
+      "end": "2026-10-16",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-10-16",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "관우장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "장학금 지급 금액은 선정 인원에 따라 달라질 수 있음음",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "타 장학금 수혜 사실이 없는 자만 해당",
+          "evidence": {
+            "quote": "타 장학금 수혜 사실이 없는 자"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year",
+        "junior_college"
+      ],
+      "evidence": {
+        "quote": "대학구분: 4년제(5~6년제포함)전문대(2~3년제)",
+        "source_field": "대학구분"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "학사경고를 받지 않은 자",
+      "evidence": {
+        "quote": "학사경고를 받지 아니한 자",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "타 장학금 수혜 사실이 없어야 함",
+      "evidence": {
+        "quote": "타 장학금 수혜 사실이 없는 자",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "학년구분: 대학 2학기~8학기 이상 (학기 기준 조건으로 해석 불명확)",
+      "evidence": {
+        "quote": "대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상",
+        "source_field": "학년구분"
+      }
+    },
+    {
+      "text": "각 학기마다 평점 B0 이상 (B0 표기가 정확한 기준인지 불명확)",
+      "evidence": {
+        "quote": "각 학기마다 평점 B0이상인 자",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "신입생, 편입생(편입1년생), 대학원생 제외",
+      "evidence": {
+        "quote": "신입생/편입생(편입1년생)/대학원생",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "동일 학년 및 학기에 관우장학금을 지급받은 자 제외",
+      "evidence": {
+        "quote": "동일 학년 및 학기에 관우장학금을 지급받은 자",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "당해연도 2학기 미등록자 및 졸업자(초과학기자 포함) 제외",
+      "evidence": {
+        "quote": "당해연도 2학기 미등록자 및 졸업자(초과학기자 포함)",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "관세 공무원 5년 이상 근속자(전직 10년 이상)의 자녀 등 특정자격 해당 여부 확인 필요",
+      "evidence": {
+        "quote": "관세 공무원으로 5년 이상 근속한(전직은 10년 이상) 자의 자녀",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "학교장 추천 필요 (추천 대상 구분은 공고 확인 필요)",
+      "evidence": {
+        "quote": "관우장학금 지급 신청서 및 학교장 추천서",
+        "source_field": "제출서류 상세내용"
+      }
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1236"
+  },
+  "notice_type": "application",
+  "name": "울릉군인재육성재단 성적우수장학금",
+  "organization": "울릉군인재육성재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "one_of",
+  "target_term": {
+    "year": 2025,
+    "semester": 1
+  },
+  "documents": [
+    "장학금 신청서",
+    "부모 또는 보호자 주민등록초본",
+    "학생 주민등록초본",
+    "고등학교 졸업증명서",
+    "울릉군 내 초등학교 또는 중학교 졸업증명서(타지역 고등학교 졸업생)",
+    "장학신청자 명의의 통장사본",
+    "성적증명서",
+    "재학증명서 또는 복학증명서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-04-23",
+      "end": "2025-05-13",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2025-05-13",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "울릉고등학교 졸업자",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "울릉고등학교 졸업자 : 학기당 300만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 3000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "학비를 초과해서 타 기관의 학비지원과 중복하여 지급받을 수 없음",
+          "evidence": {
+            "quote": "학비를 초과해서 타 기관의 학비지원과 중복하여 지급받을 수 없음",
+            "source_field": "자격제한 상세내용"
+          }
+        }
+      ]
+    },
+    {
+      "name": "타 지역 고등학교 졸업자",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "타 지역 고등학교 졸업자 : 학기당 100만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "학비를 초과해서 타 기관의 학비지원과 중복하여 지급받을 수 없음",
+          "evidence": {
+            "quote": "학비를 초과해서 타 기관의 학비지원과 중복하여 지급받을 수 없음",
+            "source_field": "자격제한 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "credits",
+      "min": 12,
+      "scope": "all",
+      "term": "prev",
+      "evidence": {
+        "quote": "직전학기 12학점 이상 이수",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.8,
+      "term": "cumulative",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "성적평균 3.8학점 이상인자 (4.5만점기준)",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "type": "residence",
+      "regions": [
+        {
+          "sido": "경상북도",
+          "sigungu": "울릉군"
+        }
+      ],
+      "basis": "guardian",
+      "evidence": {
+        "quote": "공고일 현재 부모 또는 보호자(부모가 없는 경우)의 주민등록이 울릉군 내에 있어야 함",
+        "source_field": "지역거주여부 상세내용"
+      }
+    },
+    {
+      "type": "completed_semesters",
+      "min": 1,
+      "evidence": {
+        "quote": "학년구분: 대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "학비를 초과하는 타 기관 학비지원과 중복 수령하지 않음",
+      "evidence": {
+        "quote": "학비를 초과해서 타 기관의 학비지원과 중복하여 지급받을 수 없음",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "울릉고등학교를 졸업하고 대학(교)에 재학 중이어야 함 (울릉고 졸업 요건, 학교 유형 조건으로 표현 불가)",
+      "evidence": {
+        "quote": "울릉고등학교를 졸업하고 대학(교)에 재학 중인 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "타 지역 고등학교 졸업자: 울릉군 내 초등학교 또는 중학교 졸업 및 부모 주민등록이 고등학교 입학 이전부터 울릉군에 있어야 함",
+      "evidence": {
+        "quote": "부모의 주민등록이 학생 고등학교 입학 이전부터 울릉군으로 되어있어야 함",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "선발방법 기관 확인 필요 (세부 선발 기준 미확인)",
+      "evidence": {
+        "quote": "※ 기관확인필요",
+        "source_field": "선발방법 상세내용"
+      }
+    }
+  ]
+}
