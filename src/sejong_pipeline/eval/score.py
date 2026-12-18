@@ -143,6 +143,8 @@ class Report:
     unparsed_items: int = 0
     structured_items: int = 0
     load_errors: list[tuple[pathlib.Path, str]] = field(default_factory=list)  # 읽지 못한 JSON
+    keys: list[tuple[str, str]] = field(default_factory=list)  # 채점한 라벨 키 (source.type, source_id)
+    run_stats: dict = field(default_factory=dict)  # 예측 폴더 _run.json (있으면)
 
     def accuracy(self, name: str) -> float:
         return self.correct[name] / self.labels if self.labels else 0.0
@@ -225,6 +227,7 @@ def score(labels_dir: pathlib.Path, pred_dir: pathlib.Path) -> Report:
     preds = _load_json_files(pred_dir, load_errors)
     report = Report(labels=len(labels), incomplete=incomplete, excluded=excluded,
                     load_errors=load_errors)
+    report.keys = sorted(labels)
     report.missing_pred = sorted(set(labels) - set(preds))
     report.extra_pred = sorted(set(preds) - set(all_labels))
     for key, lab in labels.items():
@@ -255,6 +258,7 @@ def score(labels_dir: pathlib.Path, pred_dir: pathlib.Path) -> Report:
     stats_file = pred_dir / "_run.json"
     if stats_file.exists():
         stats = json.loads(stats_file.read_text(encoding="utf-8"))
+        report.run_stats = stats
         report.quotes_total = stats.get("quotes_total", 0)
         report.quotes_failed = stats.get("quotes_failed", 0)
         report.quote_source = "실행 기록(_run.json): 후처리가 unparsed로 옮기기 전 기준"
@@ -274,6 +278,37 @@ def _fmt(v) -> str:
                 else [plain(i) for i in x]
         return x
     return json.dumps(plain(v), ensure_ascii=False)
+
+
+def _plain(v):
+    return json.loads(_fmt(v))
+
+
+def to_json(r: Report) -> dict:
+    """채점 결과를 그래프·표에 쓰기 좋은 dict로 (회차 비교·공고별 정오답)."""
+    wrong_keys = {f: {(c.source_type, c.source_id) for c in r.wrong[f]} for f in FIELDS}
+    run = {k: r.run_stats[k] for k in ("model", "mock", "counts", "usage", "cost_usd")
+           if k in r.run_stats}
+    return {
+        "labels": r.labels,
+        "scored": r.scored,
+        "fields": {f: {"correct": r.correct[f], "total": r.labels, "accuracy": r.accuracy(f)}
+                   for f in FIELDS},
+        "mean": r.mean,
+        "quotes": {"total": r.quotes_total, "failed": r.quotes_failed},
+        "unparsed": {"notices": r.unparsed_notices, "items": r.unparsed_items,
+                     "structured_items": r.structured_items},
+        "missing_pred": ["/".join(k) for k in r.missing_pred],
+        "incomplete_labels": ["/".join(k) for k in r.incomplete],
+        "excluded_labels": ["/".join(k) for k in r.excluded],
+        "run": run,
+        "notices": [{"source_type": st, "source_id": sid,
+                     "fields": {f: (st, sid) not in wrong_keys[f] for f in FIELDS}}
+                    for st, sid in r.keys],
+        "wrong": {f: [{"source_type": c.source_type, "source_id": c.source_id,
+                       "label": _plain(c.label), "pred": _plain(c.pred)} for c in r.wrong[f]]
+                  for f in FIELDS},
+    }
 
 
 def format_report(r: Report, *, max_cases: int = 10) -> str:

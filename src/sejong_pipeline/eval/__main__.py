@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import pathlib
 import sys
 from datetime import datetime
@@ -33,6 +34,8 @@ def _parser() -> argparse.ArgumentParser:
     s.add_argument("--max-cases", type=int, default=10, help="필드별 틀린 사례 출력 수")
     s.add_argument("--strict", action="store_true",
                    help="미완료 라벨이나 읽지 못한 JSON이 하나라도 있으면 종료 코드 1 (최종 보고용)")
+    s.add_argument("--json", type=pathlib.Path,
+                   help="채점 결과를 JSON으로도 저장 (필드별 점수·공고별 정오답·실행 통계, 그래프·표용)")
     g = sub.add_parser("agree", help="라벨 대 라벨 비교: 시범 10건 두 사람 라벨의 5필드 불일치 (API 없음)")
     g.add_argument("--a", type=pathlib.Path, required=True, help="라벨러 A 폴더")
     g.add_argument("--b", type=pathlib.Path, required=True, help="라벨러 B 폴더")
@@ -64,6 +67,10 @@ def cmd_score(args) -> int:
               "(eval/goldset/README.md)", file=sys.stderr)
         return 2
     print(eval_score.format_report(report, max_cases=args.max_cases))
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps(eval_score.to_json(report), ensure_ascii=False, indent=1) + "\n",
+                             encoding="utf-8")
     if args.strict and (report.incomplete or report.load_errors):
         print(f"--strict: 미완료 {len(report.incomplete)}건 · 읽지 못한 JSON {len(report.load_errors)}건 "
               "— 최종 보고로 쓸 수 없다", file=sys.stderr)
