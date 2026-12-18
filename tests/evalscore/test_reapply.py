@@ -94,3 +94,33 @@ def test_reapply_does_not_restore_llm_schedule_for_kosaf(tmp_path):
            "conditions": [], "schedule": [kosaf_step], "unparsed": [moved]}
     got = _reapply(tmp_path, "kosaf_csv", f"상품명\n{quote}\n모집종료일: 2026-05-20\n", rec)
     assert got["schedule"] == [kosaf_step] and got["unparsed"] == [moved]
+
+
+def test_reapply_does_not_restore_nested_any_of_or_schema_invalid_step(tmp_path):
+    """안쪽 any_of는 그 안 조건 값을 따로 못 보므로, 스키마에 안 맞는 일정 단계는 그대로 둔다."""
+    inner = {"any_of": [[{"type": "gpa", "min": 4.0, "scale": 4.5, "term": "prev",
+                          "evidence": {"quote": "직전학기 평점 3.0 이상"}}],
+                        [{"type": "percentile_score", "min": 80, "term": "prev",
+                          "evidence": {"quote": "백분율 80점 이상인 자"}}]],
+             "evidence": {"quote": "직전학기 평점 3.0 이상 또는 백분율 80점 이상인 자"}}
+    quote = "신청기간 2027년 3월 2일(화) ~ 3월 9일(화)"
+    step = {"step": "신청", "start": "2027-03-02T09:00:00+09:00", "end": "2027-03-09", "is_deadline": True}
+    moved = [{"text": "조건 (스키마 검증 실패, 확인 필요): "
+                      + json.dumps({"any_of": [[inner]]}, ensure_ascii=False), "evidence": None},
+             {"text": "일정 (원문 근거 검증 실패, 확인 필요): " + json.dumps(step, ensure_ascii=False)
+                      + f' (근거 quote에 기준값이 없음: end=2027-03-09 ← "{quote}")', "evidence": None}]
+    rec = {"notice_type": "application", "source": {"type": "sejong_board", "source_id": "9"},
+           "conditions": [], "schedule": [], "unparsed": moved}
+    text = f"제목\n직전학기 평점 3.0 이상 또는 백분율 80점 이상인 자\n{quote}\n"
+    got = _reapply(tmp_path, "sejong_board", text, rec)
+    assert got["conditions"] == [] and got["schedule"] == [] and got["unparsed"] == moved
+
+
+def test_reapply_copies_underscore_files_unchanged(tmp_path):
+    pred, out, gold = tmp_path / "p", tmp_path / "o", tmp_path / "g"
+    (gold / "sejong_board").mkdir(parents=True)
+    pred.mkdir()
+    score = {"fields": {"학년": 0.8}}
+    (pred / "_score.json").write_text(json.dumps(score), encoding="utf-8")
+    assert main(["reapply", "--pred", str(pred), "--out", str(out), "--goldset", str(gold)]) == 0
+    assert json.loads((out / "_score.json").read_text(encoding="utf-8")) == score

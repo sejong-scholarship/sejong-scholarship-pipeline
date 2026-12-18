@@ -113,6 +113,14 @@ def test_too_short_quote_is_rejected_even_if_it_exists():
     cond("gpa", "평점 B- 이상인 자(4.3 만점)", min=3.0, **GPA),
     cond("percentile_score", "직전학기 성적 B학점 이상", min=3, term="prev"),
     cond("grade_level", "재학중인 대학교 1,2,3학년생", values=[123], basis="current"),
+    # 성적 낱말이 뒤따르지 않는 영문자는 등급이 아니다
+    cond("gpa", "A유형 지원자는 평점 3.0점 이상", min=4.0, **GPA),
+    cond("gpa", "A등급 추천자 중 평점 2.5 이상", min=4.0, **GPA),
+    cond("gpa", "C형 장학생 평점 2.8 이상", min=2.0, **GPA),
+    # 4.3·4.0 만점 표기나 마이너스 등급이 함께 있으면 등급을 4.5 만점으로 환산하지 않는다
+    cond("gpa", "4.3 만점 기준 B+ 이상인 자", min=3.5, **GPA),
+    cond("gpa", "평점 B+ 이상(/4.3)", min=3.5, **GPA),
+    cond("gpa", "평점 B - 이상인 자", min=3.0, **GPA),
 ], ids=lambda c: f"{c['type']}-{c['evidence']['quote']}")
 def test_wrong_values_are_moved(c):
     n, rec = with_conditions([c["evidence"]["quote"]], [c])
@@ -212,6 +220,10 @@ def sched(quote, start, end):
     ("12 월말까지 서류제출자", None, "2027-12-31", True),
     ("2월말까지 서류제출", None, "2027-02-28", True),
     ("12 월말까지 서류제출자", None, "2027-12-30", False),
+    ("3월말까지 서류제출", None, "2027-04-30", False),  # 다른 달의 말일
+    ("2월말까지 서류제출", None, "2028-02-28", False),  # 윤년은 29일
+    ("2월말까지 서류제출", None, "2028-02-29", True),
+    ("12월말까지 서류제출", "2027-12-31", "2027-12-31", False),  # "N월말"은 마감일에만
 ])
 def test_schedule_dates_must_be_in_quote(quote, start, end, ok):
     n = sample_notice(body_text=sample_notice().body_text + quote + "\n")

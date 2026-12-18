@@ -22,7 +22,13 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from sejong_pipeline.schema.departments import load_departments
-from sejong_pipeline.schema.validate import _validator, condition_errors, normalize_ws, parse_record
+from sejong_pipeline.schema.validate import (
+    _def_errors,
+    _validator,
+    condition_errors,
+    normalize_ws,
+    parse_record,
+)
 from sejong_pipeline.structuring.flat import flat_to_record
 from sejong_pipeline.structuring.quote_values import (
     MIN_QUOTE_CHARS,
@@ -238,7 +244,9 @@ def _restorable_members(body, haystack: str) -> list[dict] | None:
     if not (isinstance(groups, list) and len(groups) == 1 and isinstance(groups[0], list) and groups[0]):
         return None
     for m in groups[0]:
-        quote = (m.get("evidence") or {}).get("quote") if isinstance(m, dict) else None
+        if not isinstance(m, dict) or "type" not in m:  # 안쪽 any_of는 그 안 조건의 값을 따로 못 보므로 복원 안 함
+            return None
+        quote = (m.get("evidence") or {}).get("quote")
         if (not _quote_in(quote, haystack) or value_problems(m, quote) or _unknown_department(m)
                 or condition_errors(m, "$")):
             return None
@@ -300,9 +308,10 @@ def restore_failed_schedule(doc: dict, haystack: str) -> list[str]:
             body = json.loads(m[1]) if m else None
         except json.JSONDecodeError:
             body = None
-        if (isinstance(body, dict) and len(set(quotes)) == 1 and _quote_in(quotes[0], haystack)
-                and not schedule_problems(body, quotes[0])):
-            back.append({**body, "evidence": {"quote": quotes[0]}})
+        step = {**body, "evidence": {"quote": quotes[0]}} if isinstance(body, dict) and len(set(quotes)) == 1 else None
+        if (step is not None and _quote_in(quotes[0], haystack) and not schedule_problems(body, quotes[0])
+                and not _def_errors("ScheduleStep", step, "$")):  # 스키마에 안 맞는 단계는 복원하지 않는다
+            back.append(step)
             continue
         rest.append(u)
     if not back:

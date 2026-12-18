@@ -7,11 +7,12 @@
 허용하는 표기 차이: 정수·소수(3.5 ↔ "3.5"), 쉼표("1,000,000"), 한국어 금액 단위(만·천·백·억: "100만원",
 "1억 2천만원"), 비율(0.8 ↔ "80%", 1 ↔ "전액", 0.5 ↔ "절반"), 학년 범위("2~4학년" → 2·3·4), 평점 조건의 학점 등급("B0"·"B학점"
 → 3.0, 4.5 만점 환산), 날짜의 월·일(연도 유무, "2월 1일"·"2027.2.1"·"2027-02-01", "2월 1일(월) ~ 10일",
-"1월 12(금)", "12월말" → 말일).
+"1월 12(금)", 마감일의 "N월말" → 그 해 N월 말일).
 """
 
 from __future__ import annotations
 
+import calendar
 import math
 import re
 
@@ -130,12 +131,19 @@ def _computed_ok(kind, key: str, value: float, quote: str, cands: list[float]) -
     return False
 
 
-# 학점 등급 → 4.5 만점 평점 ("B0"·"B학점"·"‘B’학점"·"평균B+"). 4.3 만점의 "B-" 같은 표기는 읽지 않는다.
-_LETTER_GRADE = re.compile(r"(?<![A-Za-z])([A-D])\s*(\+|＋|0|⁰)?(?![A-Za-z\-−–])")
+# 학점 등급 → 4.5 만점 평점 ("B0"·"B학점"·"‘B’학점"·"평균B+"). 등급 뒤에 "학점·이상·취득" 같은 성적 낱말이나
+# 문장 끝·괄호가 와야 한다 ("A유형", "A4 용지", "B형"은 등급이 아니다).
+_LETTER_GRADE = re.compile(
+    r"(?<![A-Za-z0-9])([A-D])\s*(\+|＋|0|⁰)?\s*['’‘\"“”」』]?\s*(?=학점|이상|취득|$|[)）,/])")
 _LETTER_BASE = {"A": 4.0, "B": 3.0, "C": 2.0, "D": 1.0}
+# 4.3·4.0 만점 표기나 "B-" 같은 마이너스 등급이 있으면 등급이 어느 만점 기준인지 모른다 → 등급을 읽지 않는다.
+_OTHER_SCALE = re.compile(r"4\s*\.\s*[03]\s*(?:점\s*)?(?:만점|기준|/)|/\s*4\s*\.\s*[03](?!\d)"
+                          r"|(?<![A-Za-z])[A-D]\s*[-−–]")
 
 
 def letter_grade_candidates(quote: str) -> list[float]:
+    if _OTHER_SCALE.search(quote):
+        return []
     return [_LETTER_BASE[m[1]] + (0.5 if m[2] in ("+", "＋") else 0.0)
             for m in _LETTER_GRADE.finditer(quote)]
 
@@ -165,8 +173,7 @@ _WEEKDAY = r"\(\s*[월화수목금토일]\s*\)"
 _MD_KO = re.compile(rf"(\d{{1,2}})\s*월\s*(\d{{1,2}})\s*(?:일|(?={_WEEKDAY}))")
 _MD_KO_TAIL = re.compile(  # "2월 1일(월) ~ 10일" — 뒤쪽 날짜는 월을 앞에서 물려받는다
     rf"(\d{{1,2}})\s*월\s*\d{{1,2}}\s*일(?:{_WEEKDAY}|[^\d월]){{0,12}}?[~∼～\-–—]\s*(\d{{1,2}})\s*일")
-_MONTH_END = re.compile(r"(\d{1,2})\s*월\s*말")  # "12월말까지" → 그 달 말일
-_LAST_DAY = {1: 31, 2: 29, 3: 31, 4: 30, 5: 31, 6: 30, 7: 31, 8: 31, 9: 30, 10: 31, 11: 30, 12: 31}
+_MONTH_END = re.compile(r"(?<!\d)(\d{1,2})\s*월\s*말")  # "N월말까지" → 그 달 말일 (마감 `end`에만)
 _YMD_SEP = re.compile(r"\d{4}\s*[.\-/]\s*(\d{1,2})\s*[.\-/]\s*(\d{1,2})")
 _MD_SEP = re.compile(r"(?<![\d.])(\d{1,2})\s*[./]\s*(\d{1,2})(?![\d.])")
 
@@ -176,13 +183,15 @@ def date_candidates(quote: str) -> set[tuple[int, int]]:
     out |= {(int(m[1]), int(m[2])) for m in _YMD_SEP.finditer(quote)}
     out |= {(int(m[1]), int(m[2])) for m in _MD_SEP.finditer(quote)}
     out |= {(int(m[1]), int(m[2])) for m in _MD_KO_TAIL.finditer(quote)}
-    for m in _MONTH_END.finditer(quote):
-        month = int(m[1])
-        if month in _LAST_DAY:
-            out.add((month, _LAST_DAY[month]))
-            if month == 2:
-                out.add((2, 28))  # 평년
     return out
+
+
+def _month_end_ok(year: int, month: int, day: int, quote: str) -> bool:
+    """마감일 `N월말(까지)` = 그 해 N월의 말일만 (윤년 반영). 시작일에는 쓰지 않는다."""
+    if not 1 <= month <= 12:
+        return False
+    return (day == calendar.monthrange(year, month)[1]
+            and any(int(m[1]) == month for m in _MONTH_END.finditer(quote)))
 
 
 def schedule_problems(step: dict, quote: str) -> list[str]:
@@ -192,7 +201,8 @@ def schedule_problems(step: dict, quote: str) -> list[str]:
         value = step.get(key)
         if not isinstance(value, str) or not value:
             continue
-        m = re.match(r"\d{4}-(\d{2})-(\d{2})", value)
-        if m is None or (int(m[1]), int(m[2])) not in cands:
+        m = re.match(r"(\d{4})-(\d{2})-(\d{2})", value)
+        if m is None or ((int(m[2]), int(m[3])) not in cands
+                         and not (key == "end" and _month_end_ok(int(m[1]), int(m[2]), int(m[3]), quote))):
             bad.append(f"{key}={value[:10]}")
     return bad

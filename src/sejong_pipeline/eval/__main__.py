@@ -115,7 +115,7 @@ def cmd_reapply(args) -> int:
     changed = restored = 0
     for f in sorted(args.pred.glob("*.json")):
         doc = json.loads(f.read_text(encoding="utf-8"))
-        if f.name != "_run.json" and isinstance(doc, dict):
+        if not f.name.startswith("_") and isinstance(doc, dict):  # _run.json·_score.json 등은 그대로 복사
             n = len(drop_all_field_departments(doc))
             for key in ("self_checks", "documents"):
                 if key not in doc:
