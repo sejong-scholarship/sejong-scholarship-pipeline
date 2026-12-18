@@ -95,7 +95,8 @@ def cmd_agree(args) -> int:
 
 def cmd_reapply(args) -> int:
     """저장된 레코드에 레코드 단위 정규화를 다시 적용한다 (모델 출력 원본이 아니므로 flat 단계 규칙은 불가):
-    전 계열 학과 조건 제거, 필수 배열 보충, 값 검사로 밀려난 조건("원문 근거 검증 실패" unparsed)의 재판단·복원."""
+    전 계열 학과 조건 제거, 필수 배열 보충, 값 검사로 밀려난 조건·일정("원문 근거 검증 실패" unparsed)과
+    스키마 검증으로 밀려난 그룹 하나짜리 any_of의 재판단·복원."""
     import json
 
     from sejong_pipeline.schema.validate import normalize_ws, validate
@@ -103,6 +104,7 @@ def cmd_reapply(args) -> int:
         _fix_by_schema,
         drop_all_field_departments,
         restore_failed_conditions,
+        restore_failed_schedule,
     )
     if not args.pred.is_dir():
         print("--pred는 폴더여야 한다", file=sys.stderr)
@@ -113,7 +115,7 @@ def cmd_reapply(args) -> int:
     changed = restored = 0
     for f in sorted(args.pred.glob("*.json")):
         doc = json.loads(f.read_text(encoding="utf-8"))
-        if f.name != "_run.json" and isinstance(doc, dict):
+        if not f.name.startswith("_") and isinstance(doc, dict):  # _run.json·_score.json 등은 그대로 복사
             n = len(drop_all_field_departments(doc))
             for key in ("self_checks", "documents"):
                 if key not in doc:
@@ -122,6 +124,8 @@ def cmd_reapply(args) -> int:
             back = restore_failed_conditions(doc, texts[f.stem]) if f.stem in texts else []
             if back:  # 복원한 조건이 스키마에 안 맞으면 다시 unparsed로
                 doc, _ = _fix_by_schema(doc, [])
+            if f.stem in texts:
+                back += restore_failed_schedule(doc, texts[f.stem])
             restored += len(back)
             if n or back:
                 changed += 1
@@ -129,7 +133,7 @@ def cmd_reapply(args) -> int:
                 if errs:
                     print(f"{f.name}: 정규화 뒤 스키마 오류 {errs[:1]}", file=sys.stderr)
         (args.out / f.name).write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"재적용: {changed}건 변경 (조건 복원 {restored}개) → {args.out}")
+    print(f"재적용: {changed}건 변경 (조건·일정 복원 {restored}개) → {args.out}")
     return 0
 
 

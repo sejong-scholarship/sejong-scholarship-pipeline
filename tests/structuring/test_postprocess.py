@@ -360,3 +360,31 @@ def test_normalize_schedule_start_converts_to_kst_and_leaves_unreadable():
                                                      "2019-13-40T10:00"]
     assert doc["tracks"][0]["schedule"][0]["start"] == "2024-01-02"
     assert moved == ["일정:시작 시각 제거"] * 3
+
+
+def test_single_group_any_of_is_unwrapped_to_and_instead_of_unparsed():
+    """그룹 하나짜리 any_of는 스키마(그룹 2개 이상)에 걸리지만 뜻은 그 그룹 조건들의 AND와 같다."""
+    n = sample_notice()
+    rec = build_record(n)
+    gpa = {"type": "gpa", "term": "prev", "min": 3.5, "scale": 4.5,
+           "evidence": {"quote": "직전학기 평점 3.5점 이상인 자"}}
+    grade = {"type": "grade_level", "values": [2], "basis": "current",
+             "evidence": {"quote": "2학년 재학생으로"}}
+    rec["conditions"] = [{"any_of": [[gpa, grade]], "evidence": {"quote": "2학년 재학생으로 직전학기"}}]
+    out = run(n, rec)
+    assert out.ok and validate("eligibility", out.record) == []
+    assert [c["type"] for c in out.record["conditions"]] == ["gpa", "grade_level"]
+    assert "조건:any_of(그룹 1개 → AND)" in out.moved
+    assert not any("스키마 검증 실패" in u["text"] for u in out.record["unparsed"])
+
+
+def test_two_group_any_of_is_kept():
+    n = sample_notice()
+    rec = build_record(n)
+    gpa = {"type": "gpa", "term": "prev", "min": 3.5, "scale": 4.5,
+           "evidence": {"quote": "직전학기 평점 3.5점 이상인 자"}}
+    grade = {"type": "grade_level", "values": [2], "basis": "current",
+             "evidence": {"quote": "2학년 재학생으로"}}
+    rec["conditions"] = [{"any_of": [[gpa], [grade]], "evidence": {"quote": "2학년 재학생으로 직전학기"}}]
+    out = run(n, rec)
+    assert out.ok and len(out.record["conditions"]) == 1 and "any_of" in out.record["conditions"][0]
