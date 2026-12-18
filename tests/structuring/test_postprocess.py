@@ -8,7 +8,7 @@ from helpers import sample_notice
 from sejong_pipeline.schema.validate import normalize_ws, validate
 from sejong_pipeline.structuring.flat import record_to_flat
 from sejong_pipeline.structuring.mock import build_record
-from sejong_pipeline.structuring.postprocess import process
+from sejong_pipeline.structuring.postprocess import normalize_schedule_start, process
 from sejong_pipeline.structuring.prompt import source_text
 from sejong_pipeline.structuring.types import LlmResult
 
@@ -338,3 +338,25 @@ def test_partial_fields_department_condition_is_kept():
         f["conditions"].append({"type": "department", "tags": ["natural", "engineering"], "quote": q})
     out = run(n, text=_flat_text(n, mutate))
     assert [c for c in out.record["conditions"] if c.get("type") == "department"]
+
+
+
+def test_schedule_start_with_time_becomes_date_and_record_is_valid():
+    n = sample_notice()
+    start = record_to_flat(build_record(n))["schedule"][0]["start"]
+    out = run(n, text=_flat_text(n, lambda f: f["schedule"][0].update(start=start + "T10:00:00+09:00")))
+    assert out.ok, out.detail
+    assert out.record["schedule"][0]["start"] == start
+    assert "일정:시작 시각 제거" in out.moved
+    assert validate("eligibility", out.record) == []
+
+
+def test_normalize_schedule_start_converts_to_kst_and_leaves_unreadable():
+    doc = {"schedule": [{"start": "2024-06-09T23:30:00+00:00"}, {"start": "2024-06-10T10:00:00"},
+                        {"start": "2024-06-10"}, {"start": "2019-13-40T10:00"}],
+           "tracks": [{"schedule": [{"start": "2024-01-02T09:00:00+09:00"}]}]}
+    moved = normalize_schedule_start(doc)
+    assert [s["start"] for s in doc["schedule"]] == ["2024-06-10", "2024-06-10", "2024-06-10",
+                                                     "2019-13-40T10:00"]
+    assert doc["tracks"][0]["schedule"][0]["start"] == "2024-01-02"
+    assert moved == ["일정:시작 시각 제거"] * 3

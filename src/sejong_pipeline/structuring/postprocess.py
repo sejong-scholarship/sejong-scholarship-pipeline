@@ -17,7 +17,8 @@ import copy
 import json
 import re
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 from sejong_pipeline.schema.departments import load_departments
 from sejong_pipeline.schema.validate import _validator, normalize_ws, parse_record
@@ -301,6 +302,7 @@ ALL_FIELDS = frozenset(
     _validator("eligibility").schema["$defs"]["DepartmentCondition"]["properties"]["fields"]
     ["items"]["enum"])
 _SCHEDULE_MISSING = "일정 정보 없음 — 원문 확인"
+KST = ZoneInfo("Asia/Seoul")
 
 
 def drop_all_field_departments(doc: dict) -> list[str]:
@@ -318,6 +320,32 @@ def drop_all_field_departments(doc: dict) -> list[str]:
             kept.append(c)
     doc["conditions"] = kept
     return dropped
+
+
+def normalize_schedule_start(doc: dict) -> list[str]:
+    """`start`는 스키마상 날짜만 받는다(`end`만 시각 허용). 모델이 `2019-04-24T10:00:00+09:00`처럼 시각을 붙이면
+    레코드 전체가 무효가 되므로 KST 날짜로 바꾼다. 읽을 수 없는 값은 그대로 둔다 (검증이 거른다)."""
+    moved: list[str] = []
+
+    def fix(steps):
+        if not isinstance(steps, list):
+            return
+        for step in steps:
+            v = step.get("start") if isinstance(step, dict) else None
+            if not isinstance(v, str) or "T" not in v:
+                continue
+            try:
+                dt = datetime.fromisoformat(v)
+            except ValueError:
+                continue
+            step["start"] = (dt.astimezone(KST) if dt.tzinfo else dt).date().isoformat()
+            moved.append("일정:시작 시각 제거")
+
+    fix(doc.get("schedule"))
+    for track in doc.get("tracks") or []:
+        if isinstance(track, dict):
+            fix(track.get("schedule"))
+    return moved
 
 
 def fill_missing_required(doc: dict, notice: Notice) -> list[str]:
@@ -367,8 +395,9 @@ def process(notice: Notice, result: LlmResult, haystack: str) -> Outcome:
         doc = flat_to_record(doc, source)
     except (TypeError, AttributeError, KeyError, ValueError) as e:
         return Outcome(False, reason=REASON_INVALID, detail=f"평평한 출력 변환 실패: {e}"[:500])
+    start_fixed = normalize_schedule_start(doc)
     doc, moved, total, failed = sanitize(doc, haystack)
-    moved = [*moved, *drop_all_field_departments(doc),
+    moved = [*start_fixed, *moved, *drop_all_field_departments(doc),
              *fill_missing_required(doc, notice)]
     if notice.source == "kosaf_api" and doc.get("notice_type") == "application":
         moved = [*moved, *apply_kosaf_schedule(doc, notice)]
