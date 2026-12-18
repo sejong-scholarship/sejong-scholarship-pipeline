@@ -126,7 +126,19 @@ def test_all_schedule_evidence_bad_is_invalid_output():
     rec = copy.deepcopy(build_record(n))
     rec["schedule"][0]["evidence"]["quote"] = "없는 일정 문장"
     out = run(n, rec)
-    assert not out.ok and out.reason == "invalid_output"  # 신청 공고는 일정 1개 이상 필수
+    # 근거 없는 날짜는 남기지 않는다 (원래 단계는 unparsed로) — 대신 제목 근거의 일정 없는 단계 + 확인 필요 메모
+    assert out.ok and len(out.record["schedule"]) == 1
+    step = out.record["schedule"][0]
+    assert "start" not in step and "end" not in step and step["is_deadline"] is False
+    assert step["evidence"]["source_field"] == "제목"
+    assert any("일정 정보 없음" in u["text"] for u in out.record["unparsed"])
+    assert validate("eligibility", out.record) == []
+
+
+def test_missing_required_arrays_become_empty():
+    n = sample_notice()
+    out = run(n, text=_flat_text(n, lambda f: (f.pop("self_checks", None), f.pop("documents", None))))
+    assert out.ok and out.record["self_checks"] == [] and out.record["documents"] == []
 
 
 def test_refusal_and_truncated():
