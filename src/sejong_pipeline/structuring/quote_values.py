@@ -5,8 +5,9 @@
 검사하고 어긋나면 그 항목을 `unparsed`로 보낸다 (모르면 unparsed).
 
 허용하는 표기 차이: 정수·소수(3.5 ↔ "3.5"), 쉼표("1,000,000"), 한국어 금액 단위(만·천·백·억: "100만원",
-"1억 2천만원"), 비율(0.8 ↔ "80%", 1 ↔ "전액", 0.5 ↔ "절반"), 학년 범위("2~4학년" → 2·3·4), 날짜의
-월·일(연도 유무, "2월 1일"·"2027.2.1"·"2027-02-01", "2월 1일 ~ 10일").
+"1억 2천만원"), 비율(0.8 ↔ "80%", 1 ↔ "전액", 0.5 ↔ "절반"), 학년 범위("2~4학년" → 2·3·4), 평점 조건의 학점 등급("B0"·"B학점"
+→ 3.0, 4.5 만점 환산), 날짜의 월·일(연도 유무, "2월 1일"·"2027.2.1"·"2027-02-01", "2월 1일(월) ~ 10일",
+"1월 12(금)", "12월말" → 말일).
 """
 
 from __future__ import annotations
@@ -16,7 +17,8 @@ import re
 
 MIN_QUOTE_CHARS = 6  # 공백 제외 최소 길이
 
-_NUM = r"\d[\d,]*(?:\.\d+)?"
+# 쉼표는 천 단위 구분자일 때만 숫자의 일부다 ("1,000,000"). "1,2,3학년"은 1·2·3으로 따로 읽는다.
+_NUM = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
 _UNIT_TOKEN = re.compile(rf"({_NUM})\s*([백천]?)\s*([만억]?)")
 _PERCENT = re.compile(rf"({_NUM})\s*(?:%|퍼센트|프로)")
 _RANGE = re.compile(r"(\d+)\s*(?:~|∼|～|-|–|—|부터)\s*(\d+)")
@@ -128,10 +130,22 @@ def _computed_ok(kind, key: str, value: float, quote: str, cands: list[float]) -
     return False
 
 
+# 학점 등급 → 4.5 만점 평점 ("B0"·"B학점"·"‘B’학점"·"평균B+"). 4.3 만점의 "B-" 같은 표기는 읽지 않는다.
+_LETTER_GRADE = re.compile(r"(?<![A-Za-z])([A-D])\s*(\+|＋|0|⁰)?(?![A-Za-z\-−–])")
+_LETTER_BASE = {"A": 4.0, "B": 3.0, "C": 2.0, "D": 1.0}
+
+
+def letter_grade_candidates(quote: str) -> list[float]:
+    return [_LETTER_BASE[m[1]] + (0.5 if m[2] in ("+", "＋") else 0.0)
+            for m in _LETTER_GRADE.finditer(quote)]
+
+
 def value_problems(item: dict, quote: str) -> list[str]:
     """quote에 나타나지 않는 기준값 목록 (비어 있으면 통과)."""
     cands = number_candidates(quote)
     kind = item.get("type")
+    if kind == "gpa":
+        cands += letter_grade_candidates(quote)
     claims = claimed_values(item)
     if kind == "grade_level" and any(k == "values" for k, _ in claims):
         vals = [v for k, v in claims if k == "values"]
@@ -146,9 +160,13 @@ def value_problems(item: dict, quote: str) -> list[str]:
 
 # --- 날짜 ---
 
-_MD_KO = re.compile(r"(\d{1,2})\s*월\s*(\d{1,2})\s*일")
-_MD_KO_TAIL = re.compile(  # "2월 1일 ~ 10일" — 뒤쪽 날짜는 월을 앞에서 물려받는다
-    r"(\d{1,2})\s*월\s*\d{1,2}\s*일[^\d월]{0,12}?[~∼～\-–—]\s*(\d{1,2})\s*일")
+_WEEKDAY = r"\(\s*[월화수목금토일]\s*\)"
+# "2월 1일", "1월 12(금)"처럼 "일"이 빠지고 요일 괄호가 붙은 것도
+_MD_KO = re.compile(rf"(\d{{1,2}})\s*월\s*(\d{{1,2}})\s*(?:일|(?={_WEEKDAY}))")
+_MD_KO_TAIL = re.compile(  # "2월 1일(월) ~ 10일" — 뒤쪽 날짜는 월을 앞에서 물려받는다
+    rf"(\d{{1,2}})\s*월\s*\d{{1,2}}\s*일(?:{_WEEKDAY}|[^\d월]){{0,12}}?[~∼～\-–—]\s*(\d{{1,2}})\s*일")
+_MONTH_END = re.compile(r"(\d{1,2})\s*월\s*말")  # "12월말까지" → 그 달 말일
+_LAST_DAY = {1: 31, 2: 29, 3: 31, 4: 30, 5: 31, 6: 30, 7: 31, 8: 31, 9: 30, 10: 31, 11: 30, 12: 31}
 _YMD_SEP = re.compile(r"\d{4}\s*[.\-/]\s*(\d{1,2})\s*[.\-/]\s*(\d{1,2})")
 _MD_SEP = re.compile(r"(?<![\d.])(\d{1,2})\s*[./]\s*(\d{1,2})(?![\d.])")
 
@@ -158,6 +176,12 @@ def date_candidates(quote: str) -> set[tuple[int, int]]:
     out |= {(int(m[1]), int(m[2])) for m in _YMD_SEP.finditer(quote)}
     out |= {(int(m[1]), int(m[2])) for m in _MD_SEP.finditer(quote)}
     out |= {(int(m[1]), int(m[2])) for m in _MD_KO_TAIL.finditer(quote)}
+    for m in _MONTH_END.finditer(quote):
+        month = int(m[1])
+        if month in _LAST_DAY:
+            out.add((month, _LAST_DAY[month]))
+            if month == 2:
+                out.add((2, 28))  # 평년
     return out
 
 

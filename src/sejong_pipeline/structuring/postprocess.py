@@ -1,6 +1,7 @@
 """LLM 출력 후처리 (docs `tech/structuring.md` §4).
 
 0. 평평한 LLM 출력을 원 스키마 레코드로 변환 (`flat.flat_to_record`; 타입에 안 맞는 필드가 채워진 조건은 `unparsed`).
+   그룹이 하나뿐인 `any_of`(스키마는 2개 이상)는 그 그룹의 조건들(AND)로 푼다 — 뜻이 같다.
 1. JSON 파싱, `source`·`schema_version`은 공고 정보로 덮어쓴다 (모델 출력을 믿지 않는다).
 2. 근거 `quote`가 원문(공백 정규화)에 없거나 너무 짧은(공백 제외 6자 미만) 조건·규칙·자가확인, quote 안에
    기준값(숫자·금액·비율·날짜)이 나타나지 않는 항목, 목록에 없는 학과 코드를 쓴 조건은 그 항목을 빼고
@@ -21,7 +22,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from sejong_pipeline.schema.departments import load_departments
-from sejong_pipeline.schema.validate import _validator, normalize_ws, parse_record
+from sejong_pipeline.schema.validate import _validator, condition_errors, normalize_ws, parse_record
 from sejong_pipeline.structuring.flat import flat_to_record
 from sejong_pipeline.structuring.quote_values import (
     MIN_QUOTE_CHARS,
@@ -203,14 +204,52 @@ def _fix_by_schema(doc: dict, moved: list[str]) -> tuple[dict, list[str]]:
     return doc, moved
 
 
+def unwrap_single_group_any_of(doc: dict) -> list[str]:
+    """그룹이 하나뿐인 `any_of`는 OR가 아니라 그 그룹 조건들의 AND와 같다. 스키마(`minItems: 2`)에 걸려
+    조건이 통째로 `unparsed`로 가지 않게 그룹 안 조건으로 푼다. 바꾼 설명을 돌려준다."""
+    conds = doc.get("conditions")
+    if not isinstance(conds, list):
+        return []
+    out, moved = [], []
+    for c in conds:
+        groups = c.get("any_of") if isinstance(c, dict) and "type" not in c else None
+        if (isinstance(groups, list) and len(groups) == 1 and isinstance(groups[0], list)
+                and groups[0] and all(isinstance(m, dict) for m in groups[0])):
+            out.extend(groups[0])
+            moved.append("조건:any_of(그룹 1개 → AND)")
+        else:
+            out.append(c)
+    doc["conditions"] = out
+    return moved
+
+
 _FAILED_COND = re.compile(
     r"^조건 \(원문 근거 검증 실패, 확인 필요\): (\{.*\}) \(근거 quote에 기준값이 없음: (.*)\)$", re.DOTALL)
+_SCHEMA_FAILED_COND = re.compile(r"^조건 \(스키마 검증 실패, 확인 필요\): (\{.*\})$", re.DOTALL)
+_FAILED_STEP = re.compile(
+    r"^일정 \(원문 근거 검증 실패, 확인 필요\): (\{.*\}) \(근거 quote에 기준값이 없음: (.*)\)$", re.DOTALL)
 _QUOTE_IN_REASON = re.compile(r'← "([^"]*)"')
 
 
+def _restorable_members(body, haystack: str) -> list[dict] | None:
+    """스키마 검증으로 밀려난 "그룹 하나짜리 any_of"의 조건들 (각 조건이 자기 quote·기준값·타입 정의를 모두
+    통과할 때만)."""
+    groups = body.get("any_of") if isinstance(body, dict) and "type" not in body else None
+    if not (isinstance(groups, list) and len(groups) == 1 and isinstance(groups[0], list) and groups[0]):
+        return None
+    for m in groups[0]:
+        quote = (m.get("evidence") or {}).get("quote") if isinstance(m, dict) else None
+        if (not _quote_in(quote, haystack) or value_problems(m, quote) or _unknown_department(m)
+                or condition_errors(m, "$")):
+            return None
+    return groups[0]
+
+
 def restore_failed_conditions(doc: dict, haystack: str) -> list[str]:
-    """저장된 레코드의 `unparsed`에서 "기준값이 없음"으로 밀려난 단일 조건을 새 값 검사 규칙으로 다시 판단해
-    통과하면 `conditions`로 되돌린다 (API 호출 없음). quote가 하나뿐인 단순 조건만 복원한다. 복원한 설명을 돌려준다."""
+    """저장된 레코드의 `unparsed`에서 밀려난 조건을 지금 규칙으로 다시 판단해 통과하면 `conditions`로 되돌린다
+    (API 호출 없음). 복원한 설명을 돌려준다.
+    - "기준값이 없음"으로 밀려난 단일 조건 (quote가 하나뿐인 단순 조건만)
+    - 스키마 검증으로 밀려난 그룹 하나짜리 `any_of` → 그룹 안 조건들 (`unwrap_single_group_any_of`와 같은 뜻)"""
     restored: list[str] = []
     unparsed = doc.get("unparsed")
     if not isinstance(unparsed, list) or not isinstance(doc.get("conditions"), list):
@@ -224,16 +263,58 @@ def restore_failed_conditions(doc: dict, haystack: str) -> list[str]:
             body = json.loads(m[1]) if m else None
         except json.JSONDecodeError:
             body = None
-        if (isinstance(body, dict) and "any_of" not in body and len(set(quotes)) == 1
+        if (isinstance(body, dict) and "type" in body and len(set(quotes)) == 1
                 and _quote_in(quotes[0], haystack)):
             item = {**body, "evidence": {"quote": quotes[0]}}
             if not value_problems(item, quotes[0]) and not _unknown_department(item):
                 doc["conditions"].append(item)
                 restored.append(f"조건:{body.get('type')}")
                 continue
+        sm = _SCHEMA_FAILED_COND.match(text) if isinstance(text, str) else None
+        try:
+            members = _restorable_members(json.loads(sm[1]), haystack) if sm else None
+        except json.JSONDecodeError:
+            members = None
+        if members:
+            doc["conditions"].extend(members)
+            restored += [f"조건:{c.get('type')}(any_of 그룹 1개)" for c in members]
+            continue
         rest.append(u)
     doc["unparsed"] = rest
     return restored
+
+
+def restore_failed_schedule(doc: dict, haystack: str) -> list[str]:
+    """`unparsed`에서 "기준값이 없음"으로 밀려난 일정 단계를 지금 날짜 검사로 다시 판단해 통과하면 되돌린다
+    (API 호출 없음). 일정이 다 밀려나 넣어 둔 "날짜 없는 자리표시 단계"와 메모는 복원되면 뺀다."""
+    unparsed = doc.get("unparsed")
+    if (not isinstance(unparsed, list) or not isinstance(doc.get("schedule"), list)
+            or (doc.get("source") or {}).get("type") == "kosaf_csv"):  # 장학재단 일정은 코드가 만든다
+        return []
+    back, rest = [], []
+    for u in unparsed:
+        text = u.get("text") if isinstance(u, dict) else None
+        m = _FAILED_STEP.match(text) if isinstance(text, str) else None
+        quotes = _QUOTE_IN_REASON.findall(m[2]) if m else []
+        try:
+            body = json.loads(m[1]) if m else None
+        except json.JSONDecodeError:
+            body = None
+        if (isinstance(body, dict) and len(set(quotes)) == 1 and _quote_in(quotes[0], haystack)
+                and not schedule_problems(body, quotes[0])):
+            back.append({**body, "evidence": {"quote": quotes[0]}})
+            continue
+        rest.append(u)
+    if not back:
+        return []
+    placeholder = [s for s in doc["schedule"] if isinstance(s, dict) and not s.get("start")
+                   and not s.get("end") and (s.get("evidence") or {}).get("source_field") == "제목"]
+    if placeholder and len(placeholder) == len(doc["schedule"]):
+        doc["schedule"] = []
+        rest = [u for u in rest if not (isinstance(u, dict) and u.get("text") == _SCHEDULE_MISSING)]
+    doc["schedule"] = [*doc["schedule"], *back]
+    doc["unparsed"] = rest
+    return [f"일정:{s.get('step')}" for s in back]
 
 
 def _strip_fence(text: str) -> str:
@@ -395,7 +476,7 @@ def process(notice: Notice, result: LlmResult, haystack: str) -> Outcome:
         doc = flat_to_record(doc, source)
     except (TypeError, AttributeError, KeyError, ValueError) as e:
         return Outcome(False, reason=REASON_INVALID, detail=f"평평한 출력 변환 실패: {e}"[:500])
-    start_fixed = normalize_schedule_start(doc)
+    start_fixed = [*normalize_schedule_start(doc), *unwrap_single_group_any_of(doc)]
     doc, moved, total, failed = sanitize(doc, haystack)
     moved = [*start_fixed, *moved, *drop_all_field_departments(doc),
              *fill_missing_required(doc, notice)]
