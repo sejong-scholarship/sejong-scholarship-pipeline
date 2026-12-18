@@ -1,0 +1,36 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810826",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810826"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 3,
+      "evidence": {
+        "quote": "소득구간 0~3 구간 인 자"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "학생신청(증빙서류 제출)",
+      "end": "2023-04-21T15:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2023. 4. 21(금) 오후 3시까지"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades"
+  ],
+  "note": "판단(학년): '정규 잔여학기가 2개 학기 이상 남아있는 재학생'은 수업연한(4·5년제)에 따라 이수 학기 상한이 달라지고 원문에 5년제 기준이 없어 completed_semesters로 정확히 표현 불가 → grade none(unparsed 대상). 판단(§4-5·§4-9 계속지원): '직전학기 성적'은 선발방법(지원자 많을 때 심사), '2023-1 학기 백분위 성적 70 점 이상'은 2023-2 수혜 유지조건이라 자격 조건 아님 → grades none. 소득: '소득구간 0~3 구간' → kosaf_bracket max 3. 일정: 시작일 없이 학교 제출 마감만 → end만, 학생이 처음 직접 하는 학교 제출 단계에 is_deadline."
+}

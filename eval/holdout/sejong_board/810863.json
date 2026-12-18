@@ -1,0 +1,28 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810863",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810863"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "학생지원과 서류제출",
+      "end": "2024-02-13T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "장학생 서류제출기간 : 2024. 2. 13일 16시까지"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: 학년·학과·성적 기준 없음. '기초생활수급 대상자 및 차상위권 대상자는 아니어야 함'은 special_status 제외 조건(채점 대상 아님), 소득분위 기준값 없음 → 소득 none (§4-9 소득). 일정: 시작일 없음 → end만."
+}

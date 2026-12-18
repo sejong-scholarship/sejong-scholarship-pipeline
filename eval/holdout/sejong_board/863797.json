@@ -1,0 +1,43 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "863797",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=863797"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "credits",
+      "min": 10,
+      "scope": "all",
+      "term": "prev",
+      "overrides": {
+        "final_year": {
+          "min": 3
+        }
+      },
+      "evidence": {
+        "quote": "직전학기 10학점(직전학기가 최종학년일경우 3학점)이상 취득자"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "방문 제출",
+      "start": "2026-03-03",
+      "end": "2026-04-10T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026년 3월 3일(화) ~ 4월 10일(금) 오후4시까지"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단(§4-4): '직전학기 10학점(직전학기가 최종학년일경우 3학점)' → credits prev 10 + overrides.final_year 3. '학사경고자 제외'는 평점 기준값이 원문에 없어 gpa로 달지 않음. 수상 실적은 unparsed 대상(채점 외)."
+}

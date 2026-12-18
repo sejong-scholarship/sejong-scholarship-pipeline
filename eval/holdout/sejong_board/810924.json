@@ -1,0 +1,28 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810924",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810924"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "학생지원과 제출",
+      "end": "2025-03-19T17:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "3월 19일 17시까지"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: 선발기준 '소득분위', '성적'은 기준값 없는 심사 항목 → 성적·소득 none (§4-5·§4-9 소득 '기준값 없으면 none'). 결손·다문화는 special_status(채점 대상 아님). 일정: 원문에 연도 없음 → 제목 '2025년'으로 2025-03-19, 시작일 없음 → end만."
+}

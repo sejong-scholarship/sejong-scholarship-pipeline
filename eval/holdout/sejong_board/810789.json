@@ -1,0 +1,46 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810789",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810789"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "credits",
+      "term": "prev",
+      "min": 6,
+      "scope": "all",
+      "evidence": {
+        "quote": "직전학기 6학점 이상 취득"
+      }
+    },
+    {
+      "type": "percentile_score",
+      "term": "prev",
+      "min": 80,
+      "evidence": {
+        "quote": "백분위 성적 80점 이상 취득"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "한국장학재단 온라인 신청",
+      "start": "2022-05-24",
+      "end": "2022-06-23T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2022. 5. 24(화) 오전9시 ~ 6. 23(목) 오후6시"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단(§4-4): 성적 '공통' 기준(직전학기 6학점·백분위 80)만 담. ①기초/차상위 70점 ②신/편입생·재입학생·장애인 미적용 ③C학점 경고제(1~3분위 70~80점 2회)는 기준값 덮어쓰기가 아닌 다른 예외라 unparsed. 소득: 금액표에 기초·차상위~8분위 행만 있으나 '○분위 이하' 자격 문장이 없고 국가Ⅱ·에델바이스Ⅱ 금액은 '추후공지'라 유형별 소득 기준을 원문에서 확정할 수 없음(§4-8) → 소득 none. 대상자는 신입생~재학생 전체라 학년 none. 일정: 첫 단계 온라인 신청이 is_deadline, 서류제출·가구원동의(6/27)는 후속."
+}

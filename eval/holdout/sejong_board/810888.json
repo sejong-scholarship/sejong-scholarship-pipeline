@@ -1,0 +1,47 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810888",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810888"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "gpa",
+      "min": 3.7,
+      "scale": 4.5,
+      "term": "prev",
+      "evidence": {
+        "quote": "직전학기 학점 3.7 / 4.5 이상"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 12,
+      "scope": "all",
+      "term": "prev",
+      "evidence": {
+        "quote": "직전학기 12학점 이상 이수"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "등기우편 접수",
+      "start": "2024-07-29",
+      "end": "2024-08-30",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2024년 7월 29일(월) ~ 2024년 8월 30일(금)"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단(§4-9 완화·가점): 기타 사항의 '가정 형편이 어려운 대학생 or 농촌 출신이거나 농업관련 학과 전공자로 농업발전에 관심'은 기준값 없는 지향·우대 문구 → 학과·소득 조건으로 달지 않음(소득은 '가정형편 곤란' 기준값 없음 → none). 성적: 직전학기 평점 3.7/4.5 + 12학점(AND)."
+}

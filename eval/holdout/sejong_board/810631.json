@@ -1,0 +1,43 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810631",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810631"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "credits",
+      "term": "prev",
+      "min": 15,
+      "scope": "all",
+      "overrides": {
+        "final_year": {
+          "min": 10
+        }
+      },
+      "evidence": {
+        "quote": "직전학기 15학점(최종학년 10학점)이상 취득"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "학생지원과 방문 제출",
+      "start": "2019-09-02",
+      "end": "2019-10-04T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2019.09.02(월) ~ 10.04(금) 16:00까지"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "어학성적 기준은 채점 대상 아님(unparsed). 전공자/비전공자 구분은 어학 점수 구간 차이일 뿐 학과 자격 조건이 아니라 학과 none. '정규학기이내 재학생'은 재학 조건이라 학년 none."
+}

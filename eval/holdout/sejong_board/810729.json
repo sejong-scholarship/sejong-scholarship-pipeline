@@ -1,0 +1,37 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810729",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810729"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "percentile_score",
+      "term": "prev",
+      "min": 70,
+      "evidence": {
+        "quote": "직전학기 성적이 백분위 70점 이상인 자"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "한국장학재단 온라인 신청",
+      "start": "2021-03-03",
+      "end": "2021-03-17T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2021년 3월 3일(수) ~ 3월 17일(수) 오후 6시까지"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단(§4-4): '신·편입생은 성적기준 미적용'은 기준값 덮어쓰기가 아닌 다른 예외라 unparsed, 기본 조건(직전학기 백분위 70)만 담. 재직요건(직업계고·산업체 2년)은 채점 대상 아님."
+}

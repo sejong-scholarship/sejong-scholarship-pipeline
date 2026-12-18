@@ -1,0 +1,58 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810622",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810622"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "any_of": [
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "basic_livelihood",
+              "near_poverty"
+            ],
+            "evidence": {
+              "quote": "기초생활수급자 , 차상위계층"
+            }
+          }
+        ],
+        [
+          {
+            "type": "income",
+            "basis": "kosaf_bracket",
+            "max": 4,
+            "evidence": {
+              "quote": "소득 0~4 분위"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "기초생활수급자 , 차상위계층 , 소득 0~4 분위"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "서울장학재단 온라인 신청",
+      "start": "2019-04-24",
+      "end": "2019-05-03T17:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "’19. 4. 24(수) 10:00 ~ 5. 3(금), 17:00"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades"
+  ],
+  "note": "판단(§4-9 소득): '기초생활수급자, 차상위계층, 소득 0~4 분위'는 대안 나열(신청자격 표 '나' 항목)이라 special_status와 지원구간 4를 any_of 전체로 담. 서울 소재 대학/서울 시민 자녀(거주지)·국적은 채점 대상 아님. '정규학기 학부 재학생'은 재학 조건이라 학년 none."
+}

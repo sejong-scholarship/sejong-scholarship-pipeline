@@ -1,0 +1,52 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "855191",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=855191"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "credits",
+      "min": 15,
+      "scope": "all",
+      "term": "prev",
+      "overrides": {
+        "final_year": {
+          "min": 10
+        }
+      },
+      "evidence": {
+        "quote": "직전학기 15학점(직전학기가 최종학년인 경우 10학점) 취득"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 2.0,
+      "scale": 4.5,
+      "term": "prev",
+      "evidence": {
+        "quote": "학사경고를 받지 않은 자(평점 2.0이상)"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "방문 제출",
+      "start": "2025-09-01",
+      "end": "2025-10-10T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2025년 9월 1일(월) ~ 10월 10일(금) 오후4시까지"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단(§4-4): '직전학기 15학점(직전학기가 최종학년인 경우 10학점)' → credits prev 15 + overrides.final_year 10 (기준값만 바뀌는 예외). 판단: '학사경고를 받지 않은 자(평점 2.0이상)'는 같은 문장의 직전학기 기준으로 보고 gpa prev 2.0. 학과: 영어영문 전공자/비전공자는 어학 점수 기준 구분일 뿐 자격 제한 아님 → department none. 어학성적은 unparsed 대상(채점 외)."
+}

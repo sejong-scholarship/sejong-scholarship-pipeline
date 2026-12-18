@@ -1,0 +1,62 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810683",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810683"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 7,
+      "evidence": {
+        "quote": "‘20.1 학기 소득분위 기초 ~7 분위 만 신청가능"
+      }
+    },
+    {
+      "type": "percentile_score",
+      "term": "specific",
+      "year": 2020,
+      "semester": 1,
+      "min": 80,
+      "evidence": {
+        "quote": "‘20.1 학기 백분위기준 성적 80 점 이상"
+      }
+    },
+    {
+      "type": "credits",
+      "term": "specific",
+      "year": 2020,
+      "semester": 1,
+      "min": 12,
+      "scope": "all",
+      "overrides": {
+        "final_year": {
+          "min": 3
+        }
+      },
+      "evidence": {
+        "quote": "12 학점 이상 (4 학년 정규학기 졸업예정자 : 3 학점 이상 ) 이수자"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "농어촌희망재단 온라인 신청",
+      "start": "2020-07-01",
+      "end": "2020-07-16T17:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "‘20.7.1.(수) 10:00~’20.7.16.(목) 17:00"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department"
+  ],
+  "note": "판단(§4-3): 성적·학점 학기가 '20.1학기로 못 박혀 specific 2020-1. 판단(§4-4): '4학년 정규학기 졸업예정자 3학점'은 같은 조건의 기준값 예외라 overrides.final_year. '소득분위 기초~3분위는 누적 2개 학기까지 백분위 70점 이상'은 기준값 덮어쓰기(final_year/five_year)가 아닌 다른 예외라 unparsed로 보고 기본 조건 80점만 담. 농업인 자녀 조건은 채점 대상 아님."
+}
