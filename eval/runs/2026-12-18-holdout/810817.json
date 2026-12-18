@@ -1,0 +1,86 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810817",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810817"
+  },
+  "notice_type": "application",
+  "name": "2023 신편입생 국가장학금Ⅱ(신편입지원)",
+  "organization": "학생지원과",
+  "category": "internal",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "소득기준, 성적기준 없음",
+  "target_term": {
+    "year": 2023,
+    "semester": 2
+  },
+  "documents": [],
+  "schedule": [
+    {
+      "step": "신청",
+      "end": "2023-03-15T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "~ 2023. 3. 15(수)일 18시까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "국가장학금Ⅱ(신편입지원)",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "지원금액 : 198,000원",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 198000
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "등록금범위내 중복수혜",
+            "source_field": "body"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "대상자: 2023 신입생 및 편입생(재입학생포함) (신입생·편입생 구분을 조건 타입으로 표현할 수 없음)",
+      "evidence": {
+        "quote": "2023 신입생 및 편입생(재입학생포함)",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "세종대학교 최종입학예정자 (재학 상태를 조건 타입으로 표현할 수 없음)",
+      "evidence": {
+        "quote": "세종대학교 최종입학예정자로 소득기준, 성적기준 없음",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "보훈처 교육지원대상자는 제외",
+      "evidence": {
+        "quote": "(단, 보훈처 교육지원대상자는 제외)",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "일부 학과는 지원금액이 다름: 국방시스템·항공시스템학과 99,000원, 호텔외식비즈니스학과 90,000원",
+      "evidence": {
+        "quote": "(국방시스템,항공시스템학과 99,000원 및 호텔외식비즈니스학과 90,000원)",
+        "source_field": "body"
+      }
+    }
+  ]
+}

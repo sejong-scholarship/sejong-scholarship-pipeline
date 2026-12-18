@@ -1,0 +1,166 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810789",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810789"
+  },
+  "notice_type": "application",
+  "name": "2022-2 국가장학금(Ⅰ,Ⅱ) 및 에델바이스Ⅱ 신청안내",
+  "organization": "학생지원과",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "target_term": {
+    "year": 2022,
+    "semester": 2
+  },
+  "documents": [
+    "공인인증서",
+    "서류 (가구원 동의 포함)"
+  ],
+  "schedule": [
+    {
+      "step": "신청기간 (한국장학재단 온라인 신청)",
+      "start": "2022-05-24",
+      "end": "2022-06-23T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2022. 5. 24(화) 오전9시 ~ 6. 23(목) 오후6시",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "서류제출 및 가구원동의",
+      "end": "2022-06-27T18:00:00+09:00",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2022. 6. 27(월) 18시까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "국가 Ⅰ 유형",
+      "nature": "mixed",
+      "evidence": {
+        "quote": "2022-2 국가장학금(Ⅰ,Ⅱ) 및 에델바이스Ⅱ 신청안내",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "교내·외 및 타장학금과 등록금 범위 내 중복수혜 가능",
+          "evidence": {
+            "quote": "교내 / 외 및 타장학금은 등록금 범위내에서 중복수혜가능",
+            "source_field": "body"
+          }
+        }
+      ]
+    },
+    {
+      "name": "국가 Ⅱ 유형",
+      "nature": "mixed",
+      "evidence": {
+        "quote": "2022-2 국가장학금(Ⅰ,Ⅱ) 및 에델바이스Ⅱ 신청안내",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "교내·외 및 타장학금과 등록금 범위 내 중복수혜 가능",
+          "evidence": {
+            "quote": "교내 / 외 및 타장학금은 등록금 범위내에서 중복수혜가능",
+            "source_field": "body"
+          }
+        }
+      ]
+    },
+    {
+      "name": "에델바이스 Ⅱ",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "2022-2 국가장학금(Ⅰ,Ⅱ) 및 에델바이스Ⅱ 신청안내",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "교내·외 및 타장학금과 등록금 범위 내 중복수혜 가능",
+          "evidence": {
+            "quote": "교내 / 외 및 타장학금은 등록금 범위내에서 중복수혜가능",
+            "source_field": "body"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "재학예정인 학생(대학원생, 글로벌지식교육원 제외)",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "재학생은 1차 신청 필수 (2차 신청 시 탈락)",
+      "evidence": {
+        "quote": "재학생은 반드시 1차 신청, 2차 신청시 탈락",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "공통 성적기준: 직전학기 6학점 이상 취득 및 백분위 성적 80점 이상 (신·편입생, 재입학생, 장애인학생 성적기준 미적용 예외가 있어 표현 불가)",
+      "evidence": {
+        "quote": "공통 : 직전학기 6학점 이상 취득하고, 백분위 성적 80점 이상 취득",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "기초/차상위 대상자 백분위 성적 70점 이상 기준",
+      "evidence": {
+        "quote": "①기초/차상위 : 백분위 성적 70점 이상 취득",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "신/편입생, 재입학생 및 장애인학생 성적 기준 미적용",
+      "evidence": {
+        "quote": "②신/편입생, 재입학생 및 장애인학생 : 성적 기준 미적용",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "C학점 경고제 (소득분위 1~3분위, 직전학기 70~80점 미만 2회 한정 수혜 가능)",
+      "evidence": {
+        "quote": "③C학점 경고제 : 소득분위 1~3분위인자에 한하여 직전학기 성적이 70~80점미만인 경우도",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "학기재수강·선택적 패스 신청자의 성적 심사 특례 (원성적 반영 등)",
+      "evidence": {
+        "quote": "② 세부기준 : ‘학기재수강’제도 신청 여부와 관계없이 당시 취득하였던 원성적을 반영하여 심사",
+        "source_field": "body"
+      }
+    }
+  ]
+}

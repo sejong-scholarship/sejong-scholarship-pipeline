@@ -1,0 +1,75 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810704",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810704"
+  },
+  "notice_type": "application",
+  "name": "2020-2 코로나19 긴급지원장학금",
+  "organization": "학생지원과",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "target_term": {
+    "year": 2020,
+    "semester": 2
+  },
+  "documents": [
+    "퇴직 증빙(건강보험자격득실확인서, 고용보험피보험자격신고사실통지서, 고용보험수급자격인정명세)",
+    "폐업 증빙(폐업사실증명서)",
+    "학생명의 통장사본",
+    "가족관계증명서"
+  ],
+  "schedule": [
+    {
+      "step": "신청서 제출(학생지원과)",
+      "start": "2020-11-03",
+      "end": "2020-11-20T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2020년 11월 3일(화) ~ 11월 20일(금) 오후 4시까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "tuition",
+      "evidence": {
+        "quote": "지원금액 : 20-2학기 등록금의 10%",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_ratio",
+        "value": 0.1
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "단, 등록금 범위 내 중복지급 가능"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "학부모가 2020년 6월~10월 중 실직 또는 폐업한 대학생",
+      "evidence": {
+        "quote": "20년 6월~10월중 학부모가 실직 또는 폐업한 대학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "퇴직 증빙 사유는 비자발적 실직자에 한함",
+      "evidence": {
+        "quote": "비자발적 실직자에 한함",
+        "source_field": "body"
+      }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810729",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810729"
+  },
+  "notice_type": "application",
+  "name": "2021-1 희망사다리Ⅱ유형(고졸 후학습자) 장학금 신청 안내",
+  "organization": "한국장학재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "동점자 발생 시 연령 > 재직기관 > 출신고교 > 기업재직기간 순으로 순위 산정",
+  "target_term": {
+    "year": 2021,
+    "semester": 1
+  },
+  "documents": [],
+  "schedule": [
+    {
+      "step": "온라인 신청 접수",
+      "start": "2021-03-03",
+      "end": "2021-03-17T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2021년 3월 3일(수) ~ 3월 17일(수) 오후 6시까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "희망사다리Ⅱ유형(고졸 후학습자) 장학금",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "지원금액 : 등록금 전액",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "현재 재학 중이며",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "SGI 서울보증보험 가입 및 개인정보제공 동의 필요",
+      "evidence": {
+        "quote": "SGI 서울보증보험 홈페이지 가입 및 개인정보제공 동의 필수",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "타장학금 전액 수혜자가 아니어야 함",
+      "evidence": {
+        "quote": "타장학금 전액 수혜자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "휴학·제적·자퇴 등 학적변동이 없어야 함",
+      "evidence": {
+        "quote": "휴학,제적,자퇴 등 학적변동 발생 시",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "직업계 고등학교 졸업자 또는 전문학사 취득자로 산업체 재직기간 2년 이상이며 현재 재직 중",
+      "evidence": {
+        "quote": "직업계 고등학교 졸업자 또는 전문학사 취득자로 산업체 재직기간이 2년 이상이며 현재 재직중인 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "직전학기 백분위 70점 이상 (신·편입생은 성적기준 미적용)",
+      "evidence": {
+        "quote": "직전학기 성적이 백분위 70점 이상인 자",
+        "source_field": "body"
+      }
+    }
+  ]
+}

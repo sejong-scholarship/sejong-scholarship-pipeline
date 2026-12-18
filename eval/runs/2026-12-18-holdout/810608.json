@@ -1,0 +1,111 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810608",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810608"
+  },
+  "notice_type": "application",
+  "name": "2019 이공계 대통령과학장학금 신청 안내",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "one_of",
+  "selection_note": "자격요건을 충족하는 신청자를 대상으로 수학·과학 분야 우수성, 학업계획, 향후 사회 환원 계획 등을 주요기준으로 서류심사 → 인·적성검사(온라인) → 심층면접의 단계별 평가",
+  "target_term": {
+    "year": 2019,
+    "semester": 1
+  },
+  "documents": [],
+  "schedule": [
+    {
+      "step": "모집",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2019 이공계 대통령과학장학금 신청 안내",
+        "source_field": "제목"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "국내장학생",
+      "nature": "mixed",
+      "evidence": {
+        "quote": "등록금: 학부과정 정규학기 내에서 전액 지원",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": []
+    },
+    {
+      "name": "해외장학생",
+      "nature": "mixed",
+      "evidence": {
+        "quote": "학부과정 정규학기 내에서 연간 최대 5만$ 이내(학비, 체재비)",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "department",
+      "fields": [
+        "natural",
+        "engineering"
+      ],
+      "evidence": {
+        "quote": "자연과학 및 공학계열 학과(부)",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "국내 고등학교 졸업(예정)자(조기졸업 포함)로서 입학 예정(확정)인 자 (국내장학생은 국내 4년제, 해외장학생은 해외 4년제 대학 입학 예정)",
+      "evidence": {
+        "quote": "'19년 국내 고등학교 졸업(예정)자(조기졸업 포함)로서 국내 4년제 대학의 자연과학 및 공학계열 학과(부)에 입학 예정(확정)인 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "대한민국 국적 소지자 (주민등록상 해외이주 신고자, 영주권자 제외)",
+      "evidence": {
+        "quote": "대한민국 국적을 소지한 자(주민등록상 해외이주 신고자, 영주권자 제외)",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "고교 1~3학년 수학·과학 교과의 성적(석차) 기준을 충족하는 총 과목수 10과목 이상 또는 이수단위 합계 24단위 이상 (과학고 석차 4등급 이내, 일반고 석차 3등급 이내, 영재학교 A- 학점 이상)",
+      "evidence": {
+        "quote": "고교 1~3학년까지의 수학, 과학 교과의 성적(석차)기준을 충족하는 총 과목수가 10과목 이상",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "동등학력자(검정고시 출신, 해외고 졸업(예정)자, 학력심의위원회 심의 대상자)는 고교 내신성적이 없어 성적산정이 불가능한 경우에 한해 지원 가능 (졸업·입학 시기 연속성 등 세부 기준 있음)",
+      "evidence": {
+        "quote": "초·중등교육법상 고교 졸업자와 동등한 학력을 인정받은 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "일정 (원문 근거 검증 실패, 확인 필요): {\"step\": \"국내장학생 신청\", \"start\": \"2019-03-04\", \"end\": \"2019-03-18\", \"is_deadline\": true} (근거 quote에 기준값이 없음: start=2019-03-04, end=2019-03-18 ← \"'19. 3. 4.(월) ~ 3. 18.(월) 24:00까지\")",
+      "evidence": null
+    },
+    {
+      "text": "일정 (원문 근거 검증 실패, 확인 필요): {\"step\": \"해외장학생 신청\", \"start\": \"2019-03-04\", \"end\": \"2019-05-03\", \"is_deadline\": false} (근거 quote에 기준값이 없음: start=2019-03-04, end=2019-05-03 ← \"'19. 3. 4.(월) ~ 5. 3.(금) 24:00까지\")",
+      "evidence": null
+    },
+    {
+      "text": "일정 정보 없음 — 원문 확인",
+      "evidence": null
+    }
+  ]
+}

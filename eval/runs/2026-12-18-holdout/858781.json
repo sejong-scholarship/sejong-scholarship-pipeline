@@ -1,0 +1,163 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "858781",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=858781"
+  },
+  "notice_type": "application",
+  "name": "2025-2 예술체육비전 재학중우수자 장학생 선발 안내",
+  "organization": "학생지원과",
+  "category": "external_recommended",
+  "apply_route": "both",
+  "track_selection": "single",
+  "selection_note": "총 6명 선발. 성적이 높은 순위대로 선발. 동점자는 직전학기 성적 > 전체 성적 > 직전학기 전공 이수학점 > 전체 전공 이수학점 순으로 선발하며, 모든 성적은 F학점·재수강 이력 등을 포함한 원성적을 반영",
+  "target_term": {
+    "year": 2025,
+    "semester": 2
+  },
+  "documents": [
+    "성적증명서"
+  ],
+  "schedule": [
+    {
+      "step": "성적증명서 제출",
+      "end": "2025-11-17T17:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2025년 11월 17일(월) 오후 5시까지 학생지원과 집104호 기한엄수",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "추천대상자 확정 통보",
+      "start": "2025-11-18",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2025년 11월 18일(화) 오전 10시이후 개별 통보 예정",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "온라인 신청",
+      "end": "2025-11-19T18:00:00+09:00",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2025년 11월 19일(수) 오후 6시까지 기한엄수",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "tuition",
+      "evidence": {
+        "quote": "2025학년도 2학기 등록금 전액",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": [
+        {
+          "type": "exclude_if_other_coverage",
+          "min_ratio": 0.8,
+          "evidence": {
+            "quote": "현재 타장학금을 80% 이상 수혜한 자는 제외",
+            "source_field": "body"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        3
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "2025학년도 2학기 현재 예체능계열 3학년 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "department",
+      "fields": [
+        "arts_sports"
+      ],
+      "evidence": {
+        "quote": "예체능계열 3학년 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "휴학 또는 교환학생 등 성적 산출이 안되는 자 제외",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 12,
+      "scope": "all",
+      "term": "specific",
+      "year": 2025,
+      "semester": 1,
+      "evidence": {
+        "quote": "2025학년도 1학기 12학점 이상 이수",
+        "source_field": "body"
+      }
+    },
+    {
+      "any_of": [
+        [
+          {
+            "type": "percentile_score",
+            "min": 90,
+            "term": "specific",
+            "year": 2025,
+            "semester": 1,
+            "evidence": {
+              "quote": "백분위 90점 이상",
+              "source_field": "body"
+            }
+          }
+        ],
+        [
+          {
+            "type": "gpa",
+            "min": 3.6,
+            "term": "specific",
+            "year": 2025,
+            "semester": 1,
+            "scale": 4.5,
+            "evidence": {
+              "quote": "3.6점 이상",
+              "source_field": "body"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "백분위 90점 이상 또는 3.6점 이상인 자",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "대학 입학 후 예술체육비전 장학금을 받은 적이 없어야 함",
+      "evidence": {
+        "quote": "대학 입학 후, 예술체육비전 장학금을 받지 않은 자",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": []
+}
