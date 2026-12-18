@@ -1,0 +1,123 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "174"
+  },
+  "notice_type": "application",
+  "name": "해동과학문화재단 해동장학생",
+  "organization": "해동과학문화재단",
+  "category": "external_recommended",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "서류심사 후 면접심사",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "장학금 신청서",
+    "자기소개서",
+    "추천서",
+    "성적증명서(26년 1학기 성적 포함)",
+    "한국장학재단 기준 소득분위 증빙서류",
+    "개인정보 수집이용제공 동의서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-10-01",
+      "end": "2026-11-04",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-11-04",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "해동장학생",
+      "nature": "living",
+      "evidence": {
+        "quote": "생활비장학금 1200만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 12000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "학업장려금성 장학금 중복수혜 불가 (국가장학금 및 교내장학금 등록금액 이내 가능)",
+          "evidence": {
+            "quote": "학업장려금성 장학금 중복수혜 불가 (국가장학금 및 교내장학금 등록금액 이내 가능)",
+            "source_field": "자격제한 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "department",
+      "fields": [
+        "engineering"
+      ],
+      "evidence": {
+        "quote": "학과구분: 공학계열특정학과",
+        "source_field": "학과구분"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 4,
+      "evidence": {
+        "quote": "한국장학재단 소득 분위 4분위 이내",
+        "source_field": "소득기준 상세내용"
+      }
+    },
+    {
+      "type": "completed_semesters",
+      "min": 2,
+      "max": 4,
+      "evidence": {
+        "quote": "27년 3월 기준 21/22/31 진학생(2학기 이상 학업을 연속적으로 할 수 있는 자)"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "2학기 이상 학업을 연속적으로 할 수 있는 자",
+      "evidence": {
+        "quote": "2학기 이상 학업을 연속적으로 할 수 있는 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "휴학하지 않고 학업을 계속하는 자 (휴학 또는 학업 중단 시 제외)",
+      "evidence": {
+        "quote": "휴학 또는 학업을 더이상 수행하지 않는 경우",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "지원가능 전공 목록(화학공학·재료공학·전자공학·신소재공학·반도체공학·인공지능공학·로봇공학)에 해당해야 함 (학과 코드와 정확히 대응하지 않아 미표현)",
+      "evidence": {
+        "quote": "지원가능 전공: 화학공학·재료공학·전자공학·신소재공학·반도체공학·인공지능공학·로봇공학",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "지도교수 추천 필요",
+      "evidence": {
+        "quote": "지도교수 추천",
+        "source_field": "추천필요여부 상세내용"
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "95"
+  },
+  "notice_type": "application",
+  "name": "순천시인재육성장학회 청향(서정현)장학금",
+  "organization": "순천시인재육성장학회",
+  "category": "external_recommended",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "(재)순천시인재육성장학회 이사회 또는 이사장이 심의 선발, 선발인원 초·중·고·대학생 총 2명",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "순천시인재육성장학금 신청서",
+    "개인정보 수집·이용 및 제공·조회 동의서",
+    "주민등록등본",
+    "가족관계증명서",
+    "재학증명서",
+    "통장사본",
+    "사회봉사 실적 인증서",
+    "추천서",
+    "공적조서 및 공적 요약서",
+    "현지조사 확인서(필요시)"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-09-28",
+      "end": "2026-10-23",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-10-23",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "unknown",
+      "evidence": {
+        "quote": "○ 400만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 4000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "대상별 장학금 내에서는 한 분야만 신청 가능",
+          "evidence": {
+            "quote": "대상별 장학금 내에서는 한 분야만 신청 가능",
+            "source_field": "자격제한 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "department",
+      "fields": [
+        "education",
+        "social",
+        "arts_sports",
+        "medical",
+        "humanities",
+        "natural"
+      ],
+      "evidence": {
+        "quote": "교육계열사회계열예체능계열의약계열인문계열자연계열",
+        "source_field": "학과구분"
+      }
+    },
+    {
+      "type": "residence",
+      "regions": [
+        {
+          "sido": "전라남도",
+          "sigungu": "순천시"
+        }
+      ],
+      "basis": "student",
+      "min_years": 5,
+      "evidence": {
+        "quote": "선발 공고일 현재 순천시에 주민등록을 두고 5년 이상 계속 거주하고 있는 자",
+        "source_field": "지역거주여부 상세내용"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "사관학교·경찰대학·과학기술원·한국에너지공대 등 특별법 설립 학교 및 사이버대·사내대학 재학생이 아님",
+      "evidence": {
+        "quote": "특별법에 의해 설립된 사관학교/경찰대학/과학기술원/한국에너지공대 등/평생교육법에 따른 사이버대학 및 사내 대학 재학생",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "1가구에 1명만 지원",
+      "evidence": {
+        "quote": "1가구에 1명만 지원",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "기수혜자가 아님",
+      "evidence": {
+        "quote": "기수혜자 지원 불가",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "학년구분: 대학 2학기 이상(대학2학기~대학8학기이상) 해당 여부 확인 필요",
+      "evidence": {
+        "quote": "대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상",
+        "source_field": "학년구분"
+      }
+    },
+    {
+      "text": "지역사회 봉사경력 10년 이상 또는 봉사활동 800시간 이상인 지역사회 봉사자의 자녀",
+      "evidence": {
+        "quote": "지역사회 봉사경력 10년이상 / 봉사활동 800시간 이상인 지역사회 봉사자의 자녀",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "주소지 읍·면·동장의 추천 필요",
+      "evidence": {
+        "quote": "주소지 읍·면·동장의 추천",
+        "source_field": "추천필요여부 상세내용"
+      }
+    }
+  ]
+}

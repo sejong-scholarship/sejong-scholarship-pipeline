@@ -1,0 +1,122 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "971"
+  },
+  "notice_type": "application",
+  "name": "포스코청암재단 포스코사이언스펠로십",
+  "organization": "포스코청암재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "○ 서면심사 1차합격자 발표 발표심사 최종합격자 발표 / 선발인원: ○ 신진교수 펠로 : 30명 내외",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "신청서 및 연구계획서",
+    "논문실적 표지모음",
+    "대표논문 3편"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-03-20",
+      "end": "2026-05-31",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-05-31",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "신진교수 펠로십",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "지원내역 상세내용: ○ 신진교수 펠로십○ 인당 매년 5천만원의 펠로십을 2년간 지원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 50000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "any_of": [
+        [
+          {
+            "type": "department",
+            "fields": [
+              "engineering"
+            ],
+            "evidence": {
+              "quote": "학과구분: 공학계열자연계열",
+              "source_field": "학과구분"
+            }
+          }
+        ],
+        [
+          {
+            "type": "department",
+            "fields": [
+              "natural"
+            ],
+            "evidence": {
+              "quote": "학과구분: 공학계열자연계열",
+              "source_field": "학과구분"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "학과구분: 공학계열자연계열",
+        "source_field": "학과구분"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "학년 조건: 대학 8학기 이상, 박사과정, 석사 2학기 이상, 석사 신입생(1학기)",
+      "evidence": {
+        "quote": "학년구분: 대학8학기이상박사과정석사2학기이상석사신입생(1학기)",
+        "source_field": "학년구분"
+      }
+    },
+    {
+      "text": "대학 구분: 4년제(5~6년제 포함), 일반대학원, 해외대학",
+      "evidence": {
+        "quote": "대학구분: 4년제(5~6년제포함)일반대학원해외대학",
+        "source_field": "대학구분"
+      }
+    },
+    {
+      "text": "연구 분야 제한: 수학/물리학/화학/생명과학(4개 기초과학), 금속/신소재/에너지소재(2개 응용과학)",
+      "evidence": {
+        "quote": "수학/ 물리학/ 화학/ 생명과학 분야(4개 기초과학 분야)",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "신진교수 자격: 선발 공고일 기준 임용 36개월 이내 국내대학 신진교수 또는 1년 이내 국내대학 신진교수로 임용 예정자",
+      "evidence": {
+        "quote": "선발 공고일 기준 임용 36개월 이내의 국내대학 신진교수 또는 1년 이내 국내 대학 신진교수로 임용 예정자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "자격제한 상세내용은 첨부파일 또는 홈페이지에서 확인 필요",
+      "evidence": {
+        "quote": "※ 자세한 사항은 첨부파일 또는 홈페이지 참고",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}

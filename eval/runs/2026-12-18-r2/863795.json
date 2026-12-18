@@ -1,0 +1,217 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "863795",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=863795"
+  },
+  "notice_type": "application",
+  "name": "2026-1 교내장학금 신청안내 (신입생,재학생)",
+  "organization": "학생지원과",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "국가고시 및 국가자격증 장학금은 합격 발표 시 학기중 신청 가능",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "가족관계증명서",
+    "재학증명서",
+    "차기입학생의 통장사본",
+    "부모님 재직증명서",
+    "학생 재학증명서",
+    "학생명의 통장사본",
+    "장애인증명서",
+    "신분증(학생증) 사본",
+    "대학수업료등면제대상자 증명서(보훈청 발급)",
+    "교육지원대상자증명서(시,군,구청 발급)",
+    "학력인정증명서",
+    "합격자증명서"
+  ],
+  "schedule": [
+    {
+      "step": "신청서 제출 (학생지원과 방문 제출)",
+      "end": "2026-03-20T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026년 3월 20일(금) 오후4시까지 기한엄수",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "세종가족장학금",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "등록금*의 30%",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_ratio",
+        "value": 0.3
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "장학금은 등록금 범위내에서 타장학금 중복수혜 가능(등록금액 초과수혜 불가)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "재직자녀장학금",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "재직자녀 : 등록금* 전액",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "장학금은 등록금 범위내에서 타장학금 중복수혜 가능(등록금액 초과수혜 불가)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "장애인장학금",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "중증 : 등록금*전액",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "장학금은 등록금 범위내에서 타장학금 중복수혜 가능(등록금액 초과수혜 불가)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "보훈장학금",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "등록금* 전액(국고 50%, 교비 50%)",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "장학금은 등록금 범위내에서 타장학금 중복수혜 가능(등록금액 초과수혜 불가)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "국가고시 및 국가자격증 장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "시험별 차등지급 (등록금* 범위내 지급)",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "장학금은 등록금 범위내에서 타장학금 중복수혜 가능(등록금액 초과수혜 불가)"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [],
+  "self_checks": [
+    {
+      "text": "학사경고자가 아니어야 함",
+      "evidence": {
+        "quote": "학사경고자 제외",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "세종가족장학금: 현재 형제·자매·배우자·직계존비속 1명 이상이 본교에 재적 중이어야 함 (차기 입학자 1인 지급)",
+      "evidence": {
+        "quote": "해당 학기 현재 형제, 자매, 배우자 및 직계존비속 1명 이상이 본교",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "세종가족장학금: 직전학기 15학점 이상 취득",
+      "evidence": {
+        "quote": "직전학기 15학점 이상취득",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "재직자녀장학금: 본교 또는 대양학원 법인사무국에 재직 중인 교직원의 직계자녀",
+      "evidence": {
+        "quote": "본교 또는 대양학원 법인사무국에 재직 중인 교직원의 직계자녀",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "재직자녀장학금: 직전학기 15학점(최종학년 10학점) 이상 취득",
+      "evidence": {
+        "quote": "직전학기 15학점(최종학년 10학점) 이상 취득",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "장애인장학금: 장애인복지법에 따라 장애등급판정을 받은 학생 (중증 전액, 경증 등록금의 30%)",
+      "evidence": {
+        "quote": "장애인복지법에 의거 장애등급판정을 받은 학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "보훈장학금: 국가유공자 본인 및 자녀, 북한이탈주민 본인 및 자녀 (국가보조금 지원기관 기준에 따름)",
+      "evidence": {
+        "quote": "국가유공자 본인 및 자녀, 북한이탈주민 본인 및 자녀",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "보훈장학금: 직전학기 백분율 70점 이상",
+      "evidence": {
+        "quote": "직전학기 백분율 70점 이상",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "국가고시 및 국가자격증 장학금: 사법시험, 행정/외무고등고시, 공인회계사 시험 등에 합격한 학생",
+      "evidence": {
+        "quote": "사법시험, 행정/외무고등고시, 공인회계사 시험 등에 합격한 학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "국가고시 및 국가자격증 장학금: 직전학기 10학점 (직전학기가 최종학년일 경우 3학점) 이상 취득",
+      "evidence": {
+        "quote": "직전학기 10학점 (직전학기가 최종학년일경우 3학점) 이상 취득",
+        "source_field": "body"
+      }
+    }
+  ]
+}

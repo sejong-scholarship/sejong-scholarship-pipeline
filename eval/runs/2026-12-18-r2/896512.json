@@ -1,0 +1,145 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "896512",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=896512"
+  },
+  "notice_type": "application",
+  "name": "2026-2 국가이공계 일시지원 장학생 선발 안내",
+  "organization": "학생지원과",
+  "category": "external_recommended",
+  "apply_route": "both",
+  "track_selection": "single",
+  "selection_note": "선발인원 총 2명. 동점자 발생 시 직전학기 성적이 높은 자 > 전체 성적이 높은 자 > 직전학기 전공 이수학점이 높은 자 > 전체 전공 이수학점이 높은 자 순으로 선발 예정",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "성적증명서"
+  ],
+  "schedule": [
+    {
+      "step": "학생지원과 성적증명서 제출",
+      "end": "2026-11-25T17:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026. 11. 25일(수) 오후 5시까지 기한엄수",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "학생지원과 추천대상자 확정 후 개별 연락",
+      "end": "2026-11-26",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2026. 11. 26일(목) 오후중 개별 연락예정",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "추천대상자 한국장학재단 온라인 신청",
+      "end": "2026-11-27T18:00:00+09:00",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2026. 11. 27일(금) 오후6시까지 기한엄수",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "tuition",
+      "evidence": {
+        "quote": "2026학년도 2학기 등록금 전액",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": [
+        {
+          "type": "exclude_if_other_coverage",
+          "min_ratio": 0.8,
+          "evidence": {
+            "quote": "현재 타장학금을 80% 이상 수혜한 자는 제외",
+            "source_field": "body"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        3
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "이공계열 3학년 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "any_of": [
+        [
+          {
+            "type": "percentile_score",
+            "min": 87,
+            "term": "specific",
+            "year": 2026,
+            "semester": 1,
+            "evidence": {
+              "quote": "백분위 87점 이상",
+              "source_field": "body"
+            }
+          }
+        ],
+        [
+          {
+            "type": "gpa",
+            "min": 3.5,
+            "term": "specific",
+            "year": 2026,
+            "semester": 1,
+            "scale": 4.5,
+            "evidence": {
+              "quote": "3.5점 이상인 자",
+              "source_field": "body"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "2026학년도 1학기 성적 백분위 87점 이상 또는 3.5점 이상인 자",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "대학 입학 후 국가우수장학금(이공계)을 수혜받지 않은 자",
+      "evidence": {
+        "quote": "대학 입학 후, 국가우수장학금(이공계)을 수혜받지 않은 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "5년제 학과는 5학기 이상 이수한 학생이면 지원 가능 (학년 조건 예외)",
+      "evidence": {
+        "quote": "5년제 학과의 경우, 5학기를 이상 이수한 학생 지원 가능",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "휴학, 교환학생 등 성적 산출이 안 되는 자는 제외",
+      "evidence": {
+        "quote": "휴학, 또는 교환학생 등 성적 산출이 안되는 자 제외",
+        "source_field": "body"
+      }
+    }
+  ]
+}

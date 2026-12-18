@@ -1,0 +1,66 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "866780",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=866780"
+  },
+  "notice_type": "application",
+  "name": "2026-1 햇빛장학금",
+  "organization": "학생지원처",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "신청 전 확인 필요: 2026년3월 북한이탈주민 국고보조금 및 장애인장학금 신청자는 별도 신청 불요.",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "학생 본인 신분증 사본",
+    "통장 사본",
+    "가족관계증명서",
+    "외국인등록증 사본 또는 외국인등록사실증명서",
+    "교육지원대상자증명서",
+    "장애인증명서"
+  ],
+  "schedule": [
+    {
+      "step": "신청서 제출",
+      "start": "2026-05-06",
+      "end": "2026-05-22T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026년 5월 6일(수) ~ 5월 22일(금) 오후 4시까지 기한엄수",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "햇빛장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "입학 첫학기 50만원(학업보조비)",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 500000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "조건 (원문 근거 검증 실패, 확인 필요): {\"type\": \"grade_level\", \"values\": [0], \"basis\": \"current\"} (근거 quote에 기준값이 없음: values=0 ← \"2026학년도 신입생중 다문화가정자녀, 북한이탈주민자녀, 장애인 학생\")",
+      "evidence": null
+    },
+    {
+      "text": "조건 (원문 근거 검증 실패, 확인 필요): {\"any_of\": [[{\"type\": \"special_status\", \"any_of\": [\"multicultural\"], \"evidence\": {\"quote\": \"다문화가정자녀\"}}], [{\"type\": \"special_status\", \"any_of\": [\"north_korean_defector\"], \"evidence\": {\"quote\": \"북한이탈주민자녀\"}}], [{\"type\": \"special_status\", \"any_of\": [\"disabled\"], \"evidence\": {\"quote\": \"장애인 학생\"}}]]}",
+      "evidence": null
+    }
+  ]
+}

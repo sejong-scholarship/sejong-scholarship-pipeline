@@ -1,0 +1,132 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1234"
+  },
+  "notice_type": "application",
+  "name": "의성김씨대종회웅대장학재단 장학금",
+  "organization": "의성김씨대종회웅대장학재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "서류심사",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "장학생 신청서",
+    "개인정보 수집이용·제공 동의서",
+    "가족관계확인서",
+    "자기소개서",
+    "주민등록등본",
+    "등록(입학)금 납입고지서",
+    "부모의 재산세 납입증명서",
+    "입학허가통지서",
+    "재학증명서",
+    "성적증명서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-01-15",
+      "end": "2026-01-30",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-01-30",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "지원내역 상세내용: ○ 200만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 2000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [],
+  "self_checks": [
+    {
+      "text": "선발 시 대종회 정기임원총회 필수참여",
+      "evidence": {
+        "quote": "선발된 학생은 대종회 정기임원총회 필수참여",
+        "source_field": "선발방법 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "학년구분 조건(대학 2~8학기, 신입생, 박사과정, 석사 등 세부 학년 요건)을 구조화할 수 없음",
+      "evidence": {
+        "quote": "학년구분: 대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상대학신입생박사과정석사2학기이상석사신입생(1학기)",
+        "source_field": "학년구분"
+      }
+    },
+    {
+      "text": "대학구분 제한(4년제·일반대학원·전문대) 적용 방식이 불명확함",
+      "evidence": {
+        "quote": "대학구분: 4년제(5~6년제포함)일반대학원전문대(2~3년제)",
+        "source_field": "대학구분"
+      }
+    },
+    {
+      "text": "학업성적 우수 기준(평점 3.8 이상 또는 평균 85점 이상)의 기준 학기가 명시되지 않음",
+      "evidence": {
+        "quote": "성적기준 상세내용: ○ 학업성적 우수자(평점 3.8이상/평균 85점 이상)",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "사회배려(저소득층) 학생 자격의 구체적 기준이 명시되지 않음",
+      "evidence": {
+        "quote": "소득기준 상세내용: ○ 사회배려(저소득층) 학생",
+        "source_field": "소득기준 상세내용"
+      }
+    },
+    {
+      "text": "전국 의성김씨 문중(의성김문)의 자녀일 것",
+      "evidence": {
+        "quote": "전국 의성김문의 자녀",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "품행이 방정하고 타의 모범이 되는 학생",
+      "evidence": {
+        "quote": "품행이 방정하고 타의 모범이 되는 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "남다르게 효행선행을 실천하는 학생",
+      "evidence": {
+        "quote": "남다르게 효행선행을 실천하는 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "기타 사회적 배려 대상인 학생",
+      "evidence": {
+        "quote": "기타 사회적 배려 대상인 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "자격제한 세부 사항은 기관 확인이 필요함",
+      "evidence": {
+        "quote": "※ 기관확인필요",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}

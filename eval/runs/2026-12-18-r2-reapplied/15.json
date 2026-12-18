@@ -1,0 +1,132 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "15"
+  },
+  "notice_type": "application",
+  "name": "풍육장학회 풍육장학생",
+  "organization": "풍육장학회",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "성적이 우수한 자 기준으로 선발 (선발방법 기관확인필요)",
+  "target_term": {
+    "year": 2025,
+    "semester": 1
+  },
+  "documents": [
+    "장학금 수혜원서(본회 소정양식)",
+    "성적증명서 (재적학교 발행)",
+    "수능시험성적통지표·대학합격통지표 (신입생)",
+    "소속대학의 성적증명서·재학증명서 (재학생)",
+    "가족관계증명서",
+    "기초생활수혜대상자 증명서 (해당자)",
+    "장애인증명서 (해당자)",
+    "소속학교와 자신에 관한 소개서 (해외 유학생)",
+    "효행상수상확인서 (해당자)"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-01-27",
+      "end": "2025-02-17",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2025-02-17",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "풍육장학생",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "지원내역 상세내용: ※ 기관확인필요",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "unknown"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year"
+      ],
+      "evidence": {
+        "quote": "대학구분: 4년제(5~6년제포함)해외대학"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "1세대 1자녀 원칙에 해당해야 함",
+      "evidence": {
+        "quote": "1세대 1자녀 원칙"
+      }
+    },
+    {
+      "text": "타처에서 장학금을 받고 있지 않아야 함",
+      "evidence": {
+        "quote": "타처에서 장학금을 받고 있는 학생은 신청 불가능"
+      }
+    },
+    {
+      "text": "수능성적 없이 수시전형에 합격하지 않았어야 함",
+      "evidence": {
+        "quote": "수능성적 없이 수시전형에 합격한 자는 신청할 수 없음"
+      }
+    },
+    {
+      "text": "이전에 이 장학금을 수혜받은 적이 없어야 함",
+      "evidence": {
+        "quote": "한번 수혜 받은 학생은 재신청 불가"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "풍양조씨인 자",
+      "evidence": {
+        "quote": "풍양조씨인 자"
+      }
+    },
+    {
+      "text": "행실이 바른 자 (정성적 기준)",
+      "evidence": {
+        "quote": "성적이 우수하고 행실이 바른"
+      }
+    },
+    {
+      "text": "성적이 우수한 자 (기준 수치 없음)",
+      "evidence": {
+        "quote": "성적이 우수한 자"
+      }
+    },
+    {
+      "text": "신청 자격 중 대학 구분(정규 4년제 대학 신입생 및 재학생 또는 해외유학생)과 학년 범위 세부 기준은 원문상 일부 모순 가능, 확인 필요",
+      "evidence": {
+        "quote": "정규 4년제 대학 신입생 및 재학생 또는 해외유학생"
+      }
+    },
+    {
+      "text": "기초생활수급자 관련 조건은 '해당자' 우대 여부가 불명확하므로 확인 필요",
+      "evidence": {
+        "quote": "기초생활수혜대상자 증명서 (해당자)"
+      }
+    },
+    {
+      "text": "조건 (원문 근거 검증 실패, 확인 필요): {\"type\": \"completed_semesters\", \"min\": 0}",
+      "evidence": null
+    },
+    {
+      "text": "조건 (스키마 검증 실패, 확인 필요): {\"any_of\": [[{\"type\": \"special_status\", \"any_of\": [\"basic_livelihood\"], \"evidence\": {\"quote\": \"기초생활수혜대상자 증명서 (해당자)\"}}]]}",
+      "evidence": null
+    }
+  ]
+}

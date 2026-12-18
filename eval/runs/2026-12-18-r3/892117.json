@@ -1,0 +1,121 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "892117",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=892117"
+  },
+  "notice_type": "application",
+  "name": "2026-2 국가고시 및 국가자격증 장학금 신청안내",
+  "organization": "학생지원과",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "one_of",
+  "selection_note": "처음 합격 당시 신청 후 재신청 불필요",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "합격자증명서",
+    "신분증(학생증) 사본",
+    "학생명의 통장사본"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2026-2 국가고시 및 국가자격증 장학금 신청안내",
+        "source_field": "제목"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "사법시험·군법무관시험·행정·외무고등고시·공인회계사 합격자 장학금",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "사법시험 / 군법무관시험 / 행정 / 외무고등고시 , 공인회계사 | 2 개 학기 등록금 전액 | 잔여학기 등록금 전액",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "장학금은 등록금 범위내에서 타장학금 중복수혜 가능"
+          }
+        }
+      ]
+    },
+    {
+      "name": "변리사·감정평가사·세무사·법무사·관세사·노무사 합격자 장학금",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "변리사 , 감정평가사 , 세무사 , 법무사 , 관세사 , 노무사 | 1 개 학기 등록금 50% | 2 개 학기 등록금 면제",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "장학금은 등록금 범위내에서 타장학금 중복수혜 가능"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "credits",
+      "min": 10,
+      "scope": "all",
+      "term": "prev",
+      "overrides": {
+        "final_year": {
+          "min": 3
+        }
+      },
+      "evidence": {
+        "quote": "직전학기 10 학점 ( 직전학기가 최종학년일경우 3 학점 ) 이상 취득",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "학사경고자가 아니어야 함",
+      "evidence": {
+        "quote": "학사경고자 제외",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "지정 국가고시(사법시험, 행정·외무고등고시, 공인회계사, 변리사, 감정평가사, 세무사, 법무사, 관세사, 노무사 등) 합격자여야 함",
+      "evidence": {
+        "quote": "사법시험 , 행정 / 외무고등고시 , 공인회계사 시험 등에 합격한",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "일정 (원문 근거 검증 실패, 확인 필요): {\"step\": \"합격 후 서류 제출\", \"start\": \"2026-05-01\", \"end\": \"2026-12-31\", \"is_deadline\": true} (근거 quote에 기준값이 없음: start=2026-05-01, end=2026-12-31 ← \"2 학기 : 5~10 월말까지 합격자 ( 합격자 발표일 기준 ) 로 12 월말까지 서류제출자\")",
+      "evidence": null
+    },
+    {
+      "text": "일정 정보 없음 — 원문 확인",
+      "evidence": null
+    },
+    {
+      "text": "조건 (스키마 검증 실패, 확인 필요): {\"type\": \"enrollment\", \"within_regular_semesters\": true}",
+      "evidence": null
+    }
+  ]
+}

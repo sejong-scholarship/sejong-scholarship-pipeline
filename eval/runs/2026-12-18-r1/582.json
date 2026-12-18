@@ -1,0 +1,163 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "582"
+  },
+  "notice_type": "application",
+  "name": "제주특별자치도청 청소년육성기금(지도위원자녀)",
+  "organization": "제주특별자치도청",
+  "category": "external_recommended",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "제주특별자치도 통합복지기금운용심의위원회 심의결정",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "주민등록등본",
+    "통장사본(부모 또는 학생본인)",
+    "개인정보제공동의서",
+    "직전 학년 성적증명서",
+    "소속단체장의 활동(근속) 확인서",
+    "입상(수상) 증명서류(해당자)",
+    "건강보험료 납입확인서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-04-09",
+      "end": "2026-04-27",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-04-27",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "unknown",
+      "evidence": {
+        "quote": "○ 250만원 이내",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 2500000
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "등록금 범위 내 타 지급된 장학금이 있을 경우 잔여 등록금만 지원",
+            "source_field": "지원내역 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year",
+        "junior_college"
+      ],
+      "evidence": {
+        "quote": "대학구분: 4년제(5~6년제포함)전문대(2~3년제)",
+        "source_field": "대학구분"
+      }
+    },
+    {
+      "type": "grade_level",
+      "values": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상대학신입생",
+        "source_field": "학년구분"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "median_income_pct",
+      "max": 120,
+      "evidence": {
+        "quote": "○ 중위소득 120% 이하",
+        "source_field": "소득기준 상세내용"
+      }
+    },
+    {
+      "type": "residence",
+      "regions": [
+        {
+          "sido": "제주특별자치도"
+        }
+      ],
+      "basis": "student",
+      "evidence": {
+        "quote": "본인이나 그 보호자가 제주자치도에 거주하는 사람",
+        "source_field": "지역거주여부 상세내용"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "품행이 단정할 것",
+      "evidence": {
+        "quote": "품행이 단정하고 입학 또는 재학 중 학과성적이 재적학년 정원의 100분의 50이내인 자",
+        "source_field": "특정자격 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "청소년지도위원으로 2년 이상 활동한 현직 청소년지도위원의 자녀일 것",
+      "evidence": {
+        "quote": "청소년지도위원으로 2년 이상 활동한 현직 청소년지도위원의 자녀로",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "학과성적이 재적학년 정원의 100분의 50 이내일 것(입학 또는 재학 중, 성적 기준 상세)",
+      "evidence": {
+        "quote": "입학 또는 재학 중 학과성적이 재적학년 정원의 100분의 50이내인 자",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "기능·체육·예능에 소질과 재능이 뛰어날 것(선택 자격)",
+      "evidence": {
+        "quote": "기능·체육·예능에 소질과 재능이 뛰어난 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "붙임(별표) 선정기준에 적합한 국내 대학 입학생 및 재학생일 것",
+      "evidence": {
+        "quote": "붙임(별표) 선정기준에 적합한 국내 대학의 입학생 및 재학생",
+        "source_field": "지역거주여부 상세내용"
+      }
+    },
+    {
+      "text": "자격제한: 기관확인 필요",
+      "evidence": {
+        "quote": "※ 기관확인필요",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "조건 (스키마 검증 실패, 확인 필요): {\"any_of\": [[{\"type\": \"department\", \"fields\": [\"engineering\", \"education\", \"social\", \"arts_sports\", \"medical\", \"humanities\", \"natural\"], \"evidence\": {\"quote\": \"학과구분: 공학계열교육계열사회계열예체능계열의약계열인문계열자연계열제한없음\"}}]]}",
+      "evidence": null
+    }
+  ]
+}

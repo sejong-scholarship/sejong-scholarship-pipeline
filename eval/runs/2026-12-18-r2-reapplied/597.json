@@ -1,0 +1,139 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "597"
+  },
+  "notice_type": "application",
+  "name": "(재)행복영도장학회 장학생",
+  "organization": "(재)행복영도장학회",
+  "category": "external_recommended",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "성적·소득·재산을 평가 기준에 의해 산정하여 합산 후 선발, 선발인원 13명",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "장학생 지원 신청서",
+    "개인정보 수집 및 이용 동의서",
+    "지방세 세목별 과세증명서",
+    "소득증빙서류",
+    "주민등록 등본",
+    "성적증명서",
+    "가족관계증명서",
+    "생활상황 증명서",
+    "특기자 증명서",
+    "대학합격 통지서",
+    "재학증명서",
+    "검정고시 합격 증명서",
+    "직업훈련 관련 영수증 등 증빙자료"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-01-05",
+      "end": "2026-01-09",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-01-09",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "1인당 200만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 2000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "no_double_support",
+          "evidence": {
+            "quote": "국가·지방자치단체·학교·타 기관 등으로부터 장학금을 받고 있는 학생 또는 받을 예정인 학생",
+            "source_field": "자격제한 상세내용"
+          }
+        },
+        {
+          "type": "other",
+          "text": "1가구에 1명만 지급",
+          "evidence": {
+            "quote": "1가구에 1명만 지급",
+            "source_field": "자격제한 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "residence",
+      "regions": [
+        {
+          "sido": "부산광역시",
+          "sigungu": "영도구"
+        }
+      ],
+      "basis": "student",
+      "min_years": 1,
+      "evidence": {
+        "quote": "공고일 현재 1년 이상 부산시 영도구 거주하는 재학생",
+        "source_field": "지역거주여부 상세내용"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "1가구 1명만 지급되는 대상인지 확인",
+      "evidence": {
+        "quote": "1가구에 1명만 지급",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "성적우수: 학년 교과목 성적이 평균 B+ 이상 (학년 단위 평균이라 표현 불가)",
+      "evidence": {
+        "quote": "성적우수 : 학년 교과목 성적이 평균B+이상인 대학생",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "생계곤란: 성적우수 기준 미달이어도 경제적 이유로 학업이 곤란한 자 (기준값 없음)",
+      "evidence": {
+        "quote": "성적우수 기준에 미달하더라도 경제적 이유로 학업이 곤란한 자",
+        "source_field": "소득기준 상세내용"
+      }
+    },
+    {
+      "text": "특기: 문화/예술/체육/과학 기능분야 재능자로서 시 단위 이상 대회 1위 입상 또는 자격 취득자",
+      "evidence": {
+        "quote": "시 단위 이상의 대회에서 1위 입상 또는 자격 취득자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "학교장·동장 추천 필요",
+      "evidence": {
+        "quote": "학교장·동장 추천",
+        "source_field": "추천필요여부 상세내용"
+      }
+    },
+    {
+      "text": "학년구분(대학신입생)과 상세내용의 '재학생' 표현이 상충하여 학년 조건을 만들지 않음",
+      "evidence": {
+        "quote": "학년구분: 대학신입생",
+        "source_field": "학년구분"
+      }
+    }
+  ]
+}

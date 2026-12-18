@@ -1,0 +1,158 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1698"
+  },
+  "notice_type": "application",
+  "name": "소선나눔기금장학금",
+  "organization": "사랑의열매 대구사회복지공동모금회",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "서류/면접심사, 응용분야보다 기초학문 연구자 우선 선정·지원",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "자기소개서",
+    "수학계획서",
+    "개인정보 수집·활용 및 제공동의서",
+    "재학증명서",
+    "성적증명서",
+    "주민등록등본",
+    "소득관련서류(건강보험료 납입영수증/수급자증명서/차상위증명서/한부모증명서)",
+    "추천서(해당자)"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-06-01",
+      "end": "2026-06-19",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-06-19",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "소선나눔기금장학금",
+      "nature": "mixed",
+      "evidence": {
+        "quote": "1인당 최대 2천만원 이내 (1년기준)",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "department",
+      "fields": [
+        "engineering",
+        "natural"
+      ],
+      "evidence": {
+        "quote": "학과구분: 공학계열자연계열특정학과",
+        "source_field": "학과구분"
+      }
+    },
+    {
+      "any_of": [
+        [
+          {
+            "type": "university",
+            "regions": [
+              "대구광역시",
+              "경상북도"
+            ],
+            "evidence": {
+              "quote": "대구·경북소재 대학 및 대학원 재학생",
+              "source_field": "지역거주여부 상세내용"
+            }
+          }
+        ],
+        [
+          {
+            "type": "residence",
+            "regions": [
+              {
+                "sido": "대구광역시"
+              }
+            ],
+            "basis": "high_school",
+            "evidence": {
+              "quote": "대구 출신 고등학생 중 타지역 대학 및 대학원 재학생",
+              "source_field": "지역거주여부 상세내용"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "대구·경북소재 대학 및 대학원 재학생",
+        "source_field": "지역거주여부 상세내용"
+      }
+    },
+    {
+      "type": "grade_level",
+      "values": [
+        3,
+        4,
+        5
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "대학교의 경우 3학년 이상 신청가능"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "허위 사실/부정한 방법에 의한 장학생 신청/추천 또는 장학금 수령을 하지 않아야 함",
+      "evidence": {
+        "quote": "기타 허위 사실/부정한 방법에 의한 장학생 신청/추천 또는 장학금 수령자의 경우 장학금 전액 환수",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "특별한 사유 없이 장학생 행사/회의에 불참하지 않아야 함",
+      "evidence": {
+        "quote": "특별한 사유 없이 장학생을 대상으로 하는 행사/회의에 불참하는 경우 장학 자격에서 취소될 수 있음",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "온라인플랫폼을 활용한 장학생 간 교류활동에 적극 참여할 수 있어야 함",
+      "evidence": {
+        "quote": "온라인플랫폼을 활용한 소선나눔기금 장학생들 간의 교류활동에 적극적으로 참여해야 함",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "기초과학(물리·화학·생명과학·수학 등) 또는 미래산업(지능정보기술·바이오헬스·에너지신산업·나노과학기술 등) 분야 관련 학과인지 확인 필요 (학과 범위 특정 불가)",
+      "evidence": {
+        "quote": "기초과학분야(물리·화학·생명과학·수학 등)/미래산업분야(지능정보기술·바이오헬스·에너지신산업·나노과학기술 등) 관련 대학 및 대학원 재학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "연구목표와 향후 학업을 통한 비전이 뚜렷하며 도덕성·정직성·성실함이 함양된 인성을 가진 학생이어야 함 (주관적 기준)",
+      "evidence": {
+        "quote": "연구목표와 향후 학업을 통한 비전이 뚜렷하며 도덕성·정직성·성실함이 함양된 인성을 가진 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "조건 (원문 근거 검증 실패, 확인 필요): {\"type\": \"gpa\", \"min\": 3.0, \"term\": \"cumulative\", \"scale\": 4.5} (근거 quote에 기준값이 없음: min=3 ← \"학업성적 평균 B학점 이상\")",
+      "evidence": null
+    }
+  ]
+}

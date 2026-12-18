@@ -1,0 +1,106 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810714",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810714"
+  },
+  "notice_type": "application",
+  "name": "2021년 종근당고촌재단 생활비 장학생 모집",
+  "organization": "종근당고촌재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "재능기부 멘토링 활동 참여 조건 포함",
+  "target_term": {
+    "year": 2021,
+    "semester": 1
+  },
+  "documents": [
+    "붙임파일 참조"
+  ],
+  "schedule": [
+    {
+      "step": "온라인 접수",
+      "start": "2020-12-28",
+      "end": "2021-01-22",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "20. 12. 28(월) ~ 21. 1. 22(금)",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "생활비 장학금",
+      "nature": "living",
+      "evidence": {
+        "quote": "년 600만원(월 50만원)",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 6000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "학비지원(등록금) 및 대가성 장학금(근로장학금, 멘토링장학금 등) 수혜자는 신청 가능",
+          "evidence": {
+            "quote": "학비지원(등록금) 및 대가성 장학금(근로장학금, 멘토링장학금 등) 수혜자는 신청 가능"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        2
+      ],
+      "basis": "next_term",
+      "evidence": {
+        "quote": "2학년 1학기 진학 예정인 자"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 2,
+      "evidence": {
+        "quote": "당해연도 소득분위 2분위 이하인자"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "멘토링 봉사활동이 가능한 자(주1회, 2시간)",
+      "evidence": {
+        "quote": "멘토링 봉사활동이 가능한 자(주1회, 2시간)",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "타 기관으로부터 생활비를 지원받지 않는 자",
+      "evidence": {
+        "quote": "타 기관으로부터 생활비를 지원받지 않는 자",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "조건 (평평한 출력 변환 실패: 알 수 없는 조건 타입: 'exclude_if_other_coverage_placeholder', 확인 필요): {\"type\": \"exclude_if_other_coverage_placeholder\", \"quote\": \"\"}",
+      "evidence": null
+    },
+    {
+      "text": "선발 후 졸업시까지 생활비 지원(최대 3년), 월별 멘토링 활동 이수시간 확인 후 지급",
+      "evidence": {
+        "quote": "월별 멘토링 활동 이수시간 확인 후 지급",
+        "source_field": "body"
+      }
+    }
+  ]
+}

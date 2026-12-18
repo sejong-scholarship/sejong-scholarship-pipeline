@@ -1,0 +1,139 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1772"
+  },
+  "notice_type": "application",
+  "name": "(사)개벽장학회 특기(체육) 장학생",
+  "organization": "(사)개벽장학회",
+  "category": "external_recommended",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "장학생 선발심사위원회 1차 심의 후 장학회 이사회 의결로 최종 선발 / 모든 분야 총 26명",
+  "target_term": {
+    "year": 2025,
+    "semester": 2
+  },
+  "documents": [
+    "장학생 신청서",
+    "장학생 추천서",
+    "2025년도 2학기 등록금 고지서 또는 납부영수증 사본",
+    "입상을 증명하는 서류",
+    "주민등록 초본",
+    "가족관계등록부(상세)",
+    "개인정보 수집·이용·조회·제공 등에 대한 동의서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-11-17",
+      "end": "2025-11-20",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2025-11-20",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "living",
+      "evidence": {
+        "quote": "100만원 (생활비성 장학금)",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "any_of": [
+        [
+          {
+            "type": "residence",
+            "regions": [
+              {
+                "sido": "전라북도"
+              }
+            ],
+            "basis": "student",
+            "min_years": 3,
+            "evidence": {
+              "quote": "본인 또는 보호자가 전라북도에 3년 이상 주민등록 주소지를 두고 거주하고 있는"
+            }
+          }
+        ],
+        [
+          {
+            "type": "residence",
+            "regions": [
+              {
+                "sido": "전라북도"
+              }
+            ],
+            "basis": "guardian",
+            "min_years": 3,
+            "evidence": {
+              "quote": "본인 또는 보호자가 전라북도에 3년 이상 주민등록 주소지를 두고 거주하고 있는"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "본인 또는 보호자가 전라북도에 3년 이상 주민등록 주소지를 두고 거주하고 있는",
+        "source_field": "지역거주여부 상세내용"
+      }
+    },
+    {
+      "type": "completed_semesters",
+      "min": 1,
+      "evidence": {
+        "quote": "대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "학교로부터 징계 처분을 받지 않은 학생",
+      "evidence": {
+        "quote": "학교로부터 징계 처분을 받은 학생",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "학생으로서 현저하게 어긋난 행동으로 사회적 물의를 일으키지 않은 학생",
+      "evidence": {
+        "quote": "학생으로서 현저하게 어긋난 행동으로 사회적 물의를 일으킬 경우",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "최근 3년간 개벽장학회 장학금을 지급받지 않은 학생",
+      "evidence": {
+        "quote": "최근 3년간 본회 장학금을 지급 받은 사람",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "공고일 기준 1년 이내 전국규모 이상 대회에서 3위 이상 입상한 자 또는 예체능 특기학생·관련종목 협회장 추천을 받은 학생 중 하나에 해당 (입상 기준과 추천 기준의 OR 조건)",
+      "evidence": {
+        "quote": "공고일 기준 1년 이내 전국규모 이상 대회에서 3위 이상 입상자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "학교장(총장) 또는 협회장 추천 필요",
+      "evidence": {
+        "quote": "학교장(총장) 또는 협회장 추천",
+        "source_field": "추천필요여부 상세내용"
+      }
+    }
+  ]
+}

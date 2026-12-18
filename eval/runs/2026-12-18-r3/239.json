@@ -1,0 +1,123 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "239"
+  },
+  "notice_type": "application",
+  "name": "토성장학회 특기장학생",
+  "organization": "토성장학회",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "선발인원 1명, 기관확인필요",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "장학금 신청서",
+    "직전학기 성적 증명서",
+    "교육비 납입증명서 또는 등록금 고지서",
+    "재학증명서",
+    "1년 거주 확인되는 주민등록등본(전입일 확인)",
+    "건강보험료 납부확인서(최근 6개월분) 부/모 각각 제출",
+    "입상 상장 및 자격증 사본"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-07-20",
+      "end": "2026-08-07",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-08-07",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "특기장학생",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "지원내역 상세내용: ○ 100만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "학년구분: 대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상",
+        "source_field": "학년구분"
+      }
+    },
+    {
+      "type": "residence",
+      "regions": [
+        {
+          "sido": "충청남도",
+          "sigungu": "아산시"
+        }
+      ],
+      "basis": "student",
+      "min_years": 1,
+      "evidence": {
+        "quote": "공고일 현재 토성면에 1년 이상 주민등록을 두고 실 거주중인 주민 또는 주민의 자녀",
+        "source_field": "지역거주여부 상세내용"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "국가장학금 및 당해 학기 전액장학금을 받지 않은 자",
+      "evidence": {
+        "quote": "국가장학금 및 당해 학기 전액장학금을 받은 자는 신청 불가",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "대학 2~4학년 대상 문구가 학년구분(3학기 이상)과 상충하여 학년 범위를 확정할 수 없음",
+      "evidence": {
+        "quote": "○ 대학생 2~4학년",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "도단위 이상 대회 및 경진대회 입상 실적 (공고일로부터 1년 이내)",
+      "evidence": {
+        "quote": "도단위 이상의 대회 및 경진대회에서 입상한 자 (공고일로 부터 1년 이내)",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "직전년도 본회 장학금 미수혜자",
+      "evidence": {
+        "quote": "직전년도 본회의 장학금 미 수혜자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "조건 (스키마 검증 실패, 확인 필요): {\"type\": \"special_status\"}",
+      "evidence": null
+    }
+  ]
+}

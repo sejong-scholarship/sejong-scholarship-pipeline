@@ -1,0 +1,152 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1279"
+  },
+  "notice_type": "application",
+  "name": "(재)보성군장학재단 성적우수 장학생",
+  "organization": "(재)보성군장학재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "성적 80% 소득 평가 10%(동점일 경우 저소득 우선) 에세이 평가 10%. 가점: 국가 유공자 자녀/장애인 및 그 자녀 5점 가점. 선발인원 49명",
+  "target_term": {
+    "year": 2022,
+    "semester": 2
+  },
+  "documents": [
+    "장학금 지원 신청서",
+    "등록금 납입증명서",
+    "주민등록등본",
+    "가족관계증명서",
+    "직전학기 성적증명서",
+    "재학증명서",
+    "장학생 추천서",
+    "건강보험료 납부확인서 및 건강보험 자격확인서",
+    "신청인 서약서",
+    "개인정보 수집·이용 및 제공·조회 동의서",
+    "통장사본",
+    "에세이",
+    "기타 가점서류"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2022-08-24",
+      "end": "2026-09-11",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-09-11",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "성적우수 장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "지원내역 상세내용: ○ 200만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 2000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "개인별 중복신청 불가",
+          "evidence": {
+            "quote": "개인별 중복신청 불가",
+            "source_field": "자격제한 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "고등교육법 제2조에 따른 대학교의 재학생",
+        "source_field": "특정자격 상세내용"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "대학원생 및 국외 유학생이 아님",
+      "evidence": {
+        "quote": "대학원생 및 국외 유학생",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "직전학년 성적 B학점 이상 재학생이며 4.3만점 2.7점 또는 4.5만점 3.0 이상 기준 충족 (직전학기 성적 기준 여부 불명확)",
+      "evidence": {
+        "quote": "직전학년 성적 B학점 이상인 재학생",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "학년구분: 대학 2학기 이상 (학기 기준 조건)",
+      "evidence": {
+        "quote": "학년구분: 대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상",
+        "source_field": "학년구분"
+      }
+    },
+    {
+      "text": "소득 기준은 첨부파일 또는 홈페이지 확인 필요",
+      "evidence": {
+        "quote": "소득기준 상세내용: ※ 자세한 사항은 첨부파일 또는 홈페이지 참고",
+        "source_field": "소득기준 상세내용"
+      }
+    },
+    {
+      "text": "본인 및 부모(친권자)가 공고일 현재 보성군에 1년 이상 주소를 두고 실제 거주하는 세대의 손·자녀 (보성군 행정구역 표기 필요)",
+      "evidence": {
+        "quote": "본인 및 부모(친권자)가 공고일 현재 보성군에 1년 이상 주소를 두고 실제 거주하고 있는 세대의 손·자녀",
+        "source_field": "지역거주여부 상세내용"
+      }
+    },
+    {
+      "text": "교육비 납입액이 20만원 이상인 학생",
+      "evidence": {
+        "quote": "교육비 납입액이 20만원 이상인 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "2026년 상반기 장학금 지원액이 200만원 이하인 대학생은 상반기 지원액 포함 200만원 범위 내에서 하반기 신청 가능",
+      "evidence": {
+        "quote": "2026년 상반기 장학금 지원액이 200만원 이하인 대학생은 상반기 장학금 지원액 포함 200만원 범위 내에서 하반기 신청 가능",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "육사/해사/공사/경찰대 등 학비 지원 대상 및 등록금 납입 총액 20만원 이하 대학생(전문대생 포함) 제외",
+      "evidence": {
+        "quote": "등록금 납입 총액이 20만원 이하인 대학생(전문대생 포함)",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "읍/면장 추천 필요",
+      "evidence": {
+        "quote": "추천필요여부 상세내용: ○ 읍/면장 추천",
+        "source_field": "추천필요여부 상세내용"
+      }
+    },
+    {
+      "text": "조건 (스키마 검증 실패, 확인 필요): {\"type\": \"enrollment\", \"within_regular_semesters\": true}",
+      "evidence": null
+    }
+  ]
+}

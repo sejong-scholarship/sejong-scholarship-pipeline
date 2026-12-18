@@ -1,0 +1,82 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1830"
+  },
+  "notice_type": "application",
+  "name": "세계한민족여성재단 희망장학금",
+  "organization": "세계한민족여성재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "장학생 1명 우선 고려자 1명 선발",
+  "target_term": {
+    "year": 2025,
+    "semester": 2
+  },
+  "documents": [
+    "신청서",
+    "개인정보수집 및 이용동의서",
+    "서약서",
+    "추천서",
+    "학교성적표",
+    "우선고려자를 증명할 수 있는 세부 구비서류"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-07-07",
+      "end": "2025-07-18",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2025-07-18",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "희망장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "지원내역 상세내용: ○ 100만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "조건 (평평한 출력 변환 실패: 알 수 없는 조건 타입: 'gender', 확인 필요): {\"type\": \"gender\", \"quote\": \"국내 대학에 재학중인 여자 대학생\"}",
+      "evidence": null
+    },
+    {
+      "text": "여자 대학생 (성별 조건은 지원 가능 유형에 없어 구조화 불가)",
+      "evidence": {
+        "quote": "국내 대학에 재학중인 여자 대학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "학교 총장(또는 학과장)의 추천을 받은 학생이어야 함",
+      "evidence": {
+        "quote": "학교 총장(또는 학과장)의 추천을 받은 학생",
+        "source_field": "추천필요여부 상세내용"
+      }
+    },
+    {
+      "text": "첨부 서류 누락 및 미비 시 제한",
+      "evidence": {
+        "quote": "첨부 서류 누락 및 미비시",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}

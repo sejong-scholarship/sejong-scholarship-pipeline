@@ -1,0 +1,123 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1098"
+  },
+  "notice_type": "application",
+  "name": "서산장학재단 특별장학금",
+  "organization": "서산장학재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "우수장학생 30%, 특별특기선행효행영재 장학생 70%",
+  "target_term": {
+    "year": 2024,
+    "semester": 2
+  },
+  "documents": [
+    "장학금 신청(추천)서",
+    "주민등록등본",
+    "재학증명서",
+    "지역사회 공헌 활동 및 계획서",
+    "가산점 증빙자료(봉사활동 확인서, 해당자만)",
+    "기타 증빙서류"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2024-01-22",
+      "end": "2024-01-28",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2024-01-28",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "unknown",
+      "evidence": {
+        "quote": "대학생 : 150만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1500000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year"
+      ],
+      "evidence": {
+        "quote": "대학구분: 4년제(5~6년제포함)",
+        "source_field": "대학구분"
+      }
+    },
+    {
+      "type": "residence",
+      "regions": [
+        {
+          "sido": "충청남도",
+          "sigungu": "서산시"
+        },
+        {
+          "sido": "충청남도",
+          "sigungu": "태안군"
+        }
+      ],
+      "basis": "guardian",
+      "evidence": {
+        "quote": "부모님이 서산·태안에 거주하는 자의 학생",
+        "source_field": "지역거주여부 상세내용"
+      }
+    },
+    {
+      "type": "completed_semesters",
+      "min": 1,
+      "evidence": {
+        "quote": "학년구분: 대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "기초생활수급자, 결(조)손가정 및 장애인 등 생활이 어려운 가정, 국가유공자 자녀(보훈 가족) 중 하나에 해당해야 하는 특정자격·소득 요건 (해당 집단별 성적 기준 적용 여부 포함)",
+      "evidence": {
+        "quote": "국민기초생활보장제도대상자"
+      }
+    },
+    {
+      "text": "결(조)손가정 및 장애인 등 생활이 어려운 가정 (성적요건 없음)",
+      "evidence": {
+        "quote": "결(조)손가정 및 장애인 등 생활이 어려운 가정"
+      }
+    },
+    {
+      "text": "국가유공자 자녀는 총 평점 2.5 이상",
+      "evidence": {
+        "quote": "국가유공자 자녀의 경우 총 평점 2.5 이상이 되는 학생"
+      }
+    },
+    {
+      "text": "지역 출신으로 타지역 대학교에 입학 또는 재학 중인 학생",
+      "evidence": {
+        "quote": "참고로 지역 출신으로 타지역 대학교에 입학 또는 재학 중인 학생에 한함"
+      }
+    },
+    {
+      "text": "자격제한: 기관확인 필요",
+      "evidence": {
+        "quote": "※ 기관확인필요",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}

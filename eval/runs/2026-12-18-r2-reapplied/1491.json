@@ -1,0 +1,155 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1491"
+  },
+  "notice_type": "application",
+  "name": "새울원자력본부장학(지역장학생)",
+  "organization": "한국수력원자력(주)",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "성적순 선발 (4년제 이상 160명, 2·3년제 35명)",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "'26학년도 1학기 성적증명서",
+    "장학생 선발 신청서",
+    "본인통장 사본",
+    "주민등록증 사본",
+    "각서",
+    "개인정보이용 동의서",
+    "계좌이체거래약정서",
+    "본인서명사실확인서",
+    "거주기간 해당자 주민등록 등본",
+    "전기요금 영수증",
+    "건강보험자격득실확인서",
+    "가족관계증명원",
+    "실거주확인 연대보증서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-07-23",
+      "end": "2026-07-29",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-07-29",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "새울원자력본부장학(지역장학생)",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "지원내역 상세내용: ○ 100만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "국내소재 정규대학(교)에 재학 중인 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "within_regular_semesters": true,
+      "evidence": {
+        "quote": "정규학기 초과자 제외",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 2.5,
+      "term": "specific",
+      "year": 2026,
+      "semester": 1,
+      "scale": 4.5,
+      "evidence": {
+        "quote": "2026학년도 1학기 평균평점 2.5/4.5이상",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "type": "completed_semesters",
+      "min": 1,
+      "evidence": {
+        "quote": "학년구분: 대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "한국수력원자력·한국전력·한전KPS 직원 및 가족이 아님",
+      "evidence": {
+        "quote": "한국수력원자력·한국전력·한전KPS 직원 및 가족은 제외",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "사이버대학·방송통신대학·평생교육원·일학습병행제·학점은행제 등에 재학 중이 아님",
+      "evidence": {
+        "quote": "사이버대학·방송통신대학·평생교육원·일학습병행제·학점은행제 등 제외",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "대학원생이 아님",
+      "evidence": {
+        "quote": "대학원생 제외",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "동일학년에 장학금을 1회 기지급 받은 적이 없음",
+      "evidence": {
+        "quote": "동일학년 1회 기지급 받은 자",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "새울본부 반경 5km 이내 지역 거주 (서생면 전지역/온양읍 발리)",
+      "evidence": {
+        "quote": "새울본부 반경 5km이내 지역 거주 (서생면 전지역/온양읍 발리)",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "선발해당지역 실제 만3년 이상 거주 또는 실거주 1년 이상이며 과거 거주기간 합산 만15년 이상 거주 조건",
+      "evidence": {
+        "quote": "선발해당지역에 주민등록상뿐만 아니라 실제 만3년 이상 거주자",
+        "source_field": "지역거주여부 상세내용"
+      }
+    },
+    {
+      "text": "성적증명서에 평점평균 기재가 있어야 함",
+      "evidence": {
+        "quote": "성적증명서에 평점평균기재가 없는 경우",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}

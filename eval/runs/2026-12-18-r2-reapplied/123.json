@@ -1,0 +1,131 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "123"
+  },
+  "notice_type": "application",
+  "name": "정읍산림조합 늘푸른장학생",
+  "organization": "정읍산림조합",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "늘푸른장학생 선발 평가표(배점표)의 고득점자 순으로 선발, 동점자는 고학년 우선(동학년은 조합원 가입연수 우선)",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "장학생 신청서",
+    "가족관계증명서(조합원 명의)",
+    "재학증명서",
+    "성적증명서",
+    "정보조회동의서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-01-12",
+      "end": "2026-01-16",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-01-16",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "unknown",
+      "evidence": {
+        "quote": "대학생 100만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "조합원자녀(조합원포함) 중 현재 대학교에 재학 중인 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "type": "completed_semesters",
+      "min": 1,
+      "max": 6,
+      "evidence": {
+        "quote": "대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "공고일 현재 3개월 이상 연체채권 보유 없음",
+      "evidence": {
+        "quote": "공고일 현재 3개월 이상 연체채권 보유중인 자",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "기존 정읍산림조합 장학생 선발 조합원의 가족이 아님",
+      "evidence": {
+        "quote": "기존 정읍산립조합 장학생 선발된 조합원의 가족",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "정읍산림조합 조합원 자녀(조합원 포함)여야 함",
+      "evidence": {
+        "quote": "조합원자녀(조합원포함) 중 현재 대학교에 재학 중인 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "조합원 가입 후 3년 이상 조합원 신분을 계속 유지한 자녀",
+      "evidence": {
+        "quote": "조합원 가입 후 3년 이상 조합원 신분을 계속 유지한 자녀",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "조합원이 직접 부양하는 자녀(손자녀 신청 제외)",
+      "evidence": {
+        "quote": "조합원이 직접 부양하는 자녀",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "조합원 가입일이 2023년 1월 1일 이후이면 신청 불가",
+      "evidence": {
+        "quote": "정읍산림조합 조합원 가입일이 2023년 1월 1일 이후 가입했을 때",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "1세대당 2명 이상 신청 시 상위 1인만 적용",
+      "evidence": {
+        "quote": "1세대당 2명이상 신청하였을때 (상위 1인만 적용)",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "방송통신대·사이버대학·유학생 제외",
+      "evidence": {
+        "quote": "방송통신대 및 사이버대학·유학생 제외",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}

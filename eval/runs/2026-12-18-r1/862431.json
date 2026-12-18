@@ -1,0 +1,138 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "862431",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=862431"
+  },
+  "notice_type": "application",
+  "name": "2026학년도 신라문화장학재단 장학생 공개선발",
+  "organization": "신라문화장학재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "서류 전형",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "장학생 공개선발 지원서",
+    "개인정보동의서",
+    "자기소개서 및 학업발전계획서",
+    "전체 학년 성적증명서",
+    "주민등록등본",
+    "2025년도 지방세 세목별 과세증명서",
+    "2025년도 건강 장기요양보험료 납부확인서",
+    "2025년도 건강보험증 사본 또는 건강보험자격 득실 확인서"
+  ],
+  "schedule": [
+    {
+      "step": "서류접수",
+      "start": "2026-01-16",
+      "end": "2026-01-29",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026. 1. 16 ~ 1. 29",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "결과고지",
+      "start": "2026-02-20",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2026. 2. 20 오후 시 이후 개인별 통보",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "장학생 지원내용",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "선발 ~졸업(계절학기 및 추가학기 제외) 까지 등록금 전액",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "타 기관 및 단체로부터의 등록금성 장학금과 이중 수혜 불가",
+          "evidence": {
+            "quote": "타 기관 및 단체로부터의 등록금성 장학금과 이중 수혜 불가",
+            "source_field": "body"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        2
+      ],
+      "basis": "next_term",
+      "overrides": {
+        "five_year": {
+          "values": [
+            3
+          ]
+        }
+      },
+      "evidence": {
+        "quote": "2026 2학년 예정자, 5년제는 3학년",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 32,
+      "scope": "all",
+      "term": "cumulative",
+      "evidence": {
+        "quote": "32학점 이상 이수하고 평균평점 3.0 이상",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.0,
+      "term": "cumulative",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "32학점 이상 이수하고 평균평점 3.0 이상",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "장학증서수여식 등 재단 주최 행사 참석 가능",
+      "evidence": {
+        "quote": "장학증서수여식 등 재단에서 주최하는 행사에 참석이 가능한 학생",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "양친의 재산세(주택·건물·토지분 합계액) 100만원 이하",
+      "evidence": {
+        "quote": "2025 학년도 양친의 재산세 (주택 건물 토지분 합계액) 100만원 이하",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "계속 지급 기준: 직전 학기 평점 3.0 이상 (계속 지급 조건)",
+      "evidence": {
+        "quote": "계속 지급 기준 직전 학기 평점 3.0 이상",
+        "source_field": "body"
+      }
+    }
+  ]
+}

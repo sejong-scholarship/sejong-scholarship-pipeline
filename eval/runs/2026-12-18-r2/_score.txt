@@ -1,0 +1,145 @@
+라벨 74건 · 예측 매칭 70건 · 예측 없음 4건 · 라벨 없는 예측 0건
+채점에서 뺀 라벨: 미완료 0건 · 제외(application 아님) 1건
+  제외: kosaf_csv/971
+
+필드별 정확도 (공고 단위)
+  학년:  62.2%  (46/74)
+  학과:  90.5%  (67/74)
+  성적:  70.3%  (52/74)
+  소득분위:  90.5%  (67/74)
+  신청기간:  93.2%  (69/74)
+  평균:  81.4%  (목표 85%, 추가 목표 90%)
+
+근거 quote 검증 실패율: 6.6% (48/722) — 실행 기록(_run.json): 후처리가 unparsed로 옮기기 전 기준
+unparsed 있는 공고 비율: 98.6% (69/70)
+unparsed 항목 비율: 65.2% (253/388, 조건+unparsed 대비)
+예측 없는 라벨: sejong_board/810756, sejong_board/810857, sejong_board/810908, sejong_board/892117
+
+[학년] 틀린 사례 28건
+  - kosaf_csv/1075
+      정답: [{"max": 0.0, "type": "completed_semesters"}]
+      예측: []
+  - kosaf_csv/1098
+      정답: [{"min": 1.0, "type": "completed_semesters"}]
+      예측: []
+  - kosaf_csv/1214
+      정답: [{"min": 1.0, "type": "completed_semesters"}]
+      예측: []
+  - kosaf_csv/123
+      정답: [{"max": 6.0, "min": 1.0, "type": "completed_semesters"}]
+      예측: []
+  - kosaf_csv/1236
+      정답: [{"min": 1.0, "type": "completed_semesters"}]
+      예측: []
+  - kosaf_csv/1279
+      정답: [{"min": 1.0, "type": "completed_semesters"}]
+      예측: []
+  - kosaf_csv/1317
+      정답: [{"min": 1.0, "type": "completed_semesters"}]
+      예측: []
+  - kosaf_csv/1324
+      정답: [{"min": 1.0, "type": "completed_semesters"}]
+      예측: []
+  - kosaf_csv/1491
+      정답: [{"min": 1.0, "type": "completed_semesters"}]
+      예측: []
+  - kosaf_csv/1622
+      정답: [{"max": 5.0, "min": 1.0, "type": "completed_semesters"}]
+      예측: []
+  … 외 18건
+
+[학과] 틀린 사례 7건
+  - kosaf_csv/14
+      정답: [{"fields": ["arts_sports"], "type": "department"}]
+      예측: []
+  - kosaf_csv/1622
+      정답: []
+      예측: [{"include": ["architectural_engineering", "architecture", "civil_environmental_engineering"], "type": "department"}]
+  - sejong_board/810756
+      정답: []
+      예측: "(예측 없음)"
+  - sejong_board/810857
+      정답: []
+      예측: "(예측 없음)"
+  - sejong_board/810908
+      정답: []
+      예측: "(예측 없음)"
+  - sejong_board/892117
+      정답: []
+      예측: "(예측 없음)"
+  - sejong_board/896512
+      정답: [{"fields": ["engineering", "natural"], "type": "department"}]
+      예측: []
+
+[성적] 틀린 사례 22건
+  - kosaf_csv/118
+      정답: [["any_of", [[{"min": 3.0, "scale": 4.5, "term": "prev", "type": "gpa"}], [{"min": 3.0, "scale": 4.5, "term": "prev2", "type": "gpa"}]]]]
+      예측: []
+  - kosaf_csv/1214
+      정답: [{"min": 3.0, "scale": 4.5, "term": "each_regular", "type": "gpa"}]
+      예측: []
+  - kosaf_csv/1234
+      정답: [{"min": 3.8, "scale": 4.5, "term": "cumulative", "type": "gpa"}]
+      예측: [["any_of", [[{"min": 3.8, "scale": 4.5, "term": "cumulative", "type": "gpa"}], [{"min": 85.0, "term": "cumulative", "type": "percentile_score"}]]]]
+  - kosaf_csv/1236
+      정답: [{"min": 12.0, "scope": "all", "term": "prev", "type": "credits"}, {"min": 3.8, "scale": 4.5, "term": "prev", "type": "gpa"}]
+      예측: [{"min": 12.0, "scope": "all", "term": "prev", "type": "credits"}, {"min": 3.8, "scale": 4.5, "term": "cumulative", "type": "gpa"}]
+  - kosaf_csv/1281
+      정답: []
+      예측: [{"min": 3.0, "scale": 4.5, "term": "prev", "type": "gpa"}]
+  - kosaf_csv/1324
+      정답: [{"min": 12.0, "scope": "all", "term": "prev", "type": "credits"}, {"min": 3.0, "scale": 4.5, "term": "prev", "type": "gpa"}]
+      예측: [{"min": 12.0, "scope": "all", "term": "prev", "type": "credits"}]
+  - kosaf_csv/1670
+      정답: [{"min": 2.0, "scale": 4.5, "term": "prev", "type": "gpa"}]
+      예측: []
+  - kosaf_csv/1698
+      정답: [{"min": 3.0, "scale": 4.5, "term": "cumulative", "type": "gpa"}]
+      예측: []
+  - kosaf_csv/1932
+      정답: [{"min": 18.0, "scope": "all", "term": "cumulative", "type": "credits"}, {"min": 3.0, "scale": 4.5, "term": "cumulative", "type": "gpa"}]
+      예측: [["any_of", [[{"min": 18.0, "scope": "all", "term": "cumulative", "type": "credits"}], [{"min": 9.0, "scope": "all", "term": "cumulative", "type": "credits"}]]], {"min": 3.0, "scale": 4.5, "term": "cumulative", "type": "gpa"}]
+  - sejong_board/810612
+      정답: [["any_of", [[{"min": 3.5, "scale": 4.5, "term": "cumulative", "type": "gpa"}], [{"min": 87.0, "term": "cumulative", "type": "percentile_score"}]]]]
+      예측: [["any_of", [[{"min": 3.5, "scale": 4.5, "term": "cumulative", "type": "gpa"}], [{"min": 87.0, "term": "cumulative", "type": "percentile_score"}]]], {"min": 40.0, "scope": "all", "term": "cumulative", "type": "credits"}]
+  … 외 12건
+
+[소득분위] 틀린 사례 7건
+  - kosaf_csv/1093
+      정답: [{"basis": "kosaf_bracket", "max": 3.0, "type": "income"}]
+      예측: []
+  - kosaf_csv/1258
+      정답: [{"basis": "median_income_pct", "max": 100.0, "type": "income"}]
+      예측: []
+  - kosaf_csv/1289
+      정답: [["any_of", [[{"basis": "kosaf_bracket", "max": 6.0, "type": "income"}]]]]
+      예측: []
+  - sejong_board/810756
+      정답: []
+      예측: "(예측 없음)"
+  - sejong_board/810857
+      정답: []
+      예측: "(예측 없음)"
+  - sejong_board/810908
+      정답: []
+      예측: "(예측 없음)"
+  - sejong_board/892117
+      정답: []
+      예측: "(예측 없음)"
+
+[신청기간] 틀린 사례 5건
+  - sejong_board/810635
+      정답: ["2019-11-01", "2019-10-14"]
+      예측: ["2019-11-01", null]
+  - sejong_board/810756
+      정답: ["2021-11-19", "2021-11-01"]
+      예측: "(예측 없음)"
+  - sejong_board/810857
+      정답: ["2024-01-12", null]
+      예측: "(예측 없음)"
+  - sejong_board/810908
+      정답: ["2024-12-13", null]
+      예측: "(예측 없음)"
+  - sejong_board/892117
+      정답: ["2026-12-31", null]
+      예측: "(예측 없음)"

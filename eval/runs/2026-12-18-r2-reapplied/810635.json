@@ -1,0 +1,158 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810635",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810635"
+  },
+  "notice_type": "application",
+  "name": "2019-2학기 성적향상장학금",
+  "organization": "학생지원과",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "직전 2개 학기 성적을 비교하여 성적이 월등히 향상된 학생을 선발",
+  "target_term": {
+    "year": 2019,
+    "semester": 2
+  },
+  "documents": [
+    "성적향상장학금 신청서",
+    "성적증명서"
+  ],
+  "schedule": [
+    {
+      "step": "신청서 제출",
+      "end": "2019-11-01T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2019.10.14(월) ~ 11.01(금) 16:00까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "성적향상장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "1) 장 학 금 : 100만원",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "※ 등록금 범위내에서만 타장학금과 중복수혜 가능",
+            "source_field": "body"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "2019-2학기 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 15,
+      "scope": "all",
+      "term": "prev",
+      "overrides": {
+        "final_year": {
+          "min": 10
+        }
+      },
+      "evidence": {
+        "quote": "직전학기 15학점(최종학년 10학점)이상 취득",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.5,
+      "term": "prev",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "평점 3.5이상인 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 15,
+      "scope": "all",
+      "term": "prev2",
+      "overrides": {
+        "final_year": {
+          "min": 10
+        }
+      },
+      "evidence": {
+        "quote": "직직전학기 15학점(최종학년 10학점) 이상 취득",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.0,
+      "term": "prev2",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "평점 3.0이상인 학생",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "기타 교내/외 전액 장학금 수혜자, 한국장학재단 이중지원자가 아님",
+      "evidence": {
+        "quote": "기타 교내/외 전액 장학금 수혜자, 한국장학재단 이중지원자는 제외",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "아래 기관 대출이용자는 본인이 즉시 상환해야 함 (미상환 시 이중지원자로 타장학금 수혜 불가)",
+      "evidence": {
+        "quote": "아래의 기관에서 대출이용자는 본인이 즉시 상환하여야 함",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "직직전학기 대비 직전학기 성적이 월등히 향상된 자 (향상 정도 기준 불명확)",
+      "evidence": {
+        "quote": "성적이 월등히 향상된 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "성적평가과목 취득학점 9학점(최종학년 6학점) 미만인 자 제외 (적용 학기 불명확)",
+      "evidence": {
+        "quote": "단 성적평가과목 취득학점이 9학점(최종학년 6학점) 미만인 자 제외",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "편입생, 재입학생, 해외교류학생, 학기초과자 등 제외 대상",
+      "evidence": {
+        "quote": "신입생, 편입생, 재입학생, 해외교류학생 및",
+        "source_field": "body"
+      }
+    }
+  ]
+}

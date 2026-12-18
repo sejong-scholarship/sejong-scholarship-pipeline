@@ -1,0 +1,118 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "356"
+  },
+  "notice_type": "application",
+  "name": "푸른등대 정인욱학술장학재단(대학생)",
+  "organization": "(재)한국장학재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "1차: 가계소득(60점) + 성적(40점), 2차: 자기소개서(100점)",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "자립준비청년(보호연장아동 포함) 증빙서류"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-08-26",
+      "end": "2026-09-10",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-09-10",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "living",
+      "evidence": {
+        "quote": "학기당 250만 원 생활비 장학금 지원(1개 학기 지원)",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 2500000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year",
+        "junior_college"
+      ],
+      "evidence": {
+        "quote": "대학구분: 4년제(5~6년제포함)전문대(2~3년제)"
+      }
+    },
+    {
+      "type": "grade_level",
+      "values": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상"
+      }
+    },
+    {
+      "type": "percentile_score",
+      "min": 80,
+      "term": "prev",
+      "evidence": {
+        "quote": "직전 정규학기 성적 백분위 80점 이상"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 12,
+      "scope": "all",
+      "term": "prev",
+      "evidence": {
+        "quote": "최소 12학점 이상 이수"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 3,
+      "evidence": {
+        "quote": "학자금 지원구간 3구간 이하"
+      }
+    },
+    {
+      "type": "special_status",
+      "any_of": [
+        "orphan_or_facility"
+      ],
+      "evidence": {
+        "quote": "자립준비청년(보호연장아동 포함)이며 학자금 지원구간 3구간 이하 대학생"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "자격제한: 기관확인필요 (자격제한 세부 조건은 기관 확인 필요)",
+      "evidence": {
+        "quote": "자격제한 상세내용: ※ 기관확인필요"
+      }
+    }
+  ]
+}

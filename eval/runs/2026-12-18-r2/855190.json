@@ -1,0 +1,90 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "855190",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=855190"
+  },
+  "notice_type": "application",
+  "name": "2025-2 특기장학금 신청안내",
+  "organization": "학생지원과",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "관련학과(전공) 추천심사 → 장학위원회 심의(의결) → 최종확정 절차로 선발",
+  "target_term": {
+    "year": 2025,
+    "semester": 2
+  },
+  "documents": [
+    "수상실적증명서 원본",
+    "상장사본",
+    "모집요강",
+    "각종보도자료 및 대회소개자료",
+    "본인명의 통장사본"
+  ],
+  "schedule": [
+    {
+      "step": "신청서류 제출",
+      "start": "2025-09-01",
+      "end": "2025-10-13",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2025년 9월 1일(월) ~ 10월 13일(월) 오후4시까지 기한엄수",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "unknown",
+      "evidence": {
+        "quote": "특기장학금 지급기준표에 따른 차등지급"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "단, 등록금 범위내 중복수혜 가능"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [],
+  "self_checks": [
+    {
+      "text": "학사경고 대상이 아니어야 함",
+      "evidence": {
+        "quote": "학사경고자 제외"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "교외 대회·공모전 상위입상자(1~3위 및 이에 준하는 자)이어야 함",
+      "evidence": {
+        "quote": "해당 분야에서 권위와 인지도를 겸비한 각종 교외 대회 및 공모전 상위입상자(1~3위 및 이에 준하는 자)"
+      }
+    },
+    {
+      "text": "수상 기간 2025년 4월~9월중 수상 실적",
+      "evidence": {
+        "quote": "수상 기간 : 2025년 4월 ~ 9월중"
+      }
+    },
+    {
+      "text": "직전학기 10학점 이상 취득(직전학기가 최종학년이면 3학점 이상)",
+      "evidence": {
+        "quote": "직전학기 10학점(직전학기가 최종학년일경우 3학점)이상 취득자"
+      }
+    },
+    {
+      "text": "조건 (스키마 검증 실패, 확인 필요): {\"type\": \"completed_semesters\"}",
+      "evidence": null
+    }
+  ]
+}

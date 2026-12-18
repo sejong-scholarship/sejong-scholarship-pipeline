@@ -1,0 +1,97 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "928"
+  },
+  "notice_type": "application",
+  "name": "재단법인 성혜장학회 사랑복지장학생",
+  "organization": "재단법인 성혜장학회",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "신청서 및 자기소개서 작성/증빙서류 우편 제출 후 선발심사를 거쳐 최종합격자 발표",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "신청서 및 자기소개서(소정 양식)",
+    "성적 증명서",
+    "재학 증명서",
+    "추천서",
+    "주민등록등본",
+    "가족관계증명서",
+    "세목별 과세(납세)증명서",
+    "소득금액증명원",
+    "건강보험료 납부 확인서 (2023년~현재)",
+    "주택 임대차 계약서 사본",
+    "기타 서류(해당자에 한함)"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-02-10",
+      "end": "2026-02-25",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-02-25",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "사랑복지장학금",
+      "nature": "living",
+      "evidence": {
+        "quote": "○ 생활비 지원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "unknown"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [],
+  "self_checks": [
+    {
+      "text": "국가기관·지방자치단체·학교·기타 장학관련 단체로부터 명시적인 장학금으로 수업료 또는 등록금을 전액 면제·지원받고 있지 않아야 함",
+      "evidence": {
+        "quote": "국가기관이나 지방자치단체·학교·기타 장학관련 단체로부터 명시적인 장학금으로 수업료 또는 등록금을 전액 면제·지원받고 있는 학생 제외",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "휴학 또는 유학 예정이 아니어야 함",
+      "evidence": {
+        "quote": "휴학 또는 유학 예정자 제외",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "가정형편이 어려운 저소득층 학생 (소득 기준값 미명시)",
+      "evidence": {
+        "quote": "가정형편이 어려운 저소득층의 학생",
+        "source_field": "소득기준 상세내용"
+      }
+    },
+    {
+      "text": "품행이 타의 모범이 되는 학생 (기준 미명시)",
+      "evidence": {
+        "quote": "품행이 타의 모범이 되고 가정형편이 어려운 저소득층의 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "담당교수 이상 추천서 필요 (출석 교회 담임 목사 추천은 해당자에 한함)",
+      "evidence": {
+        "quote": "담당교수 이상 추천",
+        "source_field": "추천필요여부 상세내용"
+      }
+    }
+  ]
+}
