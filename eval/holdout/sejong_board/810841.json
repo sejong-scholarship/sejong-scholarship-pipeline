@@ -1,0 +1,50 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810841",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810841"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "min": 2,
+      "max": 2,
+      "evidence": {
+        "quote": "2024년도 2학년 1학기 등록(복학)예정자"
+      }
+    },
+    {
+      "type": "percentile_score",
+      "min": 90,
+      "term": "cumulative",
+      "evidence": {
+        "quote": "전체학기 백분위 90/100점 이상"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 8,
+      "evidence": {
+        "quote": "한국장학재단 소득분위 8분위 이하"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "서류 방문제출",
+      "end": "2022-10-04T11:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "~2022.10.4(수) 오전 11시까지"
+      }
+    }
+  ],
+  "none": [
+    "department"
+  ],
+  "note": "판단(§4-9 학년): '2학년 1학기 등록(복학)예정자' → 학년-학기 표기라 completed_semesters 2(min=max=2). 판단(§4-9 신청기간): 마감 연도 '2022.10.4(수)'는 게시일(2023-09-19)·요일로 보아 2023년 오기로 보이나 원문 그대로 2022-10-04로 둠. 시작일 없음 → end만. 소득: '소득분위 8분위' → kosaf_bracket max 8."
+}

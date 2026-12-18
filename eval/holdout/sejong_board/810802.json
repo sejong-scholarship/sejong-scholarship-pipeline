@@ -1,0 +1,44 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810802",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810802"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "min": 3,
+      "max": 3,
+      "evidence": {
+        "quote": "국내 4년제 대학 2학년 2학기 재학생"
+      }
+    },
+    {
+      "type": "gpa",
+      "term": "cumulative",
+      "min": 3.5,
+      "scale": 4.5,
+      "evidence": {
+        "quote": "직전학기까지 누계 평균평점 3.5(4.5 만점 기준) 이상인 학생"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "재단 이메일 제출",
+      "end": "2022-11-08",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2022년 11월 8일(화)"
+      }
+    }
+  ],
+  "none": [
+    "department",
+    "income"
+  ],
+  "note": "판단(§4-9 학년-학기 표기): '2학년 2학기 재학생'(게시 시점 2022-2 재학 중) → 2(2-1)+2-1 = 3학기 이수 → completed_semesters min 3·max 3. '누계 평균평점' → cumulative. '농학계열 재학생 우대'는 우대라 학과 조건 아님(§4-9) → 학과 none."
+}

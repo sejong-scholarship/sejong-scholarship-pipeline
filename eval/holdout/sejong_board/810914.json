@@ -1,0 +1,46 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810914",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810914"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "credits",
+      "min": 12,
+      "scope": "all",
+      "term": "prev",
+      "evidence": {
+        "quote": "직전학기 12학점 이상 취득"
+      }
+    },
+    {
+      "type": "percentile_score",
+      "min": 70,
+      "term": "prev",
+      "evidence": {
+        "quote": "백분위 70점 이상인 자"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "한국장학재단 신청",
+      "start": "2025-02-04",
+      "end": "2025-03-18T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2025년 2월 4일(화) ~ 3월 18일(화) 18시까지"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단(§4-9 소득): 소득기준이 '기초생활수급자 또는 차상위계층'뿐 → special_status(채점 대상 아님), 지원구간 조건과 묶이지 않아 income none. 성적: '직전학기 12학점 이상 취득 및 백분위 70점 이상' → credits prev 12 + percentile_score prev 70(백분위도 직전학기로 봄). 일정: 신청기간(~3/18)이 첫 단계이자 학생이 처음 직접 하는 단계 → is_deadline; 서류제출·가구원동의(~3/25)는 뒤 단계."
+}

@@ -1,0 +1,48 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810667",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810667"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        1,
+        3
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "2020학년도 인문,사회계열 1학년 및 3학년 재학생"
+      }
+    },
+    {
+      "type": "department",
+      "fields": [
+        "humanities",
+        "social"
+      ],
+      "evidence": {
+        "quote": "2020학년도 인문,사회계열 1학년 및 3학년 재학생"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "한국장학재단 온라인 신청",
+      "end": "2020-04-13T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "한국장학재단 온라인 신청 2020. 4. 13일(월) 오후 6시까지"
+      }
+    }
+  ],
+  "none": [
+    "grades",
+    "income"
+  ],
+  "note": "판단(§4-9 여러 트랙): 전공탐색(1학년)/전공확립(3학년) 두 유형. 학년은 유형별로 1·3학년이라 grade_level [1,3](any_of [[1],[3]]과 동치)로 담. 성적: 전공확립유형만 '직전 2년간 총 평균성적 백분위 87점'(§4-9 '직전 2개학기 평균'류, 표현 불가)·'졸업이수학점 40%'(표현 불가)가 있어 유형별 차이를 표현할 수 없으므로 성적 none. 소득구간은 배점(가점)일 뿐 자격 아님 → 소득 none. 계속지원기준은 달지 않음. 일정: 학생이 처음 하는 단계인 재단 온라인 신청(4/13)을 is_deadline, 서류 제출 4/14는 후속 단계."
+}

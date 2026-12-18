@@ -1,0 +1,45 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810608",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810608"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "max": 0,
+      "evidence": {
+        "quote": "'19년 국내 고등학교 졸업(예정)자(조기졸업 포함)로서 국내 4년제 대학의 자연과학 및 공학계열 학과(부)에 입학 예정(확정)인 자"
+      }
+    },
+    {
+      "type": "department",
+      "fields": [
+        "natural",
+        "engineering"
+      ],
+      "evidence": {
+        "quote": "자연과학 및 공학계열 학과(부)에 입학 예정(확정)인 자"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "국내장학생 한국장학재단 온라인 신청",
+      "start": "2019-03-04",
+      "end": "2019-03-18",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "국내장학생: '19. 3. 4.(월) ~ 3. 18.(월) 24:00까지"
+      }
+    }
+  ],
+  "none": [
+    "grades",
+    "income"
+  ],
+  "note": "판단(§4-9 학년): 고교 졸업(예정)·대학 입학 예정자 대상 = 신입생 → completed_semesters max 0. 해외장학생 트랙은 해외 대학 입학자 대상이라 세종대 학생과 무관, 학년·계열은 두 트랙 공통. 성적: 고교 수학·과학 석차등급/과목 수 기준은 고교 내신이라 표현 불가(§4-9 성적 '수능·내신') → 성적 none. 일정: 국내장학생 기간 사용, '24:00까지'는 그날 끝이라 end를 날짜 2019-03-18로 둠."
+}

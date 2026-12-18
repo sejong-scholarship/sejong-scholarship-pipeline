@@ -1,0 +1,28 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810817",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810817"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [],
+  "schedule": [
+    {
+      "step": "한국장학재단 온라인 신청",
+      "end": "2023-03-15T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "~ 2023. 3. 15(수)일 18시까지"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades",
+    "income"
+  ],
+  "note": "판단: 대상이 '2023 신입생 및 편입생(재입학생포함)'인데 편입생·재입학생은 이수 학기로 표현 불가 → 신입생만 completed_semesters max 0으로 달면 편입생을 잘못 탈락시키므로 학년 none(unparsed). '소득기준, 성적기준 없음' 명시 → 소득·성적 none. 시작일 없이 마감만 있어 end만(§4-9)."
+}

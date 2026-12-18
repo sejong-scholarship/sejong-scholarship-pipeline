@@ -1,0 +1,46 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810886",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810886"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "percentile_score",
+      "min": 70,
+      "term": "prev",
+      "evidence": {
+        "quote": "직전학기 성적(백분위 점수) 70점"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 12,
+      "scope": "all",
+      "term": "prev",
+      "evidence": {
+        "quote": "12학점 이상 이수"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "온라인 신청",
+      "start": "2024-06-10",
+      "end": "2024-07-15T17:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2024.6.10.(월) 10:00 ~ 2024.7.15.(월) 17:00 까지"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "income"
+  ],
+  "note": "판단(§4-4·§4-9 여러 유형): 신규자 학년 조건은 '대학교 3학년 이상 또는 전문대 1학년 2학기 이상 또는 농업계대학 농식품계열학과 1학년 2학기 이상'의 any_of인데 '농업계대학 농식품계열학과' 그룹을 타입으로 표현할 수 없어 any_of 전체를 달지 않음 → grade·department none(unparsed 대상). 성적: 신규자·계속자 공통 '직전학기 성적(백분위 점수) 70점, 12학점 이상 이수' → percentile_score prev 70 + credits prev 12(쉼표 나열 = AND). 소득 조건 없음. 일정: 재단 온라인 신청이 학생이 처음 직접 하는 단계."
+}

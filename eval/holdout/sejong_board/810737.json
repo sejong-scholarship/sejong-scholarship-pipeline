@@ -1,0 +1,44 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810737",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810737"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 3,
+      "evidence": {
+        "quote": "소득분위 0~3 구간 인 자"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "학생지원과 증빙서류 제출",
+      "end": "2021-05-28T15:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "학생신청(증빙서류 제출) : 2021. 5. 28(금) 오후 3시까지"
+      }
+    },
+    {
+      "step": "한국장학재단 온라인 신청",
+      "end": "2021-06-03",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "학생 한국장학재단 온라인 신청 : 2021. 6. 3(목)일까지"
+      }
+    }
+  ],
+  "none": [
+    "grade",
+    "department",
+    "grades"
+  ],
+  "note": "판단: '정규 잔여학기가 2개 학기 이상'은 학과 수업연한에 따라 달라 학년·이수학기로 표현 불가 → 학년 none(unparsed). 2021-2학기 백분위 70 기준은 선발 후 유지 기준(§4-9)이라 달지 않음, 직전학기 성적은 심사 항목일 뿐 → 성적 none. 사회적 배려계층(special_status)은 채점 대상 아님. 일정(§4-9): 학생이 처음 하는 학교 제출(5/28)을 is_deadline."
+}

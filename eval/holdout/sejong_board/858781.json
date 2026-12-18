@@ -1,0 +1,88 @@
+{
+  "label_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "858781",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=858781"
+  },
+  "labeler": "claude-opus-5-5",
+  "notice_type": "application",
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        3
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "2025학년도 2학기 현재 예체능계열 3학년 재학생"
+      }
+    },
+    {
+      "type": "department",
+      "fields": [
+        "arts_sports"
+      ],
+      "evidence": {
+        "quote": "예체능계열 3학년 재학생"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 12,
+      "scope": "all",
+      "term": "specific",
+      "year": 2025,
+      "semester": 1,
+      "evidence": {
+        "quote": "2025학년도 1학기 12학점 이상 이수"
+      }
+    },
+    {
+      "any_of": [
+        [
+          {
+            "type": "percentile_score",
+            "min": 90,
+            "term": "specific",
+            "year": 2025,
+            "semester": 1,
+            "evidence": {
+              "quote": "백분위 90점 이상"
+            }
+          }
+        ],
+        [
+          {
+            "type": "gpa",
+            "min": 3.6,
+            "scale": 4.5,
+            "term": "specific",
+            "year": 2025,
+            "semester": 1,
+            "evidence": {
+              "quote": "3.6점 이상인 자"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "백분위 90점 이상 또는 3.6점 이상인 자"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "step": "성적증명서 제출",
+      "end": "2025-11-17T17:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2025년 11월 17일(월) 오후 5시까지"
+      }
+    }
+  ],
+  "none": [
+    "income"
+  ],
+  "note": "판단(§4-3): '2025학년도 1학기'로 학기를 못 박음 → term specific(2025-1). 판단(§4-4): '백분위 90점 이상 또는 3.6점 이상' → any_of [percentile_score 90] / [gpa 3.6], 12학점은 AND로 바깥. 학과: '예체능계열' → fields arts_sports. 일정(§4-9): 학교 성적증명서 제출(11/17)이 학생이 처음 직접 하는 단계 → is_deadline, 시작일 없음 → end만."
+}
