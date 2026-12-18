@@ -1,5 +1,6 @@
 """정답셋 원문 수집 스크립트(scripts/goldset)의 네트워크 없는 부분."""
 
+import argparse
 import pathlib
 import sys
 import time
@@ -162,3 +163,58 @@ def test_polite_uses_monotonic_within_process(tmp_path, monkeypatch):
     with pytest.raises(OSError):
         f.get("https://example.com/b")
     assert slept and slept[0] > 10
+
+
+def _holdout_env(tmp_path, monkeypatch, ids):
+    cache = tmp_path / "cache"
+    (cache / "view").mkdir(parents=True)
+    for i in ids:
+        (cache / "view" / f"{i}.html").write_text(VIEW_HTML, encoding="utf-8")
+    goldset = tmp_path / "goldset"
+    (goldset / "sejong_board").mkdir(parents=True)
+    (goldset / "sejong_board" / "111.txt").write_text("x", encoding="utf-8")
+    sel = tmp_path / "holdout_selection.csv"
+    sel.write_text("article_no,category_guess,reason\n" + "".join(f"{i},internal,r\n" for i in ids),
+                   encoding="utf-8")
+    base_sel = tmp_path / "base_selection.csv"
+    base_sel.write_text("article_no,category_guess,reason\n222,internal,r\n", encoding="utf-8")
+    monkeypatch.setattr(board, "CACHE", cache)
+    monkeypatch.setattr(board, "GOLDSET_DIR", goldset)
+    monkeypatch.setattr(board, "SELECTION", base_sel)
+    return sel
+
+
+class _NoNet:
+    def get(self, url):  # 캐시가 있으면 요청하지 않아야 한다
+        raise AssertionError(f"요청하면 안 됨: {url}")
+
+
+def test_holdout_fetch_writes_own_folder_and_manifest(tmp_path, monkeypatch):
+    sel = _holdout_env(tmp_path, monkeypatch, ["901", "902"])
+    out = tmp_path / "holdout"
+    args = argparse.Namespace(selection=sel, out_dir=out, dry_run=False)
+    assert board.cmd_fetch(args, _NoNet()) == 0
+    assert sorted(p.name for p in (out / "sejong_board").glob("*.txt")) == ["901.txt", "902.txt"]
+    manifest = (out / "manifest.csv").read_text(encoding="utf-8")
+    assert "901" in manifest and "902" in manifest
+    assert not (tmp_path / "goldset" / "manifest.csv").exists()  # 정답셋 manifest는 건드리지 않는다
+
+
+@pytest.mark.parametrize("dup", ["111", "222"])
+def test_holdout_rejects_goldset_overlap(tmp_path, monkeypatch, dup):
+    sel = _holdout_env(tmp_path, monkeypatch, ["901", dup])
+    args = argparse.Namespace(
+        selection=sel, out_dir=tmp_path / "holdout", dry_run=False)
+    assert board.cmd_fetch(args, _NoNet()) == 2
+    assert not (tmp_path / "holdout").exists()
+
+
+def test_holdout_dry_run_counts_uncached_without_requests(tmp_path, monkeypatch, capsys):
+    sel = _holdout_env(tmp_path, monkeypatch, ["901"])
+    with sel.open("a", encoding="utf-8") as f:
+        f.write("903,internal,r\n")  # 캐시 없음
+    args = argparse.Namespace(
+        selection=sel, out_dir=tmp_path / "holdout", dry_run=True)
+    assert board.cmd_fetch(args, _NoNet()) == 0
+    assert "새로 요청 1건" in capsys.readouterr().out
+    assert not (tmp_path / "holdout").exists()

@@ -8,15 +8,16 @@ FIELDS = ["source", "source_id", "title", "url_or_row", "posted", "category_gues
 SOURCE_ORDER = {"sejong_board": 0, "kosaf_csv": 1}
 
 
-def write_manifest_rows(source: str, rows: list[dict]) -> None:
+def write_manifest_rows(source: str, rows: list[dict], manifest: pathlib.Path | None = None) -> None:
+    MANIFEST_ = manifest or MANIFEST
     kept = []
-    if MANIFEST.exists():
-        with MANIFEST.open(encoding="utf-8", newline="") as f:
+    if MANIFEST_.exists():
+        with MANIFEST_.open(encoding="utf-8", newline="") as f:
             kept = [r for r in csv.DictReader(f) if r["source"] != source]
     merged = sorted(kept + rows, key=lambda r: (SOURCE_ORDER.get(r["source"], 9),
                                                 r["posted"], r["source_id"]))
-    MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    with MANIFEST.open("w", encoding="utf-8", newline="") as f:
+    MANIFEST_.parent.mkdir(parents=True, exist_ok=True)
+    with MANIFEST_.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
         w.writeheader()
         w.writerows(merged)
