@@ -1,0 +1,131 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810631",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810631"
+  },
+  "notice_type": "application",
+  "name": "2019-2학기 어학우수장학금 신청안내",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "target_term": {
+    "year": 2019,
+    "semester": 2
+  },
+  "documents": [
+    "어학성적표",
+    "본인명의 통장사본",
+    "신분증 사본"
+  ],
+  "schedule": [
+    {
+      "step": "신청서 제출",
+      "end": "2019-10-04T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2019.09.02(월) ~ 10.04(금) 16:00까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "어학우수 장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "1. 장 학 명: 어학우수 장학금",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "장학금 수혜는 언어별 각1회로 한함(총3회)",
+          "evidence": {
+            "quote": "※ 장학금 수혜는 언어별 각1회로 한함(총3회)",
+            "source_field": "body"
+          }
+        },
+        {
+          "type": "other",
+          "text": "장학금액은 등록금 범위 내 지급",
+          "evidence": {
+            "quote": "※ 장학금액은 등록금 범위내 지급임을 유의",
+            "source_field": "body"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "within_regular_semesters": true,
+      "evidence": {
+        "quote": "2019-2학기 정규학기이내 재학생 (초과학기자 제외)",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 15,
+      "scope": "all",
+      "term": "prev",
+      "overrides": {
+        "final_year": {
+          "min": 10
+        }
+      },
+      "evidence": {
+        "quote": "직전학기 15학점(최종학년 10학점)이상 취득",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "대출이용자는 지정 기관에서 본인이 즉시 상환해야 함",
+      "evidence": {
+        "quote": "아래의 기관에서 대출이용자는 본인이 즉시 상환하여야 함",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "학사경고자 제외",
+      "evidence": {
+        "quote": "학사경고자 제외",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "공인어학성적 기준 충족자 (토익·토익 외 시험별 점수 기준)",
+      "evidence": {
+        "quote": "3번에 해당하는 공인어학성적 취득자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "어학특기자전형, 글로벌인재전형으로 입학한 학생은 선발 제외 (해당 여부 개별 문의)",
+      "evidence": {
+        "quote": "어학특기자전형, 글로벌인재전형으로 입학한 학생 선발제외",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "성적취득일 2019.04~2019.09 (최근 6개월 성적만 유효)",
+      "evidence": {
+        "quote": "성적취득일 : 2019.04~2019.09 (최근 6개월 성적만 유효)",
+        "source_field": "body"
+      }
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810737",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810737"
+  },
+  "notice_type": "application",
+  "name": "2021 푸른등대 삼성SOS장학금 신규장학생 선발안내",
+  "organization": "학생지원과",
+  "category": "external_recommended",
+  "apply_route": "both",
+  "track_selection": "single",
+  "selection_note": "선발인원보다 지원자 수가 많을 경우 소득분위, 직전학기 성적, 자기소개서 심사",
+  "target_term": {
+    "year": 2021,
+    "semester": 1
+  },
+  "documents": [
+    "장애인증명서 또는 장애인등록증",
+    "가족관계증명서",
+    "북한이탈주민 등록확인서",
+    "가정 외 보호시설 출신 증명서",
+    "주민등록등본",
+    "사실관계확인서",
+    "기초생활수급자증명서 또는 차상위계층확인서",
+    "한부모가족 증명서",
+    "다문화 가정 증명서류",
+    "주거비 관련 서류(임대차계약서 또는 입실확인서 등)",
+    "자기소개서",
+    "성적증명서"
+  ],
+  "schedule": [
+    {
+      "step": "학생신청(증빙서류 제출)",
+      "end": "2021-05-28T15:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2021. 5. 28(금) 오후 3시까지 학생지원과(집현관 104호) 제출 기한엄수",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "추천대상자 확정 후 개별통보",
+      "start": "2021-05-31",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2021. 5. 31(월) 개별 통보 예정",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "학생 한국장학재단 온라인 신청",
+      "end": "2021-06-03",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2021. 6. 3(목)일까지 기한엄수",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "장학재단 대상자 추천 완료",
+      "start": "2021-06-04",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2021. 6. 4(금) 대학추천진행",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "장학재단 최종발표 및 장학금 지급",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2021. 6월말 예정",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "사회적 배려계층 생활비 지원",
+      "nature": "living",
+      "evidence": {
+        "quote": "학기 당 150 만원 ( 생활비 무상보조 )",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1500000
+      },
+      "duplicate_rules": [
+        {
+          "type": "exclude_if_received",
+          "names": [
+            "푸른등대 기부장학금"
+          ],
+          "evidence": {
+            "quote": "① 푸른등대 기부장학금 수혜자",
+            "source_field": "body"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "사회적 배려가 필요한 자로 정규 잔여학기가 2개 학기 이상 남아있는 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 3,
+      "evidence": {
+        "quote": "소득분위 0~3 구간 인 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "special_status",
+      "any_of": [
+        "disabled",
+        "north_korean_defector",
+        "orphan_or_facility",
+        "basic_livelihood",
+        "single_parent",
+        "multicultural"
+      ],
+      "evidence": {
+        "quote": "사회적 배려가 필요한 자로",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "정규 잔여학기가 2개 학기 이상 남아있어야 함 (잔여학기 기준은 표현 불가)",
+      "evidence": {
+        "quote": "정규 잔여학기가 2개 학기 이상 남아있는 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "졸업학기인 학생은 추천 불가 (제외 조건)",
+      "evidence": {
+        "quote": "졸업학기인 학생 추천 불가",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "주거비지원필요자 또는 학생가장·조손가정 자녀 등 사회적 배려계층 세부 유형 (목록에 없는 자격)",
+      "evidence": {
+        "quote": "주거비지원필요자 : 전 ( 월세 ) 주거",
+        "source_field": "body"
+      }
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810667",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810667"
+  },
+  "notice_type": "application",
+  "name": "2020 인문100년 장학생 선발 안내",
+  "organization": "학생지원과",
+  "category": "external_recommended",
+  "apply_route": "both",
+  "track_selection": "one_of",
+  "selection_note": "전공탐색유형은 서류·면접 점수와 소득구간 점수를, 전공확립유형은 학업성적과 소득수준 및 학생역량 점수를 합산해 선발",
+  "target_term": {
+    "year": 2020,
+    "semester": 1
+  },
+  "documents": [
+    "학업계획서",
+    "성적증명서(3학년)",
+    "기타 대회 수상 내역 등 기타 서류"
+  ],
+  "schedule": [
+    {
+      "step": "한국장학재단 온라인 신청",
+      "end": "2020-04-13T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "한국장학재단 온라인 신청 2020. 4. 13일(월) 오후 6시까지 기한엄수",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "서류 출력본 제출 (인문대학장실 또는 사회대학장실)",
+      "end": "2020-04-14T16:00:00+09:00",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "상기 제출서류를 모두 출력하여 2020. 4. 14일(화) 오후 4시까지 제출",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "전공탐색유형(1학년)",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "전공탐색유형(1학년) : 매 학기 계속지원기준 충족 시 20-1학기부터 4년 등록금 전액 지원",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "타 장학금 수혜자는 해당 장학금 취소 후, 인문100년 장학금 전액 수혜가능",
+          "evidence": {
+            "quote": "타 장학금 수혜자는 해당 장학금 취소 후, 인문100년 장학금 전액 수혜가능",
+            "source_field": "body"
+          }
+        }
+      ]
+    },
+    {
+      "name": "전공확립유형(3학년)",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "전공확립유형(3학년) : 매 학기 계속지원기준 충족 시 20-1학기부터 2년 등록금 전액 지원",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "타 장학금 수혜자는 해당 장학금 취소 후, 인문100년 장학금 전액 수혜가능",
+          "evidence": {
+            "quote": "타 장학금 수혜자는 해당 장학금 취소 후, 인문100년 장학금 전액 수혜가능",
+            "source_field": "body"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "department",
+      "fields": [
+        "humanities",
+        "social"
+      ],
+      "evidence": {
+        "quote": "2020학년도 인문,사회계열 1학년 및 3학년 재학생을 대상으로 선발",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "grade_level",
+      "values": [
+        1,
+        3
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "2020학년도 인문,사회계열 1학년 및 3학년 재학생을 대상으로 선발",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "3학년(전공확립유형) 자격: 직전 2년간 총 평균성적 백분위 87점 이상",
+      "evidence": {
+        "quote": "직전 2년간 총 평균성적 백분위 87점 이상이며",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "3학년(전공확립유형) 자격: 소속학과 졸업이수학점의 40% 이상 취득",
+      "evidence": {
+        "quote": "졸업이수학점의 40% 이상을 취득한 자이어야 함",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "기초생활수급자 대상 생활비 200만원 추가 지원 (별도 유형으로 구조화하지 않음)",
+      "evidence": {
+        "quote": "기초생활수급자 : 생활비 200만원 추가 지원",
+        "source_field": "body"
+      }
+    }
+  ]
+}

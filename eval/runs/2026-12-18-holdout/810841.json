@@ -1,0 +1,110 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810841",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810841"
+  },
+  "notice_type": "application",
+  "name": "2024학년도 미래인재육성재단 신규장학생 선발",
+  "organization": "학생지원과",
+  "category": "external_recommended",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "재단 심사 후 면접을 거쳐 장학생 확정. 추천인원 2명은 재단 심사에서 탈락할 수 있음",
+  "target_term": {
+    "year": 2024,
+    "semester": 1
+  },
+  "documents": [
+    "학교장추천서",
+    "장학생신청서",
+    "자기소개서",
+    "개인정보 수집이용 동의서",
+    "성적증명서",
+    "소득분위확인서"
+  ],
+  "schedule": [
+    {
+      "step": "서류 제출 (학생지원과 방문제출)",
+      "end": "2022-10-04T11:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "~2022.10.4(수) 오전 11시까지/집현관 104호 학생지원과 방문제출",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "면접 대상자 통보",
+      "start": "2023-10-25",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "면접 대상자 통보 : 2023. 10. 25.(수) / 개별통보",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "심층면접",
+      "start": "2023-11-04",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "심층면접 : 2023. 11. 4.(토) / 면접정보 개인별 안내",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "장학생 확정 통보",
+      "start": "2023-11-23",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "장학생 확정 통보 : 2023. 11. 23.(목) / 개별통보",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "생활비성 학업장려금",
+      "nature": "living",
+      "evidence": {
+        "quote": "졸업 시까지 매학기 3백만원 정액 지원(생활비성 학업장려금)",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 3000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        2
+      ],
+      "basis": "next_term",
+      "evidence": {
+        "quote": "2024년도 2학년 1학기 등록(복학)예정자"
+      }
+    },
+    {
+      "type": "percentile_score",
+      "min": 90,
+      "term": "cumulative",
+      "evidence": {
+        "quote": "전체학기 백분위 90/100점 이상"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 8,
+      "evidence": {
+        "quote": "한국장학재단 소득분위 8분위 이하 대상자"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": []
+}

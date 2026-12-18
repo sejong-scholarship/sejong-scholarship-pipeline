@@ -1,0 +1,161 @@
+{
+ "model": "claude-haiku-5-5",
+ "mock": false,
+ "counts": {
+  "saved": 23,
+  "failed:invalid_output": 2
+ },
+ "quotes_total": 269,
+ "quotes_failed": 6,
+ "failures": {
+  "810622": "invalid_output: 자격요건 레코드 검증 실패:\n$.schedule[0].start: '2019-04-24T10:00:00+09:00' is not a 'date'",
+  "810886": "invalid_output: 자격요건 레코드 검증 실패:\n$.schedule[0].start: '2024-06-10T10:00:00+09:00' is not a 'date'"
+ },
+ "per_notice": {
+  "810608": {
+   "quotes_total": 9,
+   "quotes_failed": 2,
+   "moved": [
+    "일정:any_of",
+    "일정:any_of",
+    "일정:없음"
+   ]
+  },
+  "810622": {
+   "quotes_total": 14,
+   "quotes_failed": 1,
+   "moved": [
+    "조건:any_of"
+   ]
+  },
+  "810631": {
+   "quotes_total": 11,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810667": {
+   "quotes_total": 11,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810683": {
+   "quotes_total": 15,
+   "quotes_failed": 1,
+   "moved": [
+    "일정:any_of",
+    "조건:스키마"
+   ]
+  },
+  "810704": {
+   "quotes_total": 5,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810729": {
+   "quotes_total": 8,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810731": {
+   "quotes_total": 18,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810737": {
+   "quotes_total": 13,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810777": {
+   "quotes_total": 10,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810789": {
+   "quotes_total": 15,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810802": {
+   "quotes_total": 7,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810817": {
+   "quotes_total": 7,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810826": {
+   "quotes_total": 12,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810841": {
+   "quotes_total": 8,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810860": {
+   "quotes_total": 13,
+   "quotes_failed": 2,
+   "moved": [
+    "조건:grade_level",
+    "일정:any_of",
+    "일정:없음"
+   ]
+  },
+  "810863": {
+   "quotes_total": 6,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810886": {
+   "quotes_total": 13,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810888": {
+   "quotes_total": 6,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810914": {
+   "quotes_total": 14,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810924": {
+   "quotes_total": 5,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "855191": {
+   "quotes_total": 15,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "858781": {
+   "quotes_total": 13,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "863797": {
+   "quotes_total": 8,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "866189": {
+   "quotes_total": 13,
+   "quotes_failed": 0,
+   "moved": []
+  }
+ },
+ "usage": {
+  "input": 41941,
+  "output": 92243,
+  "cache_read": 282192,
+  "cache_write": 11758
+ },
+ "cost_usd": 0.054607
+}

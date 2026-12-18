@@ -1,0 +1,96 @@
+라벨 25건 · 예측 매칭 23건 · 예측 없음 2건 · 라벨 없는 예측 0건
+
+필드별 정확도 (공고 단위)
+  학년:  72.0%  (18/25)
+  학과:  92.0%  (23/25)
+  성적:  72.0%  (18/25)
+  소득분위:  92.0%  (23/25)
+  신청기간:  76.0%  (19/25)
+  평균:  80.8%  (목표 85%, 추가 목표 90%)
+
+근거 quote 검증 실패율: 2.2% (6/269) — 실행 기록(_run.json): 후처리가 unparsed로 옮기기 전 기준
+unparsed 있는 공고 비율: 91.3% (21/23)
+unparsed 항목 비율: 57.1% (72/126, 조건+unparsed 대비)
+예측 없는 라벨: sejong_board/810622, sejong_board/810886
+
+[학년] 틀린 사례 7건
+  - sejong_board/810608
+      정답: [{"max": 0.0, "type": "completed_semesters"}]
+      예측: []
+  - sejong_board/810622
+      정답: []
+      예측: "(예측 없음)"
+  - sejong_board/810731
+      정답: [{"type": "grade_level", "values": [1.0, 3.0]}]
+      예측: [["any_of", [[{"type": "grade_level", "values": [1.0]}], [{"type": "grade_level", "values": [3.0]}]]]]
+  - sejong_board/810777
+      정답: [{"min": 1.0, "type": "completed_semesters"}]
+      예측: []
+  - sejong_board/810841
+      정답: [{"max": 2.0, "min": 2.0, "type": "completed_semesters"}]
+      예측: [{"type": "grade_level", "values": [2.0]}]
+  - sejong_board/810860
+      정답: [{"max": 4.0, "min": 4.0, "type": "completed_semesters"}]
+      예측: []
+  - sejong_board/810886
+      정답: []
+      예측: "(예측 없음)"
+
+[학과] 틀린 사례 2건
+  - sejong_board/810622
+      정답: []
+      예측: "(예측 없음)"
+  - sejong_board/810886
+      정답: []
+      예측: "(예측 없음)"
+
+[성적] 틀린 사례 7건
+  - sejong_board/810622
+      정답: []
+      예측: "(예측 없음)"
+  - sejong_board/810729
+      정답: [{"min": 70.0, "term": "prev", "type": "percentile_score"}]
+      예측: []
+  - sejong_board/810789
+      정답: [{"min": 6.0, "scope": "all", "term": "prev", "type": "credits"}, {"min": 80.0, "term": "prev", "type": "percentile_score"}]
+      예측: []
+  - sejong_board/810860
+      정답: [{"min": 3.0, "scale": 4.5, "term": "cumulative", "type": "gpa"}]
+      예측: [["any_of", [[{"min": 3.0, "scale": 4.5, "term": "cumulative", "type": "gpa"}], [{"min": 80.0, "term": "cumulative", "type": "percentile_score"}]]]]
+  - sejong_board/810886
+      정답: [{"min": 12.0, "scope": "all", "term": "prev", "type": "credits"}, {"min": 70.0, "term": "prev", "type": "percentile_score"}]
+      예측: "(예측 없음)"
+  - sejong_board/855191
+      정답: [{"min": 15.0, "overrides": {"final_year": {"min": 10.0}}, "scope": "all", "term": "prev", "type": "credits"}, {"min": 2.0, "scale": 4.5, "term": "prev", "type": "gpa"}]
+      예측: [{"min": 15.0, "overrides": {"final_year": {"min": 10.0}}, "scope": "all", "term": "prev", "type": "credits"}, {"min": 2.0, "scale": 4.5, "term": "cumulative", "type": "gpa"}]
+  - sejong_board/866189
+      정답: [{"min": 15.0, "overrides": {"final_year": {"min": 10.0}}, "scope": "all", "term": "prev", "type": "credits"}, {"min": 15.0, "scope": "all", "term": "prev2", "type": "credits"}, {"min": 3.0, "scale": 4.5, "term": "prev2", "type": "gpa"}, {"min": 3.5, "scale": 4.5, "term": "prev", "type": "gpa"}, {"min": 9.0, "overrides": {"final_year": {"min": 6.0}}, "scope": "graded_only", "term": "prev", "type": "credits"}]
+      예측: [{"min": 15.0, "overrides": {"final_year": {"min": 10.0}}, "scope": "all", "term": "prev", "type": "credits"}, {"min": 15.0, "scope": "all", "term": "prev2", "type": "credits"}, {"min": 3.0, "scale": 4.5, "term": "prev2", "type": "gpa"}, {"min": 3.5, "scale": 4.5, "term": "prev", "type": "gpa"}]
+
+[소득분위] 틀린 사례 2건
+  - sejong_board/810622
+      정답: [["any_of", [[{"basis": "kosaf_bracket", "max": 4.0, "type": "income"}]]]]
+      예측: "(예측 없음)"
+  - sejong_board/810886
+      정답: []
+      예측: "(예측 없음)"
+
+[신청기간] 틀린 사례 6건
+  - sejong_board/810608
+      정답: ["2019-03-18", "2019-03-04"]
+      예측: [null, null]
+  - sejong_board/810622
+      정답: ["2019-05-03", "2019-04-24"]
+      예측: "(예측 없음)"
+  - sejong_board/810631
+      정답: ["2019-10-04", "2019-09-02"]
+      예측: ["2019-10-04", null]
+  - sejong_board/810683
+      정답: ["2020-07-16", "2020-07-01"]
+      예측: [null, null]
+  - sejong_board/810860
+      정답: ["2024-01-23", null]
+      예측: [null, null]
+  - sejong_board/810886
+      정답: ["2024-07-15", "2024-06-10"]
+      예측: "(예측 없음)"

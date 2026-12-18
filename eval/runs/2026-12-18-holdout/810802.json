@@ -1,0 +1,98 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810802",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810802"
+  },
+  "notice_type": "application",
+  "name": "2022년도 대산장학생 신청안내",
+  "organization": "대산농촌재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "1단계 서류심사, 2단계 면접심사(보호자 동반 심층면접)",
+  "target_term": {
+    "year": 2022,
+    "semester": 2
+  },
+  "documents": [
+    "대산농업리더장학생 지원서",
+    "지도교수 추천서",
+    "재학증명서",
+    "성적증명서",
+    "가족관계증명서",
+    "영농현황 자료",
+    "영농교육 수료증명서"
+  ],
+  "schedule": [
+    {
+      "step": "제출기한",
+      "end": "2022-11-08",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2022년 11월 8일(화)",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "농업리더장학생",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "등록금 전액(졸업 시까지 총 4학기)",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": [
+        {
+          "type": "no_double_support",
+          "evidence": {
+            "quote": "정부나 타 단체 장학금 이중수혜 불가"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year"
+      ],
+      "evidence": {
+        "quote": "국내 4년제 대학 2학년 2학기 재학생"
+      }
+    },
+    {
+      "type": "completed_semesters",
+      "min": 3,
+      "max": 3,
+      "evidence": {
+        "quote": "국내 4년제 대학 2학년 2학기 재학생"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.5,
+      "term": "cumulative",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "직전학기까지 누계 평균평점 3.5(4.5 만점 기준) 이상인 학생"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "졸업 후 농업리더로 성장하려는 투철한 의지와 실천계획을 세운 학생",
+      "evidence": {
+        "quote": "졸업 후 농업리더(영농, 농업연구, 유통 등 농업관련 분야 진출)로 성장하려는 투철한 의지와 실천계획을 세운 학생",
+        "source_field": "body"
+      }
+    }
+  ]
+}
