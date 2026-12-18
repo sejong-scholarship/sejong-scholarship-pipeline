@@ -11,6 +11,9 @@
     uv run python scripts/goldset/fetch_sejong_board.py index
     # 3. 선택 목록(scripts/goldset/sejong_selection.csv)의 상세 페이지 수집 → .txt + manifest
     uv run python scripts/goldset/fetch_sejong_board.py fetch
+    # 평가 전용 세트(holdout): 다른 선택 목록·저장 폴더. 정답셋(eval/goldset)과 겹치는 글은 거부한다
+    uv run python scripts/goldset/fetch_sejong_board.py fetch --selection scripts/goldset/sejong_holdout_selection.csv --out-dir eval/holdout
+    # --dry-run: 요청할 건수만 출력 (요청 없음)
 """
 
 import argparse
@@ -28,7 +31,6 @@ from polite import PoliteFetcher
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CACHE = ROOT / ".cache/goldset/sejong_board"
-OUT = ROOT / "eval/goldset/sejong_board"
 SELECTION = pathlib.Path(__file__).resolve().parent / "sejong_selection.csv"
 BASE = "https://www.sejong.ac.kr/kor/intro/notice7.do"
 LIST_URL = BASE + "?mode=list&articleLimit=10&article.offset={offset}"
@@ -207,18 +209,48 @@ def extract_view(html: str) -> dict:
             "lines": drop_english_translation(lines)}
 
 
-def read_selection() -> list[dict]:
-    with SELECTION.open(encoding="utf-8") as f:
+GOLDSET_DIR = ROOT / "eval/goldset"
+
+
+def read_selection(path: pathlib.Path = SELECTION) -> list[dict]:
+    with path.open(encoding="utf-8") as f:
         return [r for r in csv.DictReader(f) if r["article_no"].strip()]
 
 
-def cmd_fetch(args, fetcher: PoliteFetcher) -> None:
+def _resolve(path: pathlib.Path) -> pathlib.Path:
+    return path if path.is_absolute() else ROOT / path
+
+
+def check_holdout_overlap(selection: list[dict], out_dir: pathlib.Path,
+                          goldset_dir: pathlib.Path | None = None) -> list[str]:
+    """평가 전용 폴더로 받을 때 정답셋과 겹치는 글 번호 (겹치면 평가가 오염된다)."""
+    goldset_dir = goldset_dir or GOLDSET_DIR
+    if out_dir.resolve() == goldset_dir.resolve():
+        return []
+    existing = {p.stem for p in (goldset_dir / "sejong_board").glob("*.txt")}
+    existing |= {r["article_no"].strip() for r in read_selection(SELECTION)}
+    return sorted({s["article_no"] for s in selection} & existing)
+
+
+def cmd_fetch(args, fetcher: PoliteFetcher) -> int:
+    selection_path = _resolve(args.selection)
+    base = _resolve(args.out_dir)
+    selection = read_selection(selection_path)
+    dup = check_holdout_overlap(selection, base)
+    if dup:
+        print(f"정답셋과 겹치는 글이 있다 (평가 전용 세트에 넣을 수 없음): {', '.join(dup)}", file=sys.stderr)
+        return 2
+    todo = [s["article_no"] for s in selection if not (CACHE / "view" / f"{s['article_no']}.html").exists()]
+    print(f"선택 {len(selection)}건 · 새로 요청 {len(todo)}건 (요청 사이 10초 이상, 약 {len(todo) * 11 // 60 + 1}분)")
+    if args.dry_run:
+        return 0
+    out = base / "sejong_board"
     (CACHE / "view").mkdir(parents=True, exist_ok=True)
-    OUT.mkdir(parents=True, exist_ok=True)
-    for old in OUT.glob("*.txt"):  # 선택 목록에서 빠진 글의 원문을 남기지 않는다
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.txt"):  # 선택 목록에서 빠진 글의 원문을 남기지 않는다
         old.unlink()
     manifest_rows = []
-    for sel in read_selection():
+    for sel in selection:
         no = sel["article_no"]
         cached = CACHE / "view" / f"{no}.html"
         url = VIEW_URL.format(article_no=no)
@@ -227,14 +259,15 @@ def cmd_fetch(args, fetcher: PoliteFetcher) -> None:
             print(f"view {no}", flush=True)
         view = extract_view(cached.read_text(encoding="utf-8"))
         text = "\n".join([view["title"], *view["lines"]]) + "\n"
-        (OUT / f"{no}.txt").write_text(text, encoding="utf-8")
+        (out / f"{no}.txt").write_text(text, encoding="utf-8")
         manifest_rows.append({
             "source": "sejong_board", "source_id": no, "title": view["title"],
             "url_or_row": url, "posted": view["date"], "category_guess": sel["category_guess"],
             "reason": sel["reason"],
         })
-    write_manifest_rows("sejong_board", manifest_rows)
-    print(f"{len(manifest_rows)}건 저장")
+    write_manifest_rows("sejong_board", manifest_rows, base / "manifest.csv")
+    print(f"{len(manifest_rows)}건 저장 → {out}")
+    return 0
 
 
 def main(argv=None) -> int:
@@ -244,7 +277,12 @@ def main(argv=None) -> int:
     pl.add_argument("--min-offset", type=int, default=0)
     pl.add_argument("--max-offset", type=int, required=True)
     sub.add_parser("index")
-    sub.add_parser("fetch")
+    pf = sub.add_parser("fetch")
+    pf.add_argument("--selection", type=pathlib.Path, default=SELECTION,
+                    help="선택 목록 CSV (article_no,category_guess,reason)")
+    pf.add_argument("--out-dir", type=pathlib.Path, default=pathlib.Path("eval/goldset"),
+                    help="저장 폴더 (<폴더>/sejong_board/*.txt + <폴더>/manifest.csv). 평가 전용 세트는 eval/holdout")
+    pf.add_argument("--dry-run", action="store_true", help="요청할 건수만 출력")
     args = p.parse_args(argv)
     fetcher = PoliteFetcher(CACHE / "requests.log")
     if args.cmd == "list":
@@ -252,7 +290,7 @@ def main(argv=None) -> int:
     elif args.cmd == "index":
         cmd_index(args)
     else:
-        cmd_fetch(args, fetcher)
+        return cmd_fetch(args, fetcher)
     return 0
 
 
