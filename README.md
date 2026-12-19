@@ -93,7 +93,17 @@ uv run python -m sejong_pipeline.worker --poll 10 --data-dir data/raw
 - Ctrl+C 한 번: 실행 중이면 진행 중 요청 뒤 멈추고 `cancelled`("워커 종료로 취소")로 기록한 뒤 종료. 두 번: 즉시 중단.
 - 상태 규칙: 목록 요청 자체가 실패하면 `failed`, 개별 공고 실패만 있으면 `succeeded`(집계 `failed`에 수). 예외는 `failed` + `error` 한 줄.
 
-워커·DB 저장소 테스트는 로컬 PostgreSQL에 임시 DB(`sejong_scholarship_worker_test_<랜덤>`)를 만들어 `tests/sql/collection_runs.sql`·`tests/sql/notices.sql`(BE 마이그레이션 사본)을 적용하고 끝나면 그 DB만 지운다.
+### 관리자 화면에서 LLM 구조화 (워커의 구조화 대기열, ADR-012)
+
+같은 워커가 `structuring_runs` 요청도 처리한다. 수집 루프와 **별도 스레드·별도 DB 연결**이라 긴 배치가 수집을 막지 않는다. `--queues collection,structuring`(기본 둘 다)로 고른다.
+
+1. 관리자가 요청 → `estimating`: 워커가 대상·비용을 계산해(`structure --dry-run`과 같은 함수, API 호출 없음) `estimate`를 쓰고 `awaiting_approval`로 바꾼다. 대상이 0건이면 바로 `succeeded`.
+2. 관리자가 예상·최악 비용을 보고 승인 → `queued`: 워커가 가져가 **다시 계산**한다. 최악 비용이 승인값의 1.1배나 상한을 넘으면 `failed`. 아니면 일반 호출 또는 배치로 실행하고 공고마다 로그 한 줄, 진행·heartbeat(10초마다)를 쓴다.
+3. 일반 호출은 공고 사이마다 취소를 확인한다. 배치는 제출 뒤 취소하지 않는다. heartbeat가 5분 넘게 없으면 다음 워커가 `failed`("worker lost")로 정리한다.
+
+로그는 `run_logs`(수집·구조화 공용, 줄당 500자·실행당 5,000줄, 비밀값은 가림). 환경변수: `ANTHROPIC_API_KEY`(출력하지 않음, 없고 `LLM_MOCK`도 아니면 승인 불가), `LLM_MOCK`, `STRUCTURING_MAX_COST_USD`(기본 2.0). usage·배치 상태는 `--structuring-data-dir`(기본 `data`, 구조화 CLI와 같은 폴더)에 쌓는다. 실제 API 비용이 드니 켜고 승인하는 것은 사람이 한다.
+
+워커·DB 저장소 테스트는 로컬 PostgreSQL에 임시 DB(`sejong_scholarship_worker_test_<랜덤>`)를 만들어 `tests/sql/collection_runs.sql`·`notices.sql`·`structuring_runs.sql`(BE 마이그레이션 사본)을 적용하고 끝나면 그 DB만 지운다.
 접속은 `WORKER_TEST_ADMIN_URL`(기본 `dbname=postgres`, 로컬 소켓). PostgreSQL이 없으면 로컬에서는 건너뛰고, CI에서는 실패한다.
 
 자격요건 스키마 원본은 `schema/eligibility.v1.schema.json`, 설계는 docs `tech/eligibility-schema-v1.md`.

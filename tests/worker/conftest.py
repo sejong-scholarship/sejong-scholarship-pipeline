@@ -30,6 +30,8 @@ def conn(connect):
     c.execute("DELETE FROM notices")
     c.execute("DELETE FROM collection_runs")
     c.execute("DELETE FROM collection_schedules")
+    c.execute("DELETE FROM structuring_runs")
+    c.execute("DELETE FROM run_logs")
     return c
 
 
@@ -88,3 +90,38 @@ def fake_source(monkeypatch) -> FakeSource:
     monkeypatch.setitem(collect.SOURCES, "fake-board",
                         SourceSpec("가짜 게시판", "https://fake.invalid/", src.build))
     return src
+
+
+NOTICE_BODY = ("2027학년도 1학기 테스트장학금 신청을 받습니다.\n"
+               "■ 자격요건\n① 2학년 재학생으로 직전학기 평점 3.5점 이상인 자\n"
+               "② 징계사실이 없는 자\n■ 장학금액 : 50만원\n"
+               "■ 신청기간 : 2027년 2월 1일(월) ~ 2월 10일(수) 오후4시까지\n")
+
+
+def add_notice(conn, n=1, *, source="sejong_board", status="collected") -> str:
+    return str(conn.execute(
+        "INSERT INTO notices (source, source_id, url, title, organization, posted_at, notice_type, "
+        "body_text, content_hash, status, fetched_at) VALUES (%s, %s, %s, %s, %s, %s, "
+        "'application'::notice_type, %s, %s, %s::notice_status, now()) RETURNING id",
+        (source, f"{source}-{n}", f"https://example.com/{n}", f"2027-1 테스트장학금 {n}",
+         "학생지원과", "2027-01-20", NOTICE_BODY, f"hash{n}", status)).fetchone()[0])
+
+
+def add_structuring_run(conn, *, status="estimating", options=None, estimate=None, **cols) -> str:
+    names = ["status", "options", "estimate", *cols]
+    values = [status, Jsonb(options if options is not None else {"limit": 50}),
+              None if estimate is None else Jsonb(estimate), *cols.values()]
+    query = sql.SQL("INSERT INTO structuring_runs ({}) VALUES ({}) RETURNING id").format(
+        sql.SQL(", ").join(map(sql.Identifier, names)),
+        sql.SQL(", ").join(sql.Placeholder() * len(names)))
+    return conn.execute(query, values).fetchone()[0]
+
+
+def get_structuring_run(conn, run_id) -> dict:
+    cur = conn.cursor(row_factory=psycopg.rows.dict_row)
+    return cur.execute("SELECT * FROM structuring_runs WHERE id = %s", (run_id,)).fetchone()
+
+
+def run_log_rows(conn, run_kind, run_id) -> list[tuple]:
+    return conn.execute("SELECT seq, level, message FROM run_logs WHERE run_kind = %s "
+                        "AND run_id = %s ORDER BY seq", (run_kind, run_id)).fetchall()
