@@ -1,0 +1,171 @@
+{
+ "model": "claude-haiku-5-5",
+ "mock": false,
+ "counts": {
+  "saved": 24,
+  "failed:invalid_output": 1
+ },
+ "quotes_total": 279,
+ "quotes_failed": 9,
+ "failures": {
+  "810622": "invalid_output: 자격요건 레코드 검증 실패:\n$.tracks: [] should be non-empty"
+ },
+ "per_notice": {
+  "810608": {
+   "quotes_total": 9,
+   "quotes_failed": 2,
+   "moved": [
+    "일정:any_of",
+    "일정:any_of",
+    "일정:없음"
+   ]
+  },
+  "810622": {
+   "quotes_total": 15,
+   "quotes_failed": 2,
+   "moved": [
+    "유형:any_of"
+   ]
+  },
+  "810631": {
+   "quotes_total": 20,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810667": {
+   "quotes_total": 13,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810683": {
+   "quotes_total": 15,
+   "quotes_failed": 1,
+   "moved": [
+    "일정:시작 시각 제거",
+    "일정:시작 시각 제거",
+    "일정:any_of",
+    "조건:스키마"
+   ]
+  },
+  "810704": {
+   "quotes_total": 7,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810729": {
+   "quotes_total": 15,
+   "quotes_failed": 2,
+   "moved": [
+    "조건:any_of(그룹 1개 → AND)",
+    "일정:any_of",
+    "일정:any_of",
+    "조건:스키마",
+    "조건:스키마"
+   ]
+  },
+  "810731": {
+   "quotes_total": 13,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810737": {
+   "quotes_total": 9,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810777": {
+   "quotes_total": 10,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810789": {
+   "quotes_total": 17,
+   "quotes_failed": 1,
+   "moved": [
+    "유형:any_of"
+   ]
+  },
+  "810802": {
+   "quotes_total": 7,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810817": {
+   "quotes_total": 6,
+   "quotes_failed": 0,
+   "moved": [
+    "조건:any_of(그룹 1개 → AND)"
+   ]
+  },
+  "810826": {
+   "quotes_total": 9,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810841": {
+   "quotes_total": 8,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810860": {
+   "quotes_total": 13,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810863": {
+   "quotes_total": 6,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810886": {
+   "quotes_total": 12,
+   "quotes_failed": 1,
+   "moved": [
+    "일정:시작 시각 제거",
+    "조건:age"
+   ]
+  },
+  "810888": {
+   "quotes_total": 6,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810914": {
+   "quotes_total": 15,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "810924": {
+   "quotes_total": 4,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "855191": {
+   "quotes_total": 14,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "858781": {
+   "quotes_total": 14,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "863797": {
+   "quotes_total": 8,
+   "quotes_failed": 0,
+   "moved": []
+  },
+  "866189": {
+   "quotes_total": 14,
+   "quotes_failed": 0,
+   "moved": []
+  }
+ },
+ "usage": {
+  "input": 41941,
+  "output": 70841,
+  "cache_read": 320275,
+  "cache_write": 0
+ },
+ "cost_usd": 0.042817
+}

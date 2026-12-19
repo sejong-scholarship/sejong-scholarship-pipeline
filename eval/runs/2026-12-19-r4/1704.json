@@ -1,0 +1,132 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1704"
+  },
+  "notice_type": "application",
+  "name": "KC미래장학재단 케이씨미래장학금",
+  "organization": "KC미래장학재단",
+  "category": "external_recommended",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "대학에서 장학생 추천 후 재단에서 최종 선발, 대학교당 10명 이내",
+  "target_term": {
+    "year": 2025,
+    "semester": 2
+  },
+  "documents": [
+    "장학생지원서",
+    "자기소개서",
+    "타 장학금 수혜확인서",
+    "학자금지원구간(소득분위) 통지서",
+    "재학증명서",
+    "성적증명서",
+    "지도교수 날인 추천서",
+    "개인정보 수집/이용/제공 동의서",
+    "가족관계증명서",
+    "건강/장기요양보험료 납부 확인서",
+    "지방세 세목별 과세(납세) 증명서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-11-10",
+      "end": "2026-01-15",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-01-15",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "케이씨미래장학금",
+      "nature": "living",
+      "evidence": {
+        "quote": "매 학기당 400만원 (800만원/년)"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 4000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "no_double_support",
+          "evidence": {
+            "quote": "장학금 복수 수혜 금지"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year"
+      ],
+      "evidence": {
+        "quote": "4년제(5~6년제포함)특정대학"
+      }
+    },
+    {
+      "type": "grade_level",
+      "values": [
+        2,
+        3
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "2~3학년 재학생"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.3,
+      "term": "cumulative",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "전체 학년 평점 평균 3.0/4.3 (3.3/4.5) 이상"
+      }
+    },
+    {
+      "type": "department",
+      "fields": [
+        "engineering",
+        "natural"
+      ],
+      "evidence": {
+        "quote": "학과구분: 공학계열자연계열"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "반도체 및 첨단소재와 관련된 이공계대학(공과대학/자연과학대학) 재학생",
+      "evidence": {
+        "quote": "반도체 및 첨단소재와 관련된 이공계대학 (공과대학/자연과학대학)"
+      }
+    },
+    {
+      "text": "선발 후 1학기 이상 재학 가능한 자",
+      "evidence": {
+        "quote": "선발 후 1학기 이상 재학 가능한 자"
+      }
+    },
+    {
+      "text": "장학생 선발 후 2학기 초과하여 일반휴학 시 지원중단",
+      "evidence": {
+        "quote": "장학생 선발 후 2학기 초과하여 일반휴학 시 지원중단"
+      }
+    },
+    {
+      "text": "장학증서수여식 등 재단 행사 반드시 참석",
+      "evidence": {
+        "quote": "장학증서수여식 등 재단에서 시행하는 행사 반드시 참석"
+      }
+    }
+  ]
+}

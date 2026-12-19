@@ -1,0 +1,150 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "855191",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=855191"
+  },
+  "notice_type": "application",
+  "name": "2025-2 어학우수장학금 신청안내",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "어학성적 점수구간별 장학금액 지급",
+  "target_term": {
+    "year": 2025,
+    "semester": 2
+  },
+  "documents": [
+    "어학성적표",
+    "신분증사본",
+    "본인명의 통장사본"
+  ],
+  "schedule": [
+    {
+      "step": "신청 서류 제출 (학생지원과 방문 제출)",
+      "start": "2025-09-01",
+      "end": "2025-10-10T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2025년 9월 1일(월) ~ 10월 10일(금) 오후4시까지 기한엄수",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "unknown",
+      "evidence": {
+        "quote": "900 이상 – 950 미만 | 100 만원",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "장학금은 등록금 범위내에서 타장학금 중복수혜 가능"
+          }
+        },
+        {
+          "type": "other",
+          "text": "한국장학재단·공무원연금공단 학자금대출 이용자는 대출금으로 상환처리됨",
+          "evidence": {
+            "quote": "2025-2 한국장학재단 및 공무원연금공단에서 학자금대출 이용자는 대출금으로 상환처리됨"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "within_regular_semesters": true,
+      "evidence": {
+        "quote": "2025-2 정규학기 이내 재학중인 자(휴학생, 초과학기자 제외)"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 15,
+      "scope": "all",
+      "term": "prev",
+      "overrides": {
+        "final_year": {
+          "min": 10
+        }
+      },
+      "evidence": {
+        "quote": "직전학기 15학점(직전학기가 최종학년인 경우 10학점) 취득"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 2.0,
+      "term": "prev",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "학사경고를 받지 않은 자(평점 2.0이상)"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "한국장학재단·공무원연금공단 등 지정 기관의 학자금대출 이용자는 장학금 수혜 즉시 해당 기관으로 상환해야 함 (미상환 시 이중지원자로 타장학금 수혜 불가)",
+      "evidence": {
+        "quote": "아래 기관의 대출이용자는 장학금 수혜 즉시 본인이 해당기관으로 상환하여야 함.",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "공인어학시험 응시 및 공인어학성적 취득 (시험 종류별 점수 기준: TOEIC, TOEFL, New TEPS, OPI/OPIc, TOEIC Speaking, JPT/JLPT, HSK)",
+      "evidence": {
+        "quote": "아래 시험에 응시하여 공인어학성적을 취득한 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "국제화추진 특별전형(글로벌인재)으로 입학한 학생 제외",
+      "evidence": {
+        "quote": "(단, 국제화추진 특별전형(글로벌인재)으로 입학한 학생은 제외)",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "어학성적 취득일: 2025년 4월~9월 중",
+      "evidence": {
+        "quote": "어학성적취득일 : 2025년 4월 ~ 9월중",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "영어 전공자(영어영문학과·영어영문학 전공)는 별도 점수 기준 적용 (950 이상 – 980 미만 100만원, 980 이상 150만원)",
+      "evidence": {
+        "quote": "전공자 ( 영어영문학과 , 영어영문학 전공 )",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "신입생·편입생·재입학생은 본교 재학 전에 취득한 성적 인정 안 됨 (해당 학기 개시일 이후 취득분만 인정)",
+      "evidence": {
+        "quote": "신입생, 편입생, 재입학생의 경우 본교 재학 전에 취득한 성적은 인정안됨.",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "휴학 기간 중 취득한 어학성적은 복학 학기에 신청해야 함 (유효기간 내 성적만 인정)",
+      "evidence": {
+        "quote": "휴학기간 중 취득한 어학성적일 경우, 반드시 복학 학기에 신청하여야 함.",
+        "source_field": "body"
+      }
+    }
+  ]
+}

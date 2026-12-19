@@ -1,0 +1,106 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "863797",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=863797"
+  },
+  "notice_type": "application",
+  "name": "2026-1 특기장학금 신청안내",
+  "organization": "학생지원과",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "관련학과(전공)추천심사 → 장학위원회 심의 → 최종확정 순으로 선발",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "수상실적증명서 원본",
+    "상장사본",
+    "모집요강",
+    "각종보도자료 및 대회소개자료",
+    "본인명의 통장사본"
+  ],
+  "schedule": [
+    {
+      "step": "신청서류 제출",
+      "start": "2026-03-03",
+      "end": "2026-04-10T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2026년 3월 3일(화) ~ 4월 10일(금) 오후4시까지 기한엄수",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "특기장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "특기장학금 지급기준표에 따른 차등지급"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "단, 등록금 범위내 중복수혜 가능"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "within_regular_semesters": true,
+      "evidence": {
+        "quote": "2026-1 정규학기 이내 재학생"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 10,
+      "scope": "all",
+      "term": "prev",
+      "overrides": {
+        "final_year": {
+          "min": 3
+        }
+      },
+      "evidence": {
+        "quote": "직전학기 10학점(직전학기가 최종학년일경우 3학점)이상 취득자"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "본인명의 통장사본 준비",
+      "evidence": {
+        "quote": "본인명의 통장사본"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "대상: 해당 분야 권위·인지도를 갖춘 교외 대회 및 공모전 상위입상자(1~3위 및 이에 준하는 자), 수상기간 2025년 10월~2026년 3월 중",
+      "evidence": {
+        "quote": "해당 분야에서 권위와 인지도를 겸비한 각종 교외 대회 및 공모전 상위입상자(1~3위 및 이에 준하는 자)"
+      }
+    },
+    {
+      "text": "학사경고자 제외",
+      "evidence": {
+        "quote": "학사경고자 제외"
+      }
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810756",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810756"
+  },
+  "notice_type": "application",
+  "name": "2021-2 코로나19 긴급지원장학금 신청안내",
+  "organization": "학생지원과",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "2021년 12월중 선발 완료 후 지급 예정",
+  "target_term": {
+    "year": 2021,
+    "semester": 2
+  },
+  "documents": [
+    "학생명의 통장사본",
+    "가족관계증명서",
+    "퇴직증명서",
+    "건강보험자격득실확인서",
+    "고용보험피보험자격신고사실통지서",
+    "고용보험수급자격인정명세서(비자발적 실직자)",
+    "폐업사실증명서"
+  ],
+  "schedule": [
+    {
+      "step": "신청서류 제출",
+      "start": "2021-11-01",
+      "end": "2021-11-19T16:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2021년 11월 1일(월) ~ 19일(금) 오후 4시까지 학생지원과(집현관 104호) 제출 기한엄수",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "코로나19 긴급지원장학금",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "지원금액 : 21-2학기 등록금의 10%",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_ratio",
+        "value": 0.1
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "단, 등록금 범위 내 중복지급 가능",
+            "source_field": "body"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "2021년 6월~10월 사이 학부모가 실직 또는 폐업한 대학생이어야 함",
+      "evidence": {
+        "quote": "21년 6월~ 10월까지 학부모가 실직 또는 폐업한 대학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "수혜가능금액이 1만원 이하이면 지급 불가",
+      "evidence": {
+        "quote": "수혜가능금액이 1만원이하일 경우, 지급불가",
+        "source_field": "body"
+      }
+    }
+  ]
+}

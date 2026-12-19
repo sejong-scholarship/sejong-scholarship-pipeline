@@ -1,0 +1,162 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1281"
+  },
+  "notice_type": "application",
+  "name": "(재)보성군장학재단 미래인재장학금",
+  "organization": "(재)보성군장학재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "성적 평가 70% 소득 평가 20%(동점일 경우 저소득 우선) 에세이 평가 10%",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "장학금 지원 신청서",
+    "주민등록등본",
+    "가족관계증명서",
+    "직전학기 성적증명서",
+    "재학증명서",
+    "장학생 추천서",
+    "건강보험료 납부확인서 및 건강보험 자격확인서",
+    "신청인 서약서",
+    "개인정보 수집·이용 및 제공·조회 동의서",
+    "통장사본",
+    "에세이",
+    "기타 가점서류"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-08-24",
+      "end": "2026-09-11",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-09-11",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "unknown",
+      "evidence": {
+        "quote": "200만원 (대학 4년간 매년 지급/ 단 6년제 대학은 6년 지급)",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 2000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "개인별 중복신청 불가",
+          "evidence": {
+            "quote": "개인별 중복신청 불가",
+            "source_field": "자격제한 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "max": 0,
+      "evidence": {
+        "quote": "학년구분: 대학신입생",
+        "source_field": "학년구분"
+      }
+    },
+    {
+      "type": "university",
+      "types": [
+        "four_year"
+      ],
+      "evidence": {
+        "quote": "대학구분: 4년제(5~6년제포함)",
+        "source_field": "대학구분"
+      }
+    },
+    {
+      "type": "residence",
+      "regions": [
+        {
+          "sido": "전라남도",
+          "sigungu": "보성군"
+        }
+      ],
+      "basis": "guardian",
+      "min_years": 1,
+      "evidence": {
+        "quote": "본인 및 부모(친권자)가 공고일 현재 1년 이상 보성군에 주소를 두고 있는 대학생",
+        "source_field": "지역거주여부 상세내용"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "정규 학제 기간을 초과하여 재학 중이 아니어야 함",
+      "evidence": {
+        "quote": "정규 학제 기간을 초과하여 재학 중인 학생",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "대학원생 및 국외 유학생이 아니어야 함",
+      "evidence": {
+        "quote": "대학원생 및 국외 유학생",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "한국장학재단 등 국가 기관으로부터 학비 등을 지원받는 육사·해사·공사·경찰대 학생이 아니어야 함",
+      "evidence": {
+        "quote": "한국장학재단(국가) 등으로부터 학비 등을 지원받는 육사/해사/공사/경찰대등의 학생",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "기선정 장학생(상반기 미신청자)이며 직전 학기 성적 B학점 이상 유지 또는 4.5만점 3.0 이상 (기준 적용 대상과 학년 조건이 충돌하여 조건으로 만들 수 없음)",
+      "evidence": {
+        "quote": "직전 학기 성적 ‘B’학점 이상 유지한 학생",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "기선정된 학생(상반기 미신청자) 대상 여부",
+      "evidence": {
+        "quote": "기선정된 학생(상반기 미신청자)",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "등록금 납입 총액이 20만원 이하인 대학생(전문대생 포함)은 제외",
+      "evidence": {
+        "quote": "등록금 납입 총액이 20만원 이하인 대학생",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "특정자격 기관확인 필요",
+      "evidence": {
+        "quote": "기관확인필요",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "읍·면장의 추천 필요",
+      "evidence": {
+        "quote": "읍·면장의 추천",
+        "source_field": "추천필요여부 상세내용"
+      }
+    }
+  ]
+}

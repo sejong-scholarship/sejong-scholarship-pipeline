@@ -1,0 +1,76 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810924",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810924"
+  },
+  "notice_type": "application",
+  "name": "2025년 유한재단 결손 및 다문화 가정 대학생 장학금",
+  "organization": "학생지원과",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "선발인원 9명",
+  "target_term": {
+    "year": 2025,
+    "semester": 1
+  },
+  "documents": [
+    "결손 또는 다문화 가정 증빙서류",
+    "학자금 지원구간 통지서",
+    "성적증명서",
+    "개인정보 동의서"
+  ],
+  "schedule": [
+    {
+      "step": "서류 제출",
+      "end": "2025-03-19T17:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "3월 19일 17시까지 제출",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "living",
+      "evidence": {
+        "quote": "생활비성 장학금 3백만원",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 3000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "결손 또는 다문화 가정 학생 (결손 가정의 범위를 항목으로 판단할 수 없음)",
+      "evidence": {
+        "quote": "결손 또는 다문화 가정 학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "외부재단 생활비를 받지 않은 학생 (타 재단 생활비 수혜 여부에 따라 지원 가능 여부가 달라져 조건으로 표현할 수 없음)",
+      "evidence": {
+        "quote": "외부재단 생활비를 받지 않은 학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "소득분위 (기준값이 공고에 없음)",
+      "evidence": null
+    },
+    {
+      "text": "성적 (기준값이 공고에 없음)",
+      "evidence": null
+    }
+  ]
+}

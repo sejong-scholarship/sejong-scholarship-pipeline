@@ -1,0 +1,118 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "15"
+  },
+  "notice_type": "application",
+  "name": "풍육장학생",
+  "organization": "풍육장학회",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "선발방법은 기관확인필요",
+  "target_term": {
+    "year": 2025,
+    "semester": 2
+  },
+  "documents": [
+    "장학금 수혜원서(본회 소정양식)",
+    "성적증명서 (재적학교 발행)",
+    "수능시험성적통지표",
+    "대학합격통지표",
+    "소속대학의 성적증명서",
+    "재학증명서",
+    "가족관계증명서",
+    "기초생활수혜대상자 증명서 (해당자)",
+    "장애인증명서 (해당자)",
+    "소속학교와 자신에 관한 소개서 (해외 유학생의 경우)",
+    "효행상수상확인서 (해당자)"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-01-27",
+      "end": "2025-02-17",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2025-02-17",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "풍육장학생",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "지원내역 상세내용: ※ 기관확인필요",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "unknown"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [],
+  "self_checks": [
+    {
+      "text": "타처에서 장학금을 받고 있지 않아야 함",
+      "evidence": {
+        "quote": "타처에서 장학금을 받고 있는 학생은 신청 불가능",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "이전에 본 장학금을 수혜받은 적이 없어야 함",
+      "evidence": {
+        "quote": "한번 수혜 받은 학생은 재신청 불가",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "성적이 우수한 자",
+      "evidence": {
+        "quote": "성적이 우수한 자",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "풍양조씨인 자",
+      "evidence": {
+        "quote": "풍양조씨인 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "정규 4년제 대학 신입생 및 재학생 또는 해외유학생",
+      "evidence": {
+        "quote": "정규 4년제 대학 신입생 및 재학생 또는 해외유학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "1세대 1자녀 원칙",
+      "evidence": {
+        "quote": "1세대 1자녀 원칙",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "수능성적 없이 수시전형에 합격한 자는 신청 불가",
+      "evidence": {
+        "quote": "수능성적 없이 수시전형에 합격한 자는 신청할 수 없음",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "전문대·대학원생 제외",
+      "evidence": {
+        "quote": "전문대/대학원생 제외",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "845"
+  },
+  "notice_type": "application",
+  "name": "재단법인 상주시장학회 희망장학금",
+  "organization": "재단법인 상주시장학회",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "직전학기 성적(백분위환산점수)이 높은 순으로 선발 동점자 발생 시 타 장학금 수령액이 적은 자 > 고학년 순 선발",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "장학금 지원신청서",
+    "개인정보 제공·이용 동의서",
+    "재학증명서",
+    "성적증명서",
+    "주민등록등본(주소지 변동 포함)",
+    "가족관계증명서(다자녀가구 또는 보호자와 주소지가 다른 경우)",
+    "희망장학생 해당 증빙서류"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-09-01",
+      "end": "2026-09-23",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-09-23",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "희망장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "지원내역 상세내용: ○ 200만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 2000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "credits",
+      "min": 10,
+      "scope": "all",
+      "term": "prev",
+      "evidence": {
+        "quote": "직전학기 10학점 이상 이수"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 2.0,
+      "term": "prev",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "성적이 C0학점 이상인 자(4.5만점 2.0이상/4.3만점 2.0이상)",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "any_of": [
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "basic_livelihood"
+            ],
+            "evidence": {
+              "quote": "국민기초생활대상자/차상위 계층 또는 한부모가족"
+            }
+          }
+        ],
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "near_poverty"
+            ],
+            "evidence": {
+              "quote": "국민기초생활대상자/차상위 계층 또는 한부모가족"
+            }
+          }
+        ],
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "single_parent"
+            ],
+            "evidence": {
+              "quote": "국민기초생활대상자/차상위 계층 또는 한부모가족"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "국민기초생활대상자/차상위 계층 또는 한부모가족",
+        "source_field": "소득기준 상세내용"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "대학(2년제 이상) 재학 중인 자 요건(재학 대학 유형)",
+      "evidence": {
+        "quote": "특정자격 상세내용: ○ 대학(2년제 이상)에 재학 중인 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "휴학생 및 방송대학·통신대학·방송통신대학·사이버대학 재학생 제외",
+      "evidence": {
+        "quote": "휴학생/방송대학·통신대학·방송통신대학 및 사이버대학 재학생",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "장학생 선발 공고일 현재 1년 이상 상주시 관내 거주(부모 또는 학생 기준, 시도 정보 없음)",
+      "evidence": {
+        "quote": "장학생 선발 공고일 현재 1년이상 상주시 관내 거주자 (부모 또는 학생)",
+        "source_field": "지역거주여부 상세내용"
+      }
+    }
+  ]
+}

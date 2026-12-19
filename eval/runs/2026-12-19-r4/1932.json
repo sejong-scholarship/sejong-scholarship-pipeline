@@ -1,0 +1,95 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1932"
+  },
+  "notice_type": "application",
+  "name": "GS SHOP 콘텐츠 리더 장학금",
+  "organization": "한국언론학회",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "소득분위, 학점, 방송영상 분야 대내외 수상실적, 자기소개서 등을 고려하여 심사위원회 심사를 거쳐 선발. 지역적 균형 선발 예정. 대학생과 대학원생 간 선발인원은 조정될 수 있음",
+  "target_term": {
+    "year": 2025,
+    "semester": 2
+  },
+  "documents": [
+    "장학금 신청서",
+    "자기소개서",
+    "성적증명서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-08-04",
+      "end": "2025-08-25",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2025-08-25",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "대학생·대학원생 지원",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "○ 대학생 150만원○ 대학원생 200만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "credits",
+      "min": 18,
+      "scope": "all",
+      "term": "cumulative",
+      "evidence": {
+        "quote": "직전 학기까지 취득학점이 대학생은 18학점 이상",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.0,
+      "term": "cumulative",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "평균 평점2.5/4.0 또는 3.0/4.5 이상인 학생",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "2025학년도 2학기 기준 국내 대학 및 대학원의 방송영상제작 관련 학과(부)에 재학 예정 중인 학생이어야 함 (학과 목록에 없는 학과 범위)",
+      "evidence": {
+        "quote": "2025학년도 2학기 기준 국내 대학 및 대학원의 방송영상제작 관련 학과(부)에 재학 예정 중인 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "수료생, 8월 졸업 예정자, 2025학년도 2학기 휴학생, 초과학기 등록생, 해외 교환학생 등은 지원 불가",
+      "evidence": {
+        "quote": "수료생 및 8월 졸업 예정자 2025학년도 2학기 휴학생 초과학기 등록생 해외 교환학생 등은 지원 불가",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "기수여 받은 학생은 중복 지원 불가",
+      "evidence": {
+        "quote": "기수여 받은 학생들은 중복 지원 불가",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}

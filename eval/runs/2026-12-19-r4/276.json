@@ -1,0 +1,113 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "276"
+  },
+  "notice_type": "application",
+  "name": "산외면장학회 장학생",
+  "organization": "산외면장학회",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "※ 기관확인필요",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "장학생 신청서",
+    "장학생 추천서",
+    "개인정보 수집·이용 동의서",
+    "재학증명서",
+    "성적증명서",
+    "부 또는 모의 주민등록초본",
+    "부·모의 건강보험료 납부확인서",
+    "부·모의 지방세 세목별(재산세) 과세증명서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-02-02",
+      "end": "2026-02-20",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-02-20",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "장학생",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "○ 100만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "대학교(전문대학 포함)에 입학·재학 중인 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "type": "residence",
+      "regions": [
+        {
+          "sido": "충청북도",
+          "sigungu": "보은군"
+        }
+      ],
+      "basis": "guardian",
+      "min_years": 5,
+      "evidence": {
+        "quote": "부나 모가 충북 보은군 산외면에 주소를 두고 추천일 현재 5년 이상 계속해서 실제 거주하고 있는 주민",
+        "source_field": "지역거주여부 상세내용"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "장학회비를 3회 이상 납부한 가정의 학생",
+      "evidence": {
+        "quote": "장학회비를 3회 이상 납부한 가정의 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "학업성적이 우수하고 품행이 방정한 학생 (기준 미명시)",
+      "evidence": {
+        "quote": "학업성적이 우수하고 품행이 방정한 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "가정형편이 어려운 학생 및 기타 장학회에서 장학금이 필요하다고 인정하는 학생 (기준 미명시)",
+      "evidence": {
+        "quote": "가정형편이 어려운 학생 및 기타 장학회에서 장학금이 필요하다고 인정하는 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "본 장학회 장학금 기수혜자는 지원 불가 (자격제한)",
+      "evidence": {
+        "quote": "본 장학회 장학금 기수혜자",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}

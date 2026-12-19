@@ -1,0 +1,128 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1093"
+  },
+  "notice_type": "application",
+  "name": "송원김영환장학재단 장학금",
+  "organization": "송원김영환장학재단",
+  "category": "external_recommended",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "대학추천 및 면접, 가정형편 우선 고려",
+  "target_term": {
+    "year": 2025,
+    "semester": 2
+  },
+  "documents": [
+    "장학생 지원서",
+    "개인 정보 수집 이용 및 제공 동의서",
+    "주민등록등본",
+    "가계곤란 증빙서",
+    "해당학부(과) 지도교수 추천서",
+    "신상기록카드",
+    "성적증명서",
+    "국민기초생활보장 수급대상자/차상위계층 증명서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-11-10",
+      "end": "2025-11-18",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2025-11-18",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "unknown",
+      "evidence": {
+        "quote": "학기당 500만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 5000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "allowed",
+          "evidence": {
+            "quote": "교내 가사 생활비장학금(재단확인) 및 등록금 중복수혜 허용",
+            "source_field": "지원내역 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        2
+      ],
+      "basis": "next_term",
+      "evidence": {
+        "quote": "2학년 진학 예정자",
+        "source_field": "특정자격 상세내용"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "재단 공식 행사 및 회원 친목 도모활동에 적극 참여할 수 있어야 함",
+      "evidence": {
+        "quote": "재단 공식 행사 및 회원 친목 도모활동에 적극 참여할 수 있는 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "재단이 허용하지 않는 타장학금을 중복 수혜하지 않아야 함",
+      "evidence": {
+        "quote": "재단이 허용하지 않는 타장학금 중복 수혜",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "재단과 협의 없이 학적변동이 없어야 함",
+      "evidence": {
+        "quote": "재단과 협의 없이 학적변동 발생한 경우",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "재단 공식 일정에 불참하지 않아야 함",
+      "evidence": {
+        "quote": "재단공식 일정 불참할 경우",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "전체 학기 성적 평점 3.0/4.3 이상 (4.3 만점 기준이라 표현 불가)",
+      "evidence": {
+        "quote": "전체 학기 성적 평점이 3.0/4.3 이상인 자",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "2회 연속 직전학기 평점 3.0/4.3 이하인 경우 제외 (4.3 만점 기준이라 표현 불가)",
+      "evidence": {
+        "quote": "2회 연속 직전학기 평점 3.0/4.3 이하인 경우",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "소득분위 3분위 이하 또는 소득분위에는 반영되지 않았지만 동급으로 가정형편이 곤란한 자 (대안 조건이라 표현 불가)",
+      "evidence": {
+        "quote": "소득분위 3분위 이하 (소득분위에는 반영되지 않았지만 동급으로 가정형편이 곤란한 자)",
+        "source_field": "소득기준 상세내용"
+      }
+    }
+  ]
+}

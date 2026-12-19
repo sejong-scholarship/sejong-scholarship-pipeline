@@ -1,0 +1,165 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "903"
+  },
+  "notice_type": "application",
+  "name": "(재)합천군인재육성재단 대학생성적우수자장학금",
+  "organization": "(재)합천군인재육성재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "해당자 모두 지급",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "장학생 지원서",
+    "주민등록등본",
+    "통장사본",
+    "기타 사실을 증명 할 수 있는 서류",
+    "직전 2개 학기 성적증명서(4.5학점기준)",
+    "대학 재학증명서",
+    "관내고교 졸업증명서",
+    "수급자/차상위/한부모 등 해당 자격 증명서(해당자)"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-02-12",
+      "end": "2026-03-20",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-03-20",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "unknown",
+      "evidence": {
+        "quote": "○ 200만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 2000000
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "2개 부문 이상 장학금 선발대상에 해당하는 경우 1개 부문만 지급",
+          "evidence": {
+            "quote": "2개 부문 이상 장학금 선발대상에 해당하는 경우 1개 부문만 지급",
+            "source_field": "자격제한 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "min": 2,
+      "evidence": {
+        "quote": "대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상",
+        "source_field": "학년구분"
+      }
+    },
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "관내 고교 출신 대학 재학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "type": "residence",
+      "regions": [
+        {
+          "sido": "경상남도",
+          "sigungu": "합천군"
+        }
+      ],
+      "basis": "high_school",
+      "evidence": {
+        "quote": "관내 고교 출신 대학 재학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "type": "residence",
+      "regions": [
+        {
+          "sido": "경상남도",
+          "sigungu": "합천군"
+        }
+      ],
+      "basis": "student",
+      "min_years": 2,
+      "evidence": {
+        "quote": "합천군 관내 2년 이상 계속해서 주소를 두고 있는 학생",
+        "source_field": "지역거주여부 상세내용"
+      }
+    },
+    {
+      "type": "residence",
+      "regions": [
+        {
+          "sido": "경상남도",
+          "sigungu": "합천군"
+        }
+      ],
+      "basis": "guardian",
+      "evidence": {
+        "quote": "보호자도 합천에 주소를 두고 있어야 함",
+        "source_field": "지역거주여부 상세내용"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "퇴학 또는 정학 이상의 징계처분을 받거나 기타 사유로 학업을 중단하지 않았어야 함",
+      "evidence": {
+        "quote": "퇴학 또는 정학 이상의 징계처분을 받거나 기타 사유로 학업을 중단였을 경우",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "직전 2개학기 학점 평균 4.2/4.5 이상 (2개학기 평균은 표현 불가)",
+      "evidence": {
+        "quote": "직전 2개학기 학점 평균 4.2/4.5이상",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "기초생활수급자는 3.0/4.5 이상 (직전 2개학기 평균 기준)",
+      "evidence": {
+        "quote": "기초생활수급자는 3.0/4.5 이상",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "학기 기준: 취득학점이 15학점 이상인 학기만 성적 산정에 포함",
+      "evidence": {
+        "quote": "※ 학기 기준 : 취득학점이 15학점 이상인 학기",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "품행이 극히 불량하고 학업성적이 자격수준 이하로 떨어진 경우 제외",
+      "evidence": {
+        "quote": "품행이 극히 불량하고 학업성적이 자격수준 이하로 떨어졌을 때",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}

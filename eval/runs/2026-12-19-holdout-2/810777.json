@@ -1,0 +1,117 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810777",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810777"
+  },
+  "notice_type": "application",
+  "name": "2022-1 푸른등대 두나무 디지털 교육지원사업 장학생 선발 안내",
+  "organization": "한국장학재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "가계소득(70점) + 성적(30점) 평가 후 선발",
+  "target_term": {
+    "year": 2022,
+    "semester": 1
+  },
+  "documents": [],
+  "schedule": [
+    {
+      "step": "온라인 신청 접수",
+      "end": "2022-03-16T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2022년 3월 16일(금) 18:00시까지 기한엄수",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "unknown",
+      "evidence": {
+        "quote": "온라인 교육용 태블릿 PC (약 1,250명)",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "unknown"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year",
+        "junior_college"
+      ],
+      "evidence": {
+        "quote": "대한민국 국적의 국내 4년제 및 전문 대학교 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 3,
+      "evidence": {
+        "quote": "학자금지원구간 3구간 이하인 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "percentile_score",
+      "min": 80,
+      "term": "prev",
+      "evidence": {
+        "quote": "직전 정규학기 성적 백분위 80점 이상",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 12,
+      "scope": "all",
+      "term": "prev",
+      "evidence": {
+        "quote": "최소 12학점 이상 이수",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "서약서 작성 및 학습목적 사용 서약",
+      "evidence": {
+        "quote": "디지털 기기가 학습목적에 맞게 사용될 수 있도록 서약서 작성",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "신편입생 제외",
+      "evidence": {
+        "quote": "※ 신편입생 제외 및 공고일 현재 잔여 정규학기가 2개 학기 이상인 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "공고일 현재 잔여 정규학기 2개 학기 이상인 자",
+      "evidence": {
+        "quote": "공고일 현재 잔여 정규학기가 2개 학기 이상인 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "’20년 2학기 푸른등대 디지털교육지원사업 수혜자 제외",
+      "evidence": {
+        "quote": "’20년 2학기푸른등대 디지털교육지원사업 수혜자는 제외",
+        "source_field": "body"
+      }
+    }
+  ]
+}

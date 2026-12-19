@@ -1,0 +1,112 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810632",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810632"
+  },
+  "notice_type": "application",
+  "name": "2019-2학기 특기장학금 신청안내",
+  "organization": "학생지원과",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "서류제출 ‣ 학과추천 ‣ 장학위원회 심의 ‣ 최종선발",
+  "target_term": {
+    "year": 2019,
+    "semester": 2
+  },
+  "documents": [
+    "수상실적증명서 원본",
+    "상장사본",
+    "모집요강",
+    "각종보도자료 및 대회소개자료",
+    "본인명의 통장사본"
+  ],
+  "schedule": [
+    {
+      "step": "신청기간 및 장소 (학생지원과)",
+      "start": "2019-09-02",
+      "end": "2019-10-11",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2019. 09.02(월) ~ 10.11(금)까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "특기장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "장학금액 : 특기장학금 지급기준표에 따른 차등지급 (등록금 범위내 지급)",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "within_regular_semesters": true,
+      "evidence": {
+        "quote": "1) 2019-2학기 재학생 (정규학기 이내)",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 10,
+      "scope": "all",
+      "term": "prev",
+      "overrides": {
+        "final_year": {
+          "min": 3
+        }
+      },
+      "evidence": {
+        "quote": "2) 직전학기 10학점(최종학년 3학점)이상 취득자",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "학사경고자가 아니어야 함",
+      "evidence": {
+        "quote": "3) 학사경고자 제외",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "해당 분야 권위와 인지도를 겸비한 각종대회 및 공모전 상위(1~3위 및 이에 준하는 자) 입상 실적이 있어야 함",
+      "evidence": {
+        "quote": "해당 분야에서 권위와 인지도를 겸비한 각종대회 및 공모전 상위(1~3위 및 이에 준하는 자) 입상자.",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "대회 수상일이 2019년 04월~2019년 09월이어야 함",
+      "evidence": {
+        "quote": "단 대회 수상일이 “2019년 04월 ~ 2019년 09월”이어야 함.",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "휴학기간 중 발생한 수상실적은 복학 당시 신청한 경우에만 인정, 팀구성원 일부가 휴학생이면 재학생 타팀원과 같이 이번 학기에 신청해야 함",
+      "evidence": {
+        "quote": "휴학기간중 발생한 수상실적은 복학당시 신청한 경우에 한하여 인정, 단 팀구성원의 일부가 휴학생일 경우 재학생인 타팀원과 같이 이번학기에 신청해야함",
+        "source_field": "body"
+      }
+    }
+  ]
+}

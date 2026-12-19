@@ -1,0 +1,129 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810886",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810886"
+  },
+  "notice_type": "application",
+  "name": "2024년 2학기 「청년창업농장학금」 장학생 선발 공고",
+  "organization": "농어촌희망재단",
+  "category": "external_recommended",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "신청 → 대학교 추천 → 서류심사 → 보증보험가입 → 최종선발",
+  "target_term": {
+    "year": 2024,
+    "semester": 2
+  },
+  "schedule": [
+    {
+      "step": "신청",
+      "start": "2024-06-10",
+      "end": "2024-07-15T17:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "신청기간 : 2024.6.10.(월) 10:00 ~ 2024.7.15.(월) 17:00 까지",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "결과발표",
+      "start": "2024-08-12",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "결과발표 : 2024.8.12.(월) 예정",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "청년창업농육성장학금",
+      "nature": "mixed",
+      "evidence": {
+        "quote": "장학금 : 매학기 등록금 전액 + 학업장려금 250만원",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "no_double_support",
+          "evidence": {
+            "quote": "타 장학금과 중복 수혜 불가"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "국내 대학 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "percentile_score",
+      "min": 70,
+      "term": "prev",
+      "evidence": {
+        "quote": "직전학기 성적(백분위 점수) 70점",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 12,
+      "scope": "all",
+      "term": "prev",
+      "evidence": {
+        "quote": "12학점 이상 이수",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "대한민국 국적자",
+      "evidence": {
+        "quote": "대한민국 국적자로서",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "신규자 학년 조건: 대학교 3학년 이상(선발학기 기준, 3학년 1학기 진학 예정자 포함) 또는 전문대 1학년 2학기 이상 또는 농업계대학 농식품계열학과 1학년 2학기 이상(선발학기 기준 1학년 2학기 진학 예정자 포함)이며 OR 구조와 농식품계열 학과 조건을 표현할 수 없음",
+      "evidence": {
+        "quote": "대학교 3학년 이상(선발학기 기준, 3학년 1학기 진학 예정자 포함)",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "계속자 조건: 직전학기 의무교육 이수자",
+      "evidence": {
+        "quote": "직전학기 의무교육 이수자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "선발 후 지원조건: 졸업 후 장학금 수혜 횟수에 해당하는 기간만큼 영농 및 농림축산식품 분야에 취업 또는 창업하여 의무종사",
+      "evidence": {
+        "quote": "졸업 후 장학금 수혜 횟수에 해당하는 기간만큼(수혜학기당 6개월) 영농 및 농림축산식품 분야에 취업 또는창업하여 의무종사",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "조건 (원문 근거 검증 실패, 확인 필요): {\"type\": \"age\", \"max\": 39} (근거 quote에 기준값이 없음: max=39 ← \"시행년도(2024.1.1.) 기준 만 40세 미만\")",
+      "evidence": null
+    }
+  ],
+  "documents": []
+}

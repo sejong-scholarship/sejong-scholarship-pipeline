@@ -1,0 +1,173 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1098"
+  },
+  "notice_type": "application",
+  "name": "서산장학재단 특별장학금",
+  "organization": "서산장학재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "○ 우수장학생 30%○ 특별특기선행효행영재 장학생 70%",
+  "target_term": {
+    "year": 2024,
+    "semester": 1
+  },
+  "documents": [
+    "장학금 신청(추천)서",
+    "주민등록등본",
+    "재학증명서",
+    "지역사회 공헌 활동 및 계획서",
+    "가산점 증빙자료: 봉사활동 확인서(해당자만)",
+    "기타 증빙서류"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2024-01-22",
+      "end": "2024-01-28",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2024-01-28",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "특별장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "○ 대학생 : 150만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1500000
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "특별장학생은 이사(간담)회의 의결 후 차등 지급할 수 있음",
+          "evidence": {
+            "quote": "※ 특별장학생은 이사(간담)회의 의결 후 차등 지급할 수 있음",
+            "source_field": "지원내역 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상",
+        "source_field": "학년구분"
+      }
+    },
+    {
+      "any_of": [
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "basic_livelihood"
+            ],
+            "evidence": {
+              "quote": "국민기초생활보장제도대상자",
+              "source_field": "소득기준 상세내용"
+            }
+          }
+        ],
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "orphan_or_facility",
+              "disabled"
+            ],
+            "evidence": {
+              "quote": "결(조)손가정 및 장애인 등 생활이 어려운 가정",
+              "source_field": "특정자격 상세내용"
+            }
+          }
+        ],
+        [
+          {
+            "type": "special_status",
+            "any_of": [
+              "veteran_family"
+            ],
+            "evidence": {
+              "quote": "국가유공자예우에 관한 법률 제22조의 보훈 가족의 자녀",
+              "source_field": "특정자격 상세내용"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "국가유공자예우에 관한 법률 제22조의 보훈 가족의 자녀",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "type": "residence",
+      "regions": [
+        {
+          "sido": "서산시"
+        },
+        {
+          "sido": "태안군"
+        }
+      ],
+      "basis": "guardian",
+      "evidence": {
+        "quote": "부모님이 서산·태안에 거주하는 자의 학생",
+        "source_field": "지역거주여부 상세내용"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "국가유공자 자녀는 총 평점 2.5 이상(성적기준), 결(조)손가정·장애인 등 생활곤란 가정은 성적요건 없음 — 성적 기준이 대상별로 달라 표현 불가",
+      "evidence": {
+        "quote": "○ 국가유공자 자녀의 경우 총 평점 2.5 이상이 되는 학생",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "지역 출신으로 타지역 대학교에 입학 또는 재학 중인 학생에 한함",
+      "evidence": {
+        "quote": "참고로 지역 출신으로 타지역 대학교에 입학 또는 재학 중인 학생에 한함",
+        "source_field": "지역거주여부 상세내용"
+      }
+    },
+    {
+      "text": "자격제한: 기관확인 필요",
+      "evidence": {
+        "quote": "※ 기관확인필요",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "지역사회 공헌 활동 및 계획서 등 제출 서류 외 선발 기준 상세 확인 필요 (첨부파일·홈페이지 참고)",
+      "evidence": {
+        "quote": "※ 자세한 사항은 첨부파일 또는 홈페이지 참고",
+        "source_field": "제출서류 상세내용"
+      }
+    }
+  ]
+}

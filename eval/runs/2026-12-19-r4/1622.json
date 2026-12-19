@@ -1,0 +1,105 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1622"
+  },
+  "notice_type": "application",
+  "name": "대한건설협회서울특별시회 우수장학생",
+  "organization": "대한건설협회서울특별시회",
+  "category": "external_recommended",
+  "apply_route": "school",
+  "track_selection": "single",
+  "selection_note": "선발인원 1명(학교별 추천인원 상이). 결손가정 및 장애인/건설관련 종사자 가족인 경우 우대",
+  "target_term": {
+    "year": 2025,
+    "semester": 2
+  },
+  "documents": [
+    "장학생 추천서",
+    "자기소개서",
+    "개인정보 수집 및 이용 동의서",
+    "성적증명서",
+    "학자금지원구간 통지서",
+    "해당자 관련서류"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-12-08",
+      "end": "2025-12-11",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2025-12-11",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "우수장학생",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "지원내역 상세내용: ○ 300만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 3000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "min": 1,
+      "max": 5,
+      "evidence": {
+        "quote": "대학2학기대학3학기대학4학기대학5학기대학6학기",
+        "source_field": "학년구분"
+      }
+    },
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "선발 대학의 건설관련학과(토목/건축/조경 등) 재학생",
+        "source_field": "특정자격 상세내용"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "2025년 1학기 학업성적이 상위 60% 이내 (석차 비율 기준)",
+      "evidence": {
+        "quote": "2025년 1학기 학업성적이 60% 이내인 자",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "남은 학기가 2학기 이상",
+      "evidence": {
+        "quote": "남은 학기가 2학기 이상인 자",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "선발 대학의 건설관련학과(토목/건축/조경 등) 재학생 — 세종대 학과로 특정 불가",
+      "evidence": {
+        "quote": "선발 대학의 건설관련학과(토목/건축/조경 등) 재학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "자격제한: 기관 확인 필요",
+      "evidence": {
+        "quote": "※ 기관확인필요",
+        "source_field": "자격제한 상세내용"
+      }
+    }
+  ]
+}
