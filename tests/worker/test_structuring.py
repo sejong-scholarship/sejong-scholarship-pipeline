@@ -17,6 +17,7 @@ from sejong_pipeline.worker.structuring import (
     COUNT_KEYS,
     MSG_BATCH_NO_CANCEL,
     MSG_COST_CHANGED,
+    MSG_MOCK_CHANGED,
     MSG_NO_KEY,
     StructuringWorker,
 )
@@ -180,6 +181,83 @@ def test_run_without_key_and_not_mock_fails_without_client(conn, tmp_path):
     make_worker(conn, tmp_path, env={}).step()
     row = get_structuring_run(conn, run_id)
     assert row["status"] == "failed" and row["error"] == MSG_NO_KEY
+
+
+def test_mock_estimate_is_not_run_with_real_api(conn, tmp_path):
+    """LLM_MOCK으로 계산·승인한 실행을 워커가 실제 키로 다시 떠서 가져가면 API를 부르지 않고 실패."""
+    ids = [add_notice(conn, i) for i in (1, 2)]
+    run_id = add_structuring_run(conn, options={"limit": 5})
+    estimate_and_approve(conn, make_worker(conn, tmp_path), run_id)
+    assert get_structuring_run(conn, run_id)["estimate"]["mock"] is True
+    factory_calls = []
+
+    def factory(env, state_dir):
+        factory_calls.append(1)
+        return MockClient()
+
+    real = make_worker(conn, tmp_path, env={"ANTHROPIC_API_KEY": "sk-ant-fake-key-123456"},
+                       client_factory=factory)
+    assert real.step() is True
+    row = get_structuring_run(conn, run_id)
+    assert row["status"] == "failed" and row["error"] == MSG_MOCK_CHANGED
+    assert factory_calls == []
+    assert {r[0] for r in conn.execute("SELECT status::text FROM notices WHERE id = ANY(%s::uuid[])",
+                                       (ids,)).fetchall()} == {"collected"}
+
+
+def test_real_estimate_is_not_run_in_mock(conn, tmp_path):
+    add_notice(conn, 1)
+    run_id = add_structuring_run(conn, status="queued", options={"limit": 5},
+                                 estimate={"worstCostUsd": 1.0, "mock": False, "allowed": True})
+    make_worker(conn, tmp_path).step()
+    row = get_structuring_run(conn, run_id)
+    assert row["status"] == "failed" and row["error"] == MSG_MOCK_CHANGED
+
+
+# ---------- BE 취소와 워커 claim이 겹칠 때 (BE는 조건부 UPDATE로 queued → cancelled) ----------
+
+BE_CANCEL = ("UPDATE structuring_runs SET status = 'cancelled', finished_at = now() "
+             "WHERE id = %s AND status IN ('estimating', 'awaiting_approval', 'queued')")
+
+
+def test_cancel_holding_row_lock_is_skipped_by_claim(conn, connect, tmp_path):
+    """BE 취소 트랜잭션이 행을 잡고 있는 순간 워커 claim은 건너뛰고, 커밋 뒤에도 가져가지 않는다."""
+    run_id = add_structuring_run(conn, status="queued", estimate={"worstCostUsd": 1.0})
+    be = connect(autocommit=False)
+    try:
+        assert be.execute(BE_CANCEL, (run_id,)).rowcount == 1  # 아직 커밋 전 (행 잠금)
+        assert sdb.claim_queued(conn, "pc-1") is None
+        be.commit()
+    finally:
+        be.close()
+    assert sdb.claim_queued(conn, "pc-1") is None
+    row = get_structuring_run(conn, run_id)
+    assert row["status"] == "cancelled" and row["started_at"] is None
+
+
+def test_cancel_after_claim_does_not_cancel_running_row(conn, connect):
+    """워커가 먼저 가져가면 BE의 queued 취소는 0행 — BE는 running으로 다시 읽어 cancel_requested를 건다."""
+    run_id = add_structuring_run(conn, status="queued", estimate={"worstCostUsd": 1.0})
+    worker = connect(autocommit=False)
+    try:
+        assert sdb.claim_queued(worker, "pc-1") is not None  # 커밋 전: 행 잠금 유지
+        done = []
+        be = connect()
+
+        def cancel():
+            done.append(be.execute(BE_CANCEL, (run_id,)).rowcount)
+
+        t = threading.Thread(target=cancel)
+        t.start()
+        time.sleep(0.3)
+        assert done == []  # 워커 트랜잭션이 끝날 때까지 기다린다
+        worker.commit()
+        t.join(5)
+        be.close()
+    finally:
+        worker.close()
+    assert done == [0]
+    assert get_structuring_run(conn, run_id)["status"] == "running"
 
 
 class FakeApiClient:

@@ -57,6 +57,7 @@ MSG_NO_TARGETS = "구조화할 공고가 없음"
 MSG_BATCH_NO_CANCEL = "배치 제출 뒤라 취소할 수 없어 결과를 기다린다"
 MSG_STOPPED = "워커 종료로 취소 (Ctrl+C)"
 MSG_ABORTED = "API 오류가 연속으로 발생해 중단"
+MSG_MOCK_CHANGED = "워커의 LLM_MOCK 설정이 비용 계산 때와 달라짐 — 다시 요청하세요"
 
 COUNT_KEYS = ("published", "hidden", "failed", "skipped_admin", "skipped_changed", "missing",
               "structured")
@@ -319,6 +320,9 @@ class StructuringWorker:
         except ValueError as e:
             return fail(f"옵션 오류: {e}")
         mock = is_mock(self.env)
+        # mock으로 계산·승인한 실행을 실제 API로 돌리지 않는다 (관리자는 "API 호출 안 함"을 보고 승인했다)
+        if bool((run.estimate or {}).get("mock")) != mock:
+            return fail(MSG_MOCK_CHANGED)
         if not mock and not self.env.get(KEY_ENV):
             return fail(MSG_NO_KEY)
         computed = compute_estimate(self.conn, opts, self.env)
