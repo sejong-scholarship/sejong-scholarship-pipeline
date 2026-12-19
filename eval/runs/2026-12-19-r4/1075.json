@@ -1,0 +1,96 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1075"
+  },
+  "notice_type": "application",
+  "name": "용인시장학재단(학생지원) 진학장학금",
+  "organization": "용인시장학재단(학생지원)",
+  "category": "external_recommended",
+  "apply_route": "both",
+  "track_selection": "single",
+  "selection_note": "수능 35명, 내신 12명 선발",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "장학금 지원신청서",
+    "장학금 지원대상자 추천서",
+    "개인정보 수집·이용·제공 및 조회동의서",
+    "신청인 서약서 1부",
+    "주소이력을 포함한 주민등록 등본 또는 초본",
+    "2026년 대학수학능력 성적표 (한국교육과정평가원 발급) 또는 2025년도 고등학교 내신성적표",
+    "장학금 비수혜(수혜) 확인서",
+    "재학증명서(대학교)"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-03-18",
+      "end": "2026-04-10",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-04-10",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "진학장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "250만원(등록금 범위 내)",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 2500000
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "장학금 이중지원 제한에 따라 타 장학금과 합산한 장학금액이 등록금 범위를 초과하는 경우 장학금 지급 중지 또는 장학금액 변경"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "max": 0,
+      "evidence": {
+        "quote": "학년구분: 대학신입생",
+        "source_field": "학년구분"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "수능 성적 기준: 한국사·국어·수학·영어·탐구(2)영역 등급 합 12 이내 (수능 입학생)",
+      "evidence": {
+        "quote": "해당연도 대입수학능력시험성적 한국사국어수학영어탐구(2)영역 등급 합 12 이내",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "내신 성적 기준: 해당연도 내신성적 상위 10% 이내 (내신 입학생)",
+      "evidence": {
+        "quote": "해당연도 내신성적 상위 10% 이내",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "공고일 현재 계속하여 2년 이상 용인시에 주민등록을 두고 거주한 시민 및 직계비속 (시도 정보가 원문에 없어 표현 불가)",
+      "evidence": {
+        "quote": "공고일 현재 계속하여 2년 이상 용인시에 주민등록을 두고 거주한 시민 및 직계비속",
+        "source_field": "지역거주여부 상세내용"
+      }
+    }
+  ]
+}

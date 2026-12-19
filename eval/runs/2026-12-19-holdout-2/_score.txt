@@ -1,0 +1,69 @@
+라벨 25건 · 예측 매칭 24건 · 예측 없음 1건 · 라벨 없는 예측 0건
+
+필드별 정확도 (공고 단위)
+  학년:  76.0%  (19/25)
+  학과:  96.0%  (24/25)
+  성적:  88.0%  (22/25)
+  소득분위:  96.0%  (24/25)
+  신청기간:  84.0%  (21/25)
+  평균:  88.0%  (목표 85%, 추가 목표 90%)
+
+근거 quote 검증 실패율: 3.2% (9/279) — 실행 기록(_run.json): 후처리가 unparsed로 옮기기 전 기준
+unparsed 있는 공고 비율: 95.8% (23/24)
+unparsed 항목 비율: 59.3% (86/145, 조건+unparsed 대비)
+예측 없는 라벨: sejong_board/810622
+
+[학년] 틀린 사례 6건
+  - sejong_board/810608
+      정답: [{"max": 0.0, "type": "completed_semesters"}]
+      예측: []
+  - sejong_board/810622
+      정답: []
+      예측: "(예측 없음)"
+  - sejong_board/810667
+      정답: [{"type": "grade_level", "values": [1.0, 3.0]}]
+      예측: [["any_of", [[{"type": "grade_level", "values": [1.0]}], [{"type": "grade_level", "values": [3.0]}]]]]
+  - sejong_board/810777
+      정답: [{"min": 1.0, "type": "completed_semesters"}]
+      예측: []
+  - sejong_board/810789
+      정답: []
+      예측: [{"min": 0.0, "type": "completed_semesters"}]
+  - sejong_board/810860
+      정답: [{"max": 4.0, "min": 4.0, "type": "completed_semesters"}]
+      예측: [{"type": "grade_level", "values": [3.0]}]
+
+[학과] 틀린 사례 1건
+  - sejong_board/810622
+      정답: []
+      예측: "(예측 없음)"
+
+[성적] 틀린 사례 3건
+  - sejong_board/810622
+      정답: []
+      예측: "(예측 없음)"
+  - sejong_board/810729
+      정답: [{"min": 70.0, "term": "prev", "type": "percentile_score"}]
+      예측: []
+  - sejong_board/810860
+      정답: [{"min": 3.0, "scale": 4.5, "term": "cumulative", "type": "gpa"}]
+      예측: [["any_of", [[{"min": 3.0, "scale": 4.5, "term": "cumulative", "type": "gpa"}], [{"min": 80.0, "term": "cumulative", "type": "percentile_score"}]]]]
+
+[소득분위] 틀린 사례 1건
+  - sejong_board/810622
+      정답: [["any_of", [[{"basis": "kosaf_bracket", "max": 4.0, "type": "income"}]]]]
+      예측: "(예측 없음)"
+
+[신청기간] 틀린 사례 4건
+  - sejong_board/810608
+      정답: ["2019-03-18", "2019-03-04"]
+      예측: [null, null]
+  - sejong_board/810622
+      정답: ["2019-05-03", "2019-04-24"]
+      예측: "(예측 없음)"
+  - sejong_board/810683
+      정답: ["2020-07-16", "2020-07-01"]
+      예측: [null, "2020-08-18"]
+  - sejong_board/858781
+      정답: ["2025-11-17", null]
+      예측: ["2025-11-19", null]

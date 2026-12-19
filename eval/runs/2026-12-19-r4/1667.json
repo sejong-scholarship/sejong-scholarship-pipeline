@@ -1,0 +1,118 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1667"
+  },
+  "notice_type": "application",
+  "name": "재단법인 우석장학문화재단(상주) 장학생",
+  "organization": "재단법인 우석장학문화재단(상주)",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "selection_note": "○ 자기소개서/학업성적/소득분위 등 종합 평가",
+  "target_term": {
+    "year": 2026,
+    "semester": 1
+  },
+  "documents": [
+    "장학생 지원서",
+    "재학증명서",
+    "성적증명서(신입생의 경우 고교성적증명서 또는 수능성적표)",
+    "자기소개서",
+    "개인정보활용동의서",
+    "등록금납입영수증",
+    "기타 추가 서류"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-03-23",
+      "end": "2026-04-10",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-04-10",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "living",
+      "evidence": {
+        "quote": "○ 1인당 장학금 350만원(생활비 장학금 지원)",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 3500000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year"
+      ],
+      "evidence": {
+        "quote": "4년제(5~6년제포함)",
+        "source_field": "대학구분"
+      }
+    },
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "within_regular_semesters": false,
+      "evidence": {
+        "quote": "현재 대구/경북에 소재한 대학에 재학중이어야 함",
+        "source_field": "지역거주여부 상세내용"
+      }
+    },
+    {
+      "type": "enrollment",
+      "statuses": [
+        "on_leave"
+      ],
+      "evidence": {
+        "quote": "휴학생 및 휴학 예정자 신청 불가",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "type": "completed_semesters",
+      "min": 0,
+      "max": 7,
+      "evidence": {
+        "quote": "대학2학기대학3학기대학4학기대학5학기대학6학기대학7학기대학8학기이상대학신입생",
+        "source_field": "학년구분"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "다자녀 가정 전형 조건(자녀 수 기준)",
+      "evidence": null
+    },
+    {
+      "text": "대학생 2명 이상인 가정 전형 조건(형제자매 대학생 수 기준)",
+      "evidence": {
+        "quote": "대학생 2명 이상인 가정"
+      }
+    },
+    {
+      "text": "신청자 본인은 경상북도에 소재한 고등학교를 졸업(대구 소재 졸업자는 불가) 조건",
+      "evidence": {
+        "quote": "신청자 본인은 경상북도에 소재한 고등학교를 졸업(대구 소재 졸업자는 불가)"
+      }
+    },
+    {
+      "text": "조건 (원문 근거 검증 실패, 확인 필요): {\"any_of\": [[{\"type\": \"income\", \"basis\": \"kosaf_bracket\", \"max\": 8, \"evidence\": {\"quote\": \"당해 소득분위 1~8분위에 해당하며\"}}, {\"type\": \"gpa\", \"min\": 3.0, \"term\": \"prev\", \"scale\": 4.5, \"evidence\": {\"quote\": \"직전학기 평점 3.0 이상인 자\"}}], [{\"type\": \"special_status\", \"any_of\": [\"disabled\"], \"evidence\": {\"quote\": \"장애인 가정\"}}], [{\"type\": \"special_status\", \"any_of\": [\"basic_livelihood\"], \"evidence\": {\"quote\": \"기초 수급자 가정\"}}]]}",
+      "evidence": null
+    }
+  ]
+}

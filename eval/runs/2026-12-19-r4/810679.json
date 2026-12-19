@@ -1,0 +1,129 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810679",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810679"
+  },
+  "notice_type": "application",
+  "name": "최종학기 재학생 대상 어학우수장학금 추가신청안내",
+  "organization": "학생지원처",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "target_term": {
+    "year": 2020,
+    "semester": 1
+  },
+  "documents": [
+    "어학시험성적표",
+    "신분증사본",
+    "통장사본"
+  ],
+  "schedule": [
+    {
+      "step": "추가신청 서류 이메일 제출",
+      "end": "2020-06-05",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2020.06.05.(금)까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "어학우수장학금",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "대상장학 : 어학우수장학금",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "unknown"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled",
+        "graduating"
+      ],
+      "evidence": {
+        "quote": "최종학기 재학생 대상 어학우수장학금 추가신청안내",
+        "source_field": "body"
+      }
+    },
+    {
+      "any_of": [
+        [
+          {
+            "type": "department",
+            "include": [
+              "architecture"
+            ],
+            "evidence": {
+              "quote": "건축학 10학기",
+              "source_field": "body"
+            }
+          },
+          {
+            "type": "completed_semesters",
+            "min": 9,
+            "max": 9,
+            "evidence": {
+              "quote": "건축학 10학기",
+              "source_field": "body"
+            }
+          }
+        ],
+        [
+          {
+            "type": "completed_semesters",
+            "min": 7,
+            "max": 7,
+            "evidence": {
+              "quote": "이외학과 8학기 재학생",
+              "source_field": "body"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "2020-1학기 현재 최종학기 재학생 (건축학 10학기, 이외학과 8학기 재학생)",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "TOEIC 점수 기준: 비전공자 900점 이상, 전공자 950점 이상 (2020.04.26 시험, 2020.05.07 성적발표)",
+      "evidence": {
+        "quote": "비전공자 - 900 점 이상",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "HSK 6급 취득",
+      "evidence": null
+    },
+    {
+      "text": "JPT 점수 기준: 비전공자 715점 이상, 전공자 900점 이상 (2020.05.24 시험, 2020.06.01 성적발표)",
+      "evidence": {
+        "quote": "비전공자 - 715 점 이상",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "코로나19로 취소된 시험 중 재개된 첫 시험 응시자에 한함 (응시 시기 조건)",
+      "evidence": {
+        "quote": "재개된 첫 시험에 한함",
+        "source_field": "body"
+      }
+    }
+  ]
+}

@@ -1,0 +1,566 @@
+{
+ "labels": 25,
+ "scored": 24,
+ "fields": {
+  "학년": {
+   "correct": 19,
+   "total": 25,
+   "accuracy": 0.76
+  },
+  "학과": {
+   "correct": 24,
+   "total": 25,
+   "accuracy": 0.96
+  },
+  "성적": {
+   "correct": 22,
+   "total": 25,
+   "accuracy": 0.88
+  },
+  "소득분위": {
+   "correct": 24,
+   "total": 25,
+   "accuracy": 0.96
+  },
+  "신청기간": {
+   "correct": 21,
+   "total": 25,
+   "accuracy": 0.84
+  }
+ },
+ "mean": 0.8800000000000001,
+ "quotes": {
+  "total": 279,
+  "failed": 9
+ },
+ "unparsed": {
+  "notices": 23,
+  "items": 86,
+  "structured_items": 145
+ },
+ "missing_pred": [
+  "sejong_board/810622"
+ ],
+ "incomplete_labels": [],
+ "excluded_labels": [],
+ "run": {
+  "model": "claude-haiku-5-5",
+  "mock": false,
+  "counts": {
+   "saved": 24,
+   "failed:invalid_output": 1
+  },
+  "usage": {
+   "input": 41941,
+   "output": 70841,
+   "cache_read": 320275,
+   "cache_write": 0
+  },
+  "cost_usd": 0.042817
+ },
+ "notices": [
+  {
+   "source_type": "sejong_board",
+   "source_id": "810608",
+   "fields": {
+    "학년": false,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": false
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810622",
+   "fields": {
+    "학년": false,
+    "학과": false,
+    "성적": false,
+    "소득분위": false,
+    "신청기간": false
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810631",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810667",
+   "fields": {
+    "학년": false,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810683",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": false
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810704",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810729",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": false,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810731",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810737",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810777",
+   "fields": {
+    "학년": false,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810789",
+   "fields": {
+    "학년": false,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810802",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810817",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810826",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810841",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810860",
+   "fields": {
+    "학년": false,
+    "학과": true,
+    "성적": false,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810863",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810886",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810888",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810914",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "810924",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "855191",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "858781",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": false
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "863797",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  },
+  {
+   "source_type": "sejong_board",
+   "source_id": "866189",
+   "fields": {
+    "학년": true,
+    "학과": true,
+    "성적": true,
+    "소득분위": true,
+    "신청기간": true
+   }
+  }
+ ],
+ "wrong": {
+  "학년": [
+   {
+    "source_type": "sejong_board",
+    "source_id": "810608",
+    "label": [
+     {
+      "max": 0.0,
+      "type": "completed_semesters"
+     }
+    ],
+    "pred": []
+   },
+   {
+    "source_type": "sejong_board",
+    "source_id": "810622",
+    "label": [],
+    "pred": "(예측 없음)"
+   },
+   {
+    "source_type": "sejong_board",
+    "source_id": "810667",
+    "label": [
+     {
+      "type": "grade_level",
+      "values": [
+       1.0,
+       3.0
+      ]
+     }
+    ],
+    "pred": [
+     [
+      "any_of",
+      [
+       [
+        {
+         "type": "grade_level",
+         "values": [
+          1.0
+         ]
+        }
+       ],
+       [
+        {
+         "type": "grade_level",
+         "values": [
+          3.0
+         ]
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   {
+    "source_type": "sejong_board",
+    "source_id": "810777",
+    "label": [
+     {
+      "min": 1.0,
+      "type": "completed_semesters"
+     }
+    ],
+    "pred": []
+   },
+   {
+    "source_type": "sejong_board",
+    "source_id": "810789",
+    "label": [],
+    "pred": [
+     {
+      "min": 0.0,
+      "type": "completed_semesters"
+     }
+    ]
+   },
+   {
+    "source_type": "sejong_board",
+    "source_id": "810860",
+    "label": [
+     {
+      "max": 4.0,
+      "min": 4.0,
+      "type": "completed_semesters"
+     }
+    ],
+    "pred": [
+     {
+      "type": "grade_level",
+      "values": [
+       3.0
+      ]
+     }
+    ]
+   }
+  ],
+  "학과": [
+   {
+    "source_type": "sejong_board",
+    "source_id": "810622",
+    "label": [],
+    "pred": "(예측 없음)"
+   }
+  ],
+  "성적": [
+   {
+    "source_type": "sejong_board",
+    "source_id": "810622",
+    "label": [],
+    "pred": "(예측 없음)"
+   },
+   {
+    "source_type": "sejong_board",
+    "source_id": "810729",
+    "label": [
+     {
+      "min": 70.0,
+      "term": "prev",
+      "type": "percentile_score"
+     }
+    ],
+    "pred": []
+   },
+   {
+    "source_type": "sejong_board",
+    "source_id": "810860",
+    "label": [
+     {
+      "min": 3.0,
+      "scale": 4.5,
+      "term": "cumulative",
+      "type": "gpa"
+     }
+    ],
+    "pred": [
+     [
+      "any_of",
+      [
+       [
+        {
+         "min": 3.0,
+         "scale": 4.5,
+         "term": "cumulative",
+         "type": "gpa"
+        }
+       ],
+       [
+        {
+         "min": 80.0,
+         "term": "cumulative",
+         "type": "percentile_score"
+        }
+       ]
+      ]
+     ]
+    ]
+   }
+  ],
+  "소득분위": [
+   {
+    "source_type": "sejong_board",
+    "source_id": "810622",
+    "label": [
+     [
+      "any_of",
+      [
+       [
+        {
+         "basis": "kosaf_bracket",
+         "max": 4.0,
+         "type": "income"
+        }
+       ]
+      ]
+     ]
+    ],
+    "pred": "(예측 없음)"
+   }
+  ],
+  "신청기간": [
+   {
+    "source_type": "sejong_board",
+    "source_id": "810608",
+    "label": [
+     "2019-03-18",
+     "2019-03-04"
+    ],
+    "pred": [
+     null,
+     null
+    ]
+   },
+   {
+    "source_type": "sejong_board",
+    "source_id": "810622",
+    "label": [
+     "2019-05-03",
+     "2019-04-24"
+    ],
+    "pred": "(예측 없음)"
+   },
+   {
+    "source_type": "sejong_board",
+    "source_id": "810683",
+    "label": [
+     "2020-07-16",
+     "2020-07-01"
+    ],
+    "pred": [
+     null,
+     "2020-08-18"
+    ]
+   },
+   {
+    "source_type": "sejong_board",
+    "source_id": "858781",
+    "label": [
+     "2025-11-17",
+     null
+    ],
+    "pred": [
+     "2025-11-19",
+     null
+    ]
+   }
+  ]
+ }
+}

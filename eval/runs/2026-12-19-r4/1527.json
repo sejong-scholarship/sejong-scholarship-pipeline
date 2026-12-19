@@ -1,0 +1,137 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1527"
+  },
+  "notice_type": "application",
+  "name": "가천문화재단 가천효행상",
+  "organization": "가천문화재단",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "one_of",
+  "selection_note": "본 재단이 별도 구성한 심사위원회의 서류심사 및 현지실사 등 심의를 통해 선정",
+  "target_term": {
+    "year": 2026,
+    "semester": 2
+  },
+  "documents": [
+    "추천서",
+    "이력서/효행실적서/칼라 증명사진 2매",
+    "가족관계증명서/주민등록표등본",
+    "생활기록부/성적증명서",
+    "기타 증빙 자료 및 추가 참고자료(수상 상장 사본/각종 증명서 사본 등)"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2026-08-27",
+      "end": "2026-09-17",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2026-09-17",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "대상",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "○ 대상 : 1000만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 10000000
+      },
+      "duplicate_rules": []
+    },
+    {
+      "name": "본상",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "○ 본상 : 500만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 5000000
+      },
+      "duplicate_rules": []
+    },
+    {
+      "name": "특별상",
+      "nature": "unknown",
+      "evidence": {
+        "quote": "○ 특별상 : 300만원",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 3000000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "age",
+      "min": 11,
+      "max": 24,
+      "evidence": {
+        "quote": "만 11~24세의 각급 학교(유사학교 포함) 재학 중인 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "만 11~24세의 각급 학교(유사학교 포함) 재학 중인 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "부모님과 웃어른을 공경하며 평소 효와 예를 실천해온 학생",
+      "evidence": {
+        "quote": "부모님과 웃어른을 공경하며 평소 효와 예를 실천해온 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "일상에서 가정의 행복을 위해 노력하는 학생",
+      "evidence": {
+        "quote": "일상에서 가정의 행복을 위해 노력하는 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "품행이 단정하고 솔선수범하여 다른 학생들의 모범이 되는 학생",
+      "evidence": {
+        "quote": "품행이 단정하고 솔선수범하여 다른 학생들의 모범이 되는 학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "text": "자격제한: 기관 확인 필요",
+      "evidence": {
+        "quote": "기관확인필요",
+        "source_field": "자격제한 상세내용"
+      }
+    },
+    {
+      "text": "추천서 필요",
+      "evidence": {
+        "quote": "○ 추천서 필요",
+        "source_field": "추천필요여부 상세내용"
+      }
+    }
+  ]
+}

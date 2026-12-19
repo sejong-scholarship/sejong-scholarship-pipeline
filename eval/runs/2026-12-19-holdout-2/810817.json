@@ -1,0 +1,80 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810817",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810817"
+  },
+  "notice_type": "application",
+  "name": "2023 신편입생 국가장학금Ⅱ(신편입지원) 신청안내",
+  "organization": "세종대학교",
+  "category": "internal",
+  "apply_route": "institution",
+  "track_selection": "single",
+  "target_term": {
+    "year": 2023,
+    "semester": 1
+  },
+  "documents": [],
+  "schedule": [
+    {
+      "step": "온라인 신청",
+      "end": "2023-03-15T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "~ 2023. 3. 15(수)일 18시까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "국가장학금Ⅱ(신편입지원)",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "198,000원 (등록금범위내 중복수혜)",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "등록금범위내 중복수혜"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "세종대학교 최종입학예정자"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "보훈처 교육지원대상자가 아니어야 함",
+      "evidence": {
+        "quote": "단, 보훈처 교육지원대상자는 제외",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "신입생 및 편입생(재입학생 포함) 대상 — 세종대학교 최종입학예정자 조건은 재학 상태로 정확히 표현할 수 없어 학적 조건을 확정하지 않음",
+      "evidence": {
+        "quote": "세종대학교 최종입학예정자로 소득기준, 성적기준 없음",
+        "source_field": "body"
+      }
+    }
+  ]
+}

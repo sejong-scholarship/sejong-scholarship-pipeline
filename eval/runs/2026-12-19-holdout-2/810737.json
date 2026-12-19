@@ -1,0 +1,110 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810737",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810737"
+  },
+  "notice_type": "application",
+  "name": "2021 푸른등대 삼성SOS장학금 신규장학생 선발안내",
+  "organization": "학생지원과",
+  "category": "external_recommended",
+  "apply_route": "both",
+  "track_selection": "single",
+  "selection_note": "선발인원보다 지원자수가 많을 경우 사회적배려계층 생활비지원은 소득분위, 직전학기 성적, 자기소개서 심사",
+  "target_term": {
+    "year": 2021,
+    "semester": 1
+  },
+  "documents": [
+    "사회적 배려계층 유형별 증빙서류 (택 1)",
+    "자기소개서 (A4 2페이지 이내)",
+    "성적증명서 1부 (제출일 기준 1개월 이내 발급)"
+  ],
+  "schedule": [
+    {
+      "step": "학생신청(증빙서류 제출)",
+      "end": "2021-05-28T15:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2021. 5. 28(금) 오후 3시까지",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "학생 한국장학재단 온라인 신청",
+      "end": "2021-06-03",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2021. 6. 3(목)일까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "living",
+      "evidence": {
+        "quote": "학기 당 150 만원 ( 생활비 무상보조 )",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1500000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "사회적 배려가 필요한 자로 정규 잔여학기가 2개 학기 이상 남아있는 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 3,
+      "evidence": {
+        "quote": "소득분위 0~3 구간 인 자",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "정규 잔여학기가 2개 학기 이상 남아있어야 함",
+      "evidence": {
+        "quote": "정규 잔여학기가 2개 학기 이상 남아있는 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "사회적 배려가 필요한 자 (장애인가정, 새터민, 가정외보호시설 출신, 학생가장·조손가정, 기초생활수급자·차상위계층, 한부모가족, 다문화가정, 주거비지원필요자 중 해당 유형)",
+      "evidence": {
+        "quote": "사회적 배려가 필요한 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "졸업학기인 학생은 추천 불가",
+      "evidence": {
+        "quote": "졸업학기인 학생 추천 불가",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "푸른등대 기부장학금 수혜자는 제외",
+      "evidence": {
+        "quote": "푸른등대 기부장학금 수혜자",
+        "source_field": "body"
+      }
+    }
+  ]
+}

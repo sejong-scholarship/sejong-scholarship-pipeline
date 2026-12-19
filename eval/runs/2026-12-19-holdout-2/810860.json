@@ -1,0 +1,144 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810860",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810860"
+  },
+  "notice_type": "application",
+  "name": "2024학년도 오뚜기함태호재단 장학생 신청안내",
+  "organization": "학생지원과",
+  "category": "internal",
+  "apply_route": "school",
+  "track_selection": "single",
+  "target_term": {
+    "year": 2024,
+    "semester": 2
+  },
+  "documents": [
+    "장학생지원서",
+    "서약서",
+    "학과장 추천서",
+    "성적증명서",
+    "개인정보 수집/이용/제공 및 조회 동의서"
+  ],
+  "schedule": [
+    {
+      "step": "서류 제출",
+      "end": "2024-01-23T15:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2024년 1월 23(화) 오후3시까지 학생지원과(집현관104호) 제출 기한엄수",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "tuition",
+      "evidence": {
+        "quote": "장학금액 : 등록금(수업료)전액",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        3
+      ],
+      "basis": "next_term",
+      "evidence": {
+        "quote": "2024학년도 3학년 1학기 진급예정인 식품생명공학과 재학생"
+      }
+    },
+    {
+      "type": "department",
+      "include": [
+        "food_science_biotechnology"
+      ],
+      "evidence": {
+        "quote": "식품생명공학과 재학생"
+      }
+    },
+    {
+      "any_of": [
+        [
+          {
+            "type": "percentile_score",
+            "min": 80,
+            "term": "cumulative",
+            "evidence": {
+              "quote": "백점 환산 평균 80점"
+            }
+          }
+        ],
+        [
+          {
+            "type": "gpa",
+            "min": 3.0,
+            "term": "cumulative",
+            "scale": 4.5,
+            "evidence": {
+              "quote": "1, 2학년 전학기 누적평균 성적인 백점 환산 평균 80점 또는 3.0 이상이고"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "1, 2학년 전학기 누적평균 성적인 백점 환산 평균 80점 또는 3.0 이상이고"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "품행이 단정하고 타의 모범이 된다고 인정되는 자",
+      "evidence": {
+        "quote": "품행이 단정하고 타의 모범이 된다고 인정되는 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "타 기관의 장학금 혜택을 받지 않는 자",
+      "evidence": {
+        "quote": "타 기관의 장학금 혜택을 받지 않는 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "장학금 수혜기간 중 휴학 및 학업 중단을 하지 않는 자",
+      "evidence": {
+        "quote": "장학금 수혜기간 중 휴학(군휴학 포함) 및 기타 사유로 학업을 중단하는 자는 제외하며",
+        "source_field": "body"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "F학점으로 평가된 과목이 없는 자",
+      "evidence": {
+        "quote": "F학점으로 평가된 과목이 없는 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "병역을 필한 자",
+      "evidence": {
+        "quote": "병역을 필한 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "미래에 식품전공 분야에서 진취적으로 활약할 자",
+      "evidence": {
+        "quote": "미래에 식품전공 분야에서 진취적으로 활약할 자",
+        "source_field": "body"
+      }
+    }
+  ]
+}

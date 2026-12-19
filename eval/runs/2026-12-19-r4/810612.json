@@ -1,0 +1,165 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810612",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810612"
+  },
+  "notice_type": "application",
+  "name": "2019 국가이공계 재학중우수자(2년지원) 장학생 선발",
+  "organization": "학생지원과",
+  "category": "external_recommended",
+  "apply_route": "both",
+  "track_selection": "single",
+  "selection_note": "동점자 발생 시 전체 성적 > 직전학기 성적 > 전체 전공 이수학점 > 직전학기 이수학점 순으로 선발",
+  "target_term": {
+    "year": 2019,
+    "semester": 1
+  },
+  "documents": [
+    "성적증명서",
+    "한국장학재단 온라인 신청서(학생신청 매뉴얼 참조)"
+  ],
+  "schedule": [
+    {
+      "step": "학생지원과에 성적증명서 제출(집현관 104호)",
+      "end": "2019-04-12T17:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2019. 4. 12일(금) 오후 5시까지",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "학생지원과 추천대상자 확정 후 개별 연락",
+      "start": "2019-04-15",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2019. 4. 15(월)일 개별 통보예정",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "추천확정자 한국장학재단 온라인 신청",
+      "end": "2019-04-17T18:00:00+09:00",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2019. 4. 17(수) 18:00까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "이공계 재학중우수자 장학금(4개 학기 등록금 전액)",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "매 학기 계속지원기준 충족 시 19-1학기부터 4개 학기 등록금 전액 지원",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "tuition_full"
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "타 장학금 수혜자는 해당 장학금을 모두 반환 후 수혜 가능",
+          "evidence": {
+            "quote": "타 장학금 수혜자는 해당 장학금을 모두 반환 후, 수혜가능",
+            "source_field": "body"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "grade_level",
+      "values": [
+        3
+      ],
+      "basis": "current",
+      "evidence": {
+        "quote": "자연과학 및 공학계열 3학년 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "department",
+      "fields": [
+        "natural",
+        "engineering"
+      ],
+      "evidence": {
+        "quote": "자연과학 및 공학계열 학과(부) 3학년 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "any_of": [
+        [
+          {
+            "type": "percentile_score",
+            "min": 87,
+            "term": "cumulative",
+            "evidence": {
+              "quote": "총평균 성적이 백분위 87점 이상",
+              "source_field": "body"
+            }
+          }
+        ],
+        [
+          {
+            "type": "gpa",
+            "min": 3.5,
+            "term": "cumulative",
+            "scale": 4.5,
+            "evidence": {
+              "quote": "3.5점 이상이며",
+              "source_field": "body"
+            }
+          }
+        ]
+      ],
+      "evidence": {
+        "quote": "총평균 성적이 백분위 87점 이상 또는 3.5점 이상이며",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "대한민국 국적 소지자",
+      "evidence": {
+        "quote": "대한민국 국적을 소지한 자연과학 및 공학계열 3학년 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "국가우수장학생(이공계)으로 선발된 이력이 없어야 함(재학중우수자 한 학기 유형 수혜자 및 자퇴·타대학 이동 후 선발 이력자 예외 포함)",
+      "evidence": {
+        "quote": "국가우수장학생(이공계)으로 선발된 이력이 없는 자연과학 및 공학계열 학과(부) 3학년 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "총 이수학점이 졸업이수학점 기준의 40% 이상",
+      "evidence": {
+        "quote": "총 이수학점이 졸업이수학점 기준의 40% 이상 충족한 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "5년제 학과는 5~6개 학기 이수 학생 대상",
+      "evidence": {
+        "quote": "5년제 학과의 경우 5~6개 학기를 이수한 학생 대상으로 선발(5회까지 수혜 가능)",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "일정 (원문 근거 검증 실패, 확인 필요): {\"step\": \"최종합격자 발표 및 장학금 지급\", \"start\": \"2019-05-01\", \"end\": \"2019-06-30\", \"is_deadline\": false} (근거 quote에 기준값이 없음: start=2019-05-01, end=2019-06-30 ← \"최종합격자 발표 및 장학금 지급: 2019. 5월 ~ 6월\")",
+      "evidence": null
+    }
+  ]
+}

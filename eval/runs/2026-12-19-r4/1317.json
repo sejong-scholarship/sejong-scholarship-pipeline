@@ -1,0 +1,125 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "kosaf_csv",
+    "source_id": "1317"
+  },
+  "notice_type": "application",
+  "name": "노엽문화재단 장학생",
+  "organization": "노엽문화재단",
+  "category": "external_recommended",
+  "apply_route": "both",
+  "track_selection": "single",
+  "selection_note": "1차 학교 추천, 2차 재단 선발",
+  "target_term": {
+    "year": 2025,
+    "semester": 2
+  },
+  "documents": [
+    "장학금 지급 신청서(재단양식)",
+    "추천서(재단양식)",
+    "전 학년 성적증명서",
+    "한국장학재단 학자금 지원구간 통지서"
+  ],
+  "schedule": [
+    {
+      "step": "모집",
+      "start": "2025-09-03",
+      "end": "2025-09-10",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "모집종료일: 2025-09-10",
+        "source_field": "모집종료일"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "장학생",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "학기당 130만원(등록금 범위 내 지급)",
+        "source_field": "지원내역 상세내용"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1300000
+      },
+      "duplicate_rules": [
+        {
+          "type": "other",
+          "text": "학기 중 타 장학금 수령 등 결격사유 발생 시 지급 중단",
+          "evidence": {
+            "quote": "학기 중 결격사유(타 장학금 수령/성적미달/휴학/제적/졸업 등) 발생 시 지급 중단",
+            "source_field": "자격제한 상세내용"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "university",
+      "types": [
+        "four_year"
+      ],
+      "evidence": {
+        "quote": "4년제(5~6년제포함)",
+        "source_field": "대학구분"
+      }
+    },
+    {
+      "type": "completed_semesters",
+      "min": 1,
+      "evidence": {
+        "quote": "2025년도 2학기 현재 2학기 이상 재학생",
+        "source_field": "특정자격 상세내용"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.0,
+      "term": "cumulative",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "입학 후 전 학년 성적 평균점수가 3.0(B학점)이상",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "type": "gpa",
+      "min": 3.0,
+      "term": "prev",
+      "scale": 4.5,
+      "evidence": {
+        "quote": "장학금 지급개시 직전학기에도 평균점수가 3.0 이상",
+        "source_field": "성적기준 상세내용"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "지도교수 추천 필요(학교장 직인 필요)",
+      "evidence": {
+        "quote": "지도교수 추천(학교장 직인 필요)",
+        "source_field": "추천필요여부 상세내용"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "가급적 해당학과에서 성적이 상위 10% 이내에 드는 학생 (우대 기준이며 석차 비율이라 표현 불가)",
+      "evidence": {
+        "quote": "가급적 해당학과에서 성적이 상위 10% 이내에 드는 학생",
+        "source_field": "성적기준 상세내용"
+      }
+    },
+    {
+      "text": "가정형편이 곤란한 학생 (소득 기준값이 없어 표현 불가)",
+      "evidence": {
+        "quote": "가정형편이 곤란한 학생",
+        "source_field": "소득기준 상세내용"
+      }
+    }
+  ]
+}

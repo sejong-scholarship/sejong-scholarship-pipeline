@@ -1,0 +1,153 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810789",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810789"
+  },
+  "notice_type": "application",
+  "name": "2022-2 국가장학금(Ⅰ,Ⅱ) 및 에델바이스Ⅱ 신청안내",
+  "organization": "학생지원과",
+  "category": "external_direct",
+  "apply_route": "institution",
+  "track_selection": "one_of",
+  "selection_note": "소득분위별 장학금액 기준 지급",
+  "target_term": {
+    "year": 2022,
+    "semester": 2
+  },
+  "documents": [
+    "가구원동의 서류"
+  ],
+  "schedule": [
+    {
+      "step": "온라인 신청",
+      "start": "2022-05-24",
+      "end": "2022-06-23T18:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "3) 신청기간 : 2022. 5. 24(화) 오전9시 ~ 6. 23(목) 오후6시",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "서류제출 및 가구원동의",
+      "end": "2022-06-27T18:00:00+09:00",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "4) 서류제출 및 가구원동의 기간 : 2022. 6. 27(월) 18시까지",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "name": "국가 Ⅰ 유형",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "기초 ‧ 차상위 | 3,500,000 원 ( 둘째 전액 )",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "※ 교내 / 외 및 타장학금은 등록금 범위내에서 중복수혜가능"
+          }
+        }
+      ]
+    },
+    {
+      "name": "국가 Ⅱ 유형",
+      "nature": "tuition",
+      "evidence": {
+        "quote": "1 분위 | 2,600,000 원 | 2,600,000 원",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "variable"
+      },
+      "duplicate_rules": [
+        {
+          "type": "tuition_cap_difference",
+          "evidence": {
+            "quote": "※ 교내 / 외 및 타장학금은 등록금 범위내에서 중복수혜가능"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "completed_semesters",
+      "min": 0,
+      "evidence": {
+        "quote": "- 신입생, 편입생, 재입학생, 복학예정자, 재학생 (재학생은 반드시 1차 신청, 2차 신청시 탈락)"
+      }
+    },
+    {
+      "type": "credits",
+      "min": 6,
+      "scope": "all",
+      "term": "prev",
+      "evidence": {
+        "quote": "직전학기 6학점 이상 취득하고, 백분위 성적 80점 이상 취득"
+      }
+    },
+    {
+      "type": "percentile_score",
+      "min": 80,
+      "term": "prev",
+      "evidence": {
+        "quote": "백분위 성적 80점 이상 취득"
+      }
+    }
+  ],
+  "self_checks": [
+    {
+      "text": "재학예정인 학생(대학원생, 글로벌지식교육원 제외)",
+      "evidence": {
+        "quote": "재학예정인 학생(대학원생, 글로벌지식교육원 제외)"
+      }
+    }
+  ],
+  "unparsed": [
+    {
+      "text": "신입생·편입생·재입학생·복학예정자·장애인학생은 성적 기준 미적용 (재학생 성적 기준과 다름)",
+      "evidence": {
+        "quote": "②신/편입생, 재입학생 및 장애인학생 : 성적 기준 미적용"
+      }
+    },
+    {
+      "text": "기초/차상위 학생은 백분위 성적 70점 이상이면 됨 (재학생 성적 기준과 다름)",
+      "evidence": {
+        "quote": "①기초/차상위 : 백분위 성적 70점 이상 취득"
+      }
+    },
+    {
+      "text": "소득분위 1~3분위 학생은 직전학기 성적 70~80점 미만이어도 최대지원횟수 내 2회까지 경고 후 수혜 가능 (C학점 경고제)",
+      "evidence": {
+        "quote": "③C학점 경고제 : 소득분위 1~3분위인자에 한하여 직전학기 성적이 70~80점미만인 경우도"
+      }
+    },
+    {
+      "text": "소득분위 기준(소득구간 심사) 및 소득재산 조사 적용 여부",
+      "evidence": {
+        "quote": "• 소득구간 심사 (첨부 매뉴얼 참조요망)"
+      }
+    },
+    {
+      "text": "초과학기 등록예정자는 국가Ⅰ·Ⅱ유형 수혜 가능 (에델바이스Ⅱ 수혜 불가)",
+      "evidence": {
+        "quote": "- 초과학기 등록예정자 국가Ⅰ,Ⅱ유형 수혜 가능 (단, 에델바이스Ⅱ는 수혜불가)"
+      }
+    },
+    {
+      "text": "유형 (원문 근거 검증 실패, 확인 필요): {\"name\": \"에델바이스Ⅱ\", \"nature\": \"tuition\", \"amount\": {\"kind\": \"tuition_full\"}, \"duplicate_rules\": [{\"type\": \"tuition_cap_difference\", \"evidence\": {\"quote\": \"※ 교내 / 외 및 타장학금은 등록금 범위내에서 중복수혜가능\"}}]}",
+      "evidence": null
+    }
+  ]
+}

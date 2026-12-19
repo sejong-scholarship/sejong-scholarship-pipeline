@@ -1,0 +1,110 @@
+{
+  "schema_version": "1",
+  "source": {
+    "type": "sejong_board",
+    "source_id": "810826",
+    "url": "https://www.sejong.ac.kr/kor/intro/notice7.do?mode=view&articleNo=810826"
+  },
+  "notice_type": "application",
+  "name": "2023 푸른등대 삼성기부장학금 신규장학생 선발",
+  "organization": "학생지원과",
+  "category": "external_recommended",
+  "apply_route": "both",
+  "track_selection": "single",
+  "selection_note": "지원자수가 많을 경우 - 소득분위 , 직전학기 성적 , 자기소개서 심사",
+  "target_term": {
+    "year": 2023,
+    "semester": 1
+  },
+  "documents": [
+    "사회적 배려계층 증빙서류 (유형별 택 1)",
+    "자기소개서",
+    "성적증명서 1부"
+  ],
+  "schedule": [
+    {
+      "step": "학생신청(증빙서류 제출)",
+      "end": "2023-04-21T15:00:00+09:00",
+      "is_deadline": true,
+      "evidence": {
+        "quote": "2023. 4. 21(금) 오후 3시까지 학생지원과(집현관 104호) 제출 기한엄수",
+        "source_field": "body"
+      }
+    },
+    {
+      "step": "학생 한국장학재단 온라인 신청",
+      "end": "2023-04-24",
+      "is_deadline": false,
+      "evidence": {
+        "quote": "2023. 4. 24(월)일까지 기한엄수",
+        "source_field": "body"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "nature": "living",
+      "evidence": {
+        "quote": "학기 당 150 만원 ( 생활비 무상보조 )",
+        "source_field": "body"
+      },
+      "amount": {
+        "kind": "fixed_krw",
+        "value": 1500000
+      },
+      "duplicate_rules": []
+    }
+  ],
+  "conditions": [
+    {
+      "type": "enrollment",
+      "statuses": [
+        "enrolled"
+      ],
+      "evidence": {
+        "quote": "정규 잔여학기가 2개 학기 이상 남아있는 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "type": "income",
+      "basis": "kosaf_bracket",
+      "max": 3,
+      "evidence": {
+        "quote": "소득구간 0~3 구간 인 자",
+        "source_field": "body"
+      }
+    }
+  ],
+  "self_checks": [],
+  "unparsed": [
+    {
+      "text": "사회적 배려가 필요한 자 (장애인 가정, 새터민 가정, 가정외보호 시설 출신, 학생가장·조손가정, 기초생활수급자·차상위계층, 한부모 가족, 다문화 가정, 주거비 지원 필요자 등 제출서류 유형 중 해당)",
+      "evidence": {
+        "quote": "사회적 배려가 필요한 자",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "정규 잔여학기 2개 학기 이상 남아있어야 함 (잔여학기 수 조건은 표현 불가)",
+      "evidence": {
+        "quote": "정규 잔여학기가 2개 학기 이상 남아있는 재학생",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "학기초과자는 신청 불가",
+      "evidence": {
+        "quote": "학기초과자 신청불가",
+        "source_field": "body"
+      }
+    },
+    {
+      "text": "푸른등대 기부장학금 수혜자는 제외",
+      "evidence": {
+        "quote": "푸른등대 기부장학금 수혜자",
+        "source_field": "body"
+      }
+    }
+  ]
+}
