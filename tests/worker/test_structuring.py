@@ -122,12 +122,15 @@ def test_approved_sync_run_with_mock_produces_result(conn, tmp_path):
     assert result["cancelled"] is False and result["batchId"] is None
     assert result["usage"]["input"] > 0 and result["costUsd"] == 0
     assert row["progress"]["processed"] == 3 and row["progress"]["total"] == 3
-    # mock 결과는 게시하지 않는다 (model='mock', status structured)
+    # mock 결과는 DB에 쓰지 않는다 (집계·로그만)
     statuses = {r[0] for r in conn.execute(
         "SELECT status::text FROM notices WHERE id = ANY(%s::uuid[])", (ids,)).fetchall()}
-    assert statuses == {"structured"}
+    assert statuses == {"collected"}
+    assert conn.execute("SELECT count(*) FROM scholarship_records").fetchone()[0] == 0
+    assert conn.execute("SELECT count(*) FROM notices WHERE current_record_id IS NOT NULL"
+                        ).fetchone()[0] == 0
     msgs = messages(conn, run_id)
-    assert sum(m.startswith("[structured] sejong_board/sejong_board-") for m in msgs) == 3
+    assert sum(m.startswith("[mock] sejong_board/sejong_board-") for m in msgs) == 3
     assert msgs[-1].startswith("끝: 게시 0")
     seqs = [r[0] for r in run_log_rows(conn, "structuring", run_id)]
     assert seqs == list(range(1, len(seqs) + 1))  # 계산 때 쓴 줄에 이어 쓴다
@@ -214,7 +217,7 @@ def test_sync_cancel_between_notices_keeps_processed(conn, tmp_path):
     assert row["status"] == "cancelled" and row["result"]["cancelled"] is True
     assert client.calls == 1 and row["result"]["counts"]["structured"] == 1
     assert conn.execute("SELECT count(*) FROM notices WHERE status = 'structured'"
-                        ).fetchone()[0] == 1
+                        ).fetchone()[0] == 0
 
 
 class FakeBatchClient(MockClient):

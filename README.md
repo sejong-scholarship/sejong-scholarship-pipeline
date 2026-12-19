@@ -101,7 +101,7 @@ uv run python -m sejong_pipeline.worker --poll 10 --data-dir data/raw
 2. 관리자가 예상·최악 비용을 보고 승인 → `queued`: 워커가 가져가 **다시 계산**한다. 최악 비용이 승인값의 1.1배나 상한을 넘으면 `failed`. 아니면 일반 호출 또는 배치로 실행하고 공고마다 로그 한 줄, 진행·heartbeat(10초마다)를 쓴다.
 3. 일반 호출은 공고 사이마다 취소를 확인한다. 배치는 제출 뒤 취소하지 않는다. heartbeat가 5분 넘게 없으면 다음 워커가 `failed`("worker lost")로 정리한다.
 
-로그는 `run_logs`(수집·구조화 공용, 줄당 500자·실행당 5,000줄, 비밀값은 가림). 환경변수: `ANTHROPIC_API_KEY`(출력하지 않음, 없고 `LLM_MOCK`도 아니면 승인 불가), `LLM_MOCK`, `STRUCTURING_MAX_COST_USD`(기본 2.0). usage·배치 상태는 `--structuring-data-dir`(기본 `data`, 구조화 CLI와 같은 폴더)에 쌓는다. 실제 API 비용이 드니 켜고 승인하는 것은 사람이 한다.
+로그는 `run_logs`(수집·구조화 공용, 줄당 500자·실행당 5,000줄, 비밀값은 가림). 환경변수: `ANTHROPIC_API_KEY`(출력하지 않음, 없고 `LLM_MOCK`도 아니면 승인 불가), `LLM_MOCK`, `STRUCTURING_MAX_COST_USD`(기본 2.0). usage·배치 상태는 `--structuring-data-dir`(기본 `data`, 구조화 CLI와 같은 폴더)에 쌓는다. `LLM_MOCK`이면 결과를 DB에 쓰지 않고 집계(`result.counts.structured`, `mock=true`)와 로그(`[mock] …`)만 남긴다. 실제 API 비용이 드니 켜고 승인하는 것은 사람이 한다.
 
 워커·DB 저장소 테스트는 로컬 PostgreSQL에 임시 DB(`sejong_scholarship_worker_test_<랜덤>`)를 만들어 `tests/sql/collection_runs.sql`·`notices.sql`·`structuring_runs.sql`(BE 마이그레이션 사본)을 적용하고 끝나면 그 DB만 지운다.
 접속은 `WORKER_TEST_ADMIN_URL`(기본 `dbname=postgres`, 로컬 소켓). PostgreSQL이 없으면 로컬에서는 건너뛰고, CI에서는 실패한다.

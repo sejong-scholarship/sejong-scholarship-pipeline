@@ -14,7 +14,7 @@
   - 수집기 테스트는 `tests/fixtures/sejong_board/`의 최소 HTML과 `httpx.MockTransport`만 쓴다. 실제 네트워크 요청은 conftest가 막는다.
   - 첨부 스위치(`SEJONG_ATTACHMENTS_ENABLED`, `--attachments`)는 학교 허가 전 운영 금지, 로컬 개발은 지도교수 승인 범위. 첨부 요청은 세종대 호스트만.
   - 수집 워커(`python -m sejong_pipeline.worker`, ADR-010)도 세종대에 요청하므로 **사람이 켠다.** 에이전트는 실제 세종대 대상(`sejong_board` 요청이 있는 DB)으로 실행하지 않는다 (`--help`만 가능). 워커 테스트는 가짜 출처(`tests/worker/conftest.py`)와 임시 DB(`sejong_scholarship_worker_test_<랜덤>`, 끝나면 그 DB만 지움)로만.
-  - 워커·DB 저장소는 DDL을 실행하지 않는다 (ADR-004). 테스트용 DDL 사본 `tests/sql/collection_runs.sql`·`tests/sql/notices.sql`·`tests/sql/structuring_runs.sql`(계약 ADR-012 기준, BE 마이그레이션 push 뒤 대조 필요)은 BE `prisma/migrations`가 바뀌면 같이 고친다 (`notices.sql`은 BE 마이그레이션이 push되기 전 docs `tech/erd/tables.md` 계약 기준으로 썼다 — 대조 필요). SQL은 파라미터 바인딩만.
+  - 워커·DB 저장소는 DDL을 실행하지 않는다 (ADR-004). 테스트용 DDL 사본 `tests/sql/collection_runs.sql`·`tests/sql/notices.sql`·`tests/sql/structuring_runs.sql`은 BE `prisma/migrations`가 바뀌면 같이 고친다 (`notices.sql`은 BE 마이그레이션이 push되기 전 docs `tech/erd/tables.md` 계약 기준으로 썼다 — 대조 필요). SQL은 파라미터 바인딩만.
   - 저장소: `--store db`(기본, `notices` upsert — `store_db.py`)·`--store file`. CLI·워커 테스트가 개발 DB에 쓰지 않게 테스트는 `DATABASE_URL`을 비우고 임시 DB만 쓴다. 파일 → DB 이전은 `collect import-files --from <폴더>` (사람이 개발 DB에).
   - `kosaf_api`(한국장학재단 API, 세종대 아님): 에이전트도 `--dry-run`으로 확인 가능(개발 DB에는 쓰지 않는다). 인증키 `DATA_GO_KR_SERVICE_KEY`는 로그·예외·출력·커밋에 절대 넣지 않는다 (헤더로만 보내고 `mask_secret`). 요청 간격 호스트당 0.5초 이상.
   - `.env`는 읽거나 출력하지 않는다 (공공데이터포털 키 등). 키 이름은 `.env.example`에.

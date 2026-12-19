@@ -28,7 +28,6 @@ from dataclasses import dataclass
 import psycopg
 
 from sejong_pipeline.collect import env_flag
-from sejong_pipeline.structure.__main__ import MOCK_MODEL
 from sejong_pipeline.structuring import MODEL, db, runner
 from sejong_pipeline.structuring.cost import HIGH_TIER_PROMPT_TOKENS, estimate_run, split_oversized
 from sejong_pipeline.structuring.mock import MockClient
@@ -350,10 +349,14 @@ class StructuringWorker:
                         "CLI --resume으로 먼저 수거하세요")
 
         def handle(notice: Notice, outcome: Outcome) -> str:
-            status = db.apply_outcome(self.conn, notice, outcome, MOCK_MODEL if mock else MODEL,
-                                      publish=not mock)
-            label = f"failed:{outcome.reason}" if status == "failed" and outcome.reason else status
-            log.info(f"[{label}] {notice.source}/{notice.source_id} {notice.title[:60]}")
+            if mock:  # mock 결과는 DB에 쓰지 않는다 (집계·로그만) — 개발 DB 공고가 structured로 바뀌면 실제 구조화 대상에서 빠진다
+                status = "structured" if outcome.ok else "failed"
+                log.info(f"[mock] {notice.source}/{notice.source_id} {notice.title[:60]}")
+            else:
+                status = db.apply_outcome(self.conn, notice, outcome, MODEL, publish=True)
+                label = (f"failed:{outcome.reason}" if status == "failed" and outcome.reason
+                         else status)
+                log.info(f"[{label}] {notice.source}/{notice.source_id} {notice.title[:60]}")
             state.processed += 1
             state.report()
             return status
