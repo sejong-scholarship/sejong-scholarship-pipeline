@@ -392,6 +392,7 @@ ALL_FIELDS = frozenset(
     _validator("eligibility").schema["$defs"]["DepartmentCondition"]["properties"]["fields"]
     ["items"]["enum"])
 _SCHEDULE_MISSING = "일정 정보 없음 — 원문 확인"
+_TRACKS_MISSING = "장학 유형·금액 정보 없음 — 원문 확인"
 KST = ZoneInfo("Asia/Seoul")
 
 
@@ -438,12 +439,13 @@ def normalize_schedule_start(doc: dict) -> list[str]:
     return moved
 
 
-def fill_missing_required(doc: dict, notice: Notice) -> list[str]:
+def fill_missing_required(doc: dict, notice: Notice, *, model_gave_no_tracks: bool = False) -> list[str]:
     """신청 공고인데 필수 값이 비었을 때 스키마가 허용하는 값으로 채운다 (무효 대신 확인 필요 표시).
     - `apply_route` 누락: 스키마에 "모름" 값이 없다. 한국장학재단 → `institution`, 교내(`internal`) → `school`,
       그 밖에는 추측하지 않고 그대로 둔다 (검증 실패).
     - `schedule`이 비었을 때(한국장학재단 아님; 모델이 빈 배열로 냈거나 근거 검증에서 다 탈락): 제목을 근거로 한
       날짜 없는 단계 하나 + `unparsed` 메모. 근거 없는 날짜는 만들지 않는다.
+    - 모델이 `tracks`를 비워 냈을 때(`model_gave_no_tracks`): 제목을 근거로 금액·성격 `unknown`인 유형 하나 + `unparsed` 메모.
     - `self_checks`·`documents` 누락 → `[]`."""
     moved: list[str] = []
     for key in ("self_checks", "documents"):  # 필수 배열이 아예 없으면 빈 배열 (모델이 빈 값을 생략한 경우)
@@ -456,6 +458,13 @@ def fill_missing_required(doc: dict, notice: Notice) -> list[str]:
             doc["apply_route"] = "institution"
         elif doc.get("category") == "internal":
             doc["apply_route"] = "school"
+    if model_gave_no_tracks and not doc.get("tracks"):
+        # 신청 공고는 유형 1개 이상 필수. 모델이 유형을 아예 비워 냈을 때만 "모름" 자리표시 + 메모.
+        # 근거 검사에서 금액이 어긋나 빠진 경우는 채우지 않는다 (지어낸 금액 → 레코드 무효로 확인 필요)
+        doc["tracks"] = [{"amount": {"kind": "unknown"}, "nature": "unknown", "duplicate_rules": [],
+                          "evidence": {"quote": notice.title, "source_field": "제목"}}]
+        doc.setdefault("unparsed", []).append({"text": _TRACKS_MISSING, "evidence": None})
+        moved.append("유형:없음")
     if notice.source != "kosaf_api" and not doc.get("schedule"):
         doc["schedule"] = [{"step": "모집", "is_deadline": False,
                             "evidence": {"quote": notice.title, "source_field": "제목"}}]
@@ -485,10 +494,11 @@ def process(notice: Notice, result: LlmResult, haystack: str) -> Outcome:
         doc = flat_to_record(doc, source)
     except (TypeError, AttributeError, KeyError, ValueError) as e:
         return Outcome(False, reason=REASON_INVALID, detail=f"평평한 출력 변환 실패: {e}"[:500])
+    model_gave_no_tracks = not doc.get("tracks")
     start_fixed = [*normalize_schedule_start(doc), *unwrap_single_group_any_of(doc)]
     doc, moved, total, failed = sanitize(doc, haystack)
     moved = [*start_fixed, *moved, *drop_all_field_departments(doc),
-             *fill_missing_required(doc, notice)]
+             *fill_missing_required(doc, notice, model_gave_no_tracks=model_gave_no_tracks)]
     if notice.source == "kosaf_api" and doc.get("notice_type") == "application":
         moved = [*moved, *apply_kosaf_schedule(doc, notice)]
     doc, moved = _fix_by_schema(doc, moved)

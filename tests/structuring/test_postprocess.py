@@ -114,7 +114,7 @@ def test_schema_violation_in_one_condition_moves_only_it():
 def test_invalid_whole_record_is_invalid_output():
     n = sample_notice()
     rec = build_record(n)
-    del rec["tracks"]
+    rec["category"] = "없는 값"
     out = run(n, rec)
     assert not out.ok and out.reason == "invalid_output"
     for bad in ("", "{not json", "[1,2]"):
@@ -388,3 +388,15 @@ def test_two_group_any_of_is_kept():
     rec["conditions"] = [{"any_of": [[gpa], [grade]], "evidence": {"quote": "2학년 재학생으로 직전학기"}}]
     out = run(n, rec)
     assert out.ok and len(out.record["conditions"]) == 1 and "any_of" in out.record["conditions"][0]
+
+
+def test_empty_tracks_get_unknown_placeholder_and_memo():
+    n = sample_notice()
+    out = run(n, text=_flat_text(n, lambda f: f.update(tracks=[])))
+    assert out.ok, out.detail
+    assert out.record["tracks"] == [{"amount": {"kind": "unknown"}, "nature": "unknown",
+                                     "duplicate_rules": [],
+                                     "evidence": {"quote": n.title, "source_field": "제목"}}]
+    assert any("유형·금액 정보 없음" in u["text"] for u in out.record["unparsed"])
+    assert "유형:없음" in out.moved
+    assert validate("eligibility", out.record) == []
