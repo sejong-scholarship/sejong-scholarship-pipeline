@@ -355,12 +355,15 @@ class StructuringWorker:
         def handle(notice: Notice, outcome: Outcome) -> str:
             if mock:  # mock 결과는 DB에 쓰지 않는다 (집계·로그만) — 개발 DB 공고가 structured로 바뀌면 실제 구조화 대상에서 빠진다
                 status = "structured" if outcome.ok else "failed"
-                log.info(f"[mock] {notice.source}/{notice.source_id} {notice.title[:60]}")
+                (log.info if outcome.ok else log.warning)(
+                    f"[mock] {notice.source}/{notice.source_id} {notice.title[:60]}")
             else:
                 status = db.apply_outcome(self.conn, notice, outcome, MODEL, publish=True)
                 label = (f"failed:{outcome.reason}" if status == "failed" and outcome.reason
                          else status)
-                log.info(f"[{label}] {notice.source}/{notice.source_id} {notice.title[:60]}")
+                # 실패는 warn으로 남겨 화면에서 색으로 구분되게 한다
+                (log.warning if status == "failed" else log.info)(
+                    f"[{label}] {notice.source}/{notice.source_id} {notice.title[:60]}")
             state.processed += 1
             state.report()
             return status
@@ -371,7 +374,7 @@ class StructuringWorker:
             return self._run_batch(run, notices, client, handle, state, log, state_dir,
                                    usage_path, fail)
         summary = runner.run_sync(notices, client, handle, mock=mock, usage_path=usage_path,
-                                  progress=lambda m: log.info(m) if "API 오류" in m else None,
+                                  progress=lambda m: log.warning(m) if "API 오류" in m else None,
                                   should_stop=state.should_stop)
         return self._finish(run, summary, state, log, fail)
 

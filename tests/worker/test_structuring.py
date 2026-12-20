@@ -214,6 +214,24 @@ def test_real_estimate_is_not_run_in_mock(conn, tmp_path):
     assert row["status"] == "failed" and row["error"] == MSG_MOCK_CHANGED
 
 
+def test_failed_notices_are_logged_as_warn(conn, tmp_path):
+    """실패 공고 줄은 warn — 관리자 화면에서 색으로 구분된다. 게시된 공고는 info."""
+    add_notice(conn, 1)
+    bad_id = add_notice(conn, 2)
+    run_id = add_structuring_run(conn, status="queued", options={"limit": 5},
+                                 estimate={"worstCostUsd": 1.0, "mock": False, "allowed": True})
+    w = make_worker(conn, tmp_path, env={"ANTHROPIC_API_KEY": "sk-ant-fake-key-123456"},
+                    client_factory=lambda env, d: MockClient({bad_id: "truncated"}))
+    assert w.step() is True
+    assert get_structuring_run(conn, run_id)["status"] == "succeeded"
+    rows = run_log_rows(conn, "structuring", run_id)
+    failed = [r for r in rows if r[2].startswith("[failed")]
+    others = [r for r in rows if r[2].startswith("[") and not r[2].startswith("[failed")]
+    assert len(failed) == 1 and failed[0][1] == "warn"
+    assert failed[0][2].startswith("[failed:truncated] sejong_board/sejong_board-2")
+    assert others and all(r[1] == "info" for r in others)
+
+
 # ---------- BE 취소와 워커 claim이 겹칠 때 (BE는 조건부 UPDATE로 queued → cancelled) ----------
 
 BE_CANCEL = ("UPDATE structuring_runs SET status = 'cancelled', finished_at = now() "
