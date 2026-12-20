@@ -7,6 +7,8 @@
   진행이 없어도 15초마다 (계약: 최소 30초마다).
 - 취소: `should_cancel`이 불릴 때 `cancel_requested`를 최대 1초에 한 번 조회. 워커 종료(Ctrl+C)도
   같은 경로로 멈춘다.
+- 로그: `log`(`RunLogWriter`)가 있으면 수집기 이벤트를 CLI가 콘솔에 찍는 문구 그대로 `run_logs`에도 쓴다
+  (시작 줄 여러 줄·`[new] …`·경고·오류·끝 줄).
 - 끝: `succeeded`·`failed`·`cancelled`, `finished_at`, `result`(RunResult, snake_case 키), 실패 시
   `error` 한 줄.
 """
@@ -34,6 +36,7 @@ from sejong_pipeline.collect import (
 from sejong_pipeline.sources.kosaf_api import KEY_ENV
 from sejong_pipeline.store import NoticeStore
 from sejong_pipeline.worker.db import Run, finish_run, read_cancel, write_progress
+from sejong_pipeline.worker.logs import RunLogWriter
 
 PROGRESS_MIN_INTERVAL = 2.0
 HEARTBEAT_INTERVAL = 15.0
@@ -157,6 +160,21 @@ class RunReporter:
         return self.cancel_seen
 
 
+def log_event(log: RunLogWriter, event: ProgressEvent) -> None:
+    """수집기 이벤트 → 로그 줄. 문구와 접두어는 수집 CLI(`_print_event`)와 같다."""
+    if event.kind == "finish":
+        log.write("info", "결과: " + event.message, final=True)
+    elif event.kind == "start":
+        for line in event.message.splitlines():
+            log.info(line)
+    elif event.kind == "warning":
+        log.warning("경고: " + event.message)
+    elif event.kind == "error":
+        log.error("오류: " + event.message)
+    else:
+        log.info(event.message)
+
+
 def result_json(result: RunResult) -> dict:
     d = result.to_dict()
     return {k: d[k] for k in RESULT_KEYS}
@@ -176,7 +194,8 @@ def execute_run(conn: psycopg.Connection, run: Run, *, worker_id: str,
                 clock: Clock = time.monotonic, stop_requested: Callable[[], bool] | None = None,
                 on_tick: Callable[[], None] | None = None,
                 store: NoticeStore | None = None,
-                collect: Callable[..., RunResult] = run_collection) -> str:
+                collect: Callable[..., RunResult] = run_collection,
+                log: RunLogWriter | None = None) -> str:
     """실행 1건을 끝까지 돌리고 최종 상태를 돌려준다. KeyboardInterrupt는 기록 후 다시 올린다."""
     env = os.environ if env is None else env
     stop = stop_requested or (lambda: False)
@@ -186,6 +205,8 @@ def execute_run(conn: psycopg.Connection, run: Run, *, worker_id: str,
         return stop() or reporter.should_cancel()
 
     def finish(status: str, result: dict | None, error: str | None) -> str:
+        if log is not None and error is not None and result is None:
+            log.write("error", f"오류: {error}", final=True)
         finish_run(conn, run.id, worker_id=worker_id, status=status, result=result,
                    error=error, progress=reporter.progress)
         return status
@@ -200,7 +221,12 @@ def execute_run(conn: psycopg.Connection, run: Run, *, worker_id: str,
         return finish("failed", None, one_line(f"옵션 오류: {e}"))
 
     try:
-        result = collect(key, options, progress=reporter.on_event)
+        def on_event(event: ProgressEvent) -> None:
+            reporter.on_event(event)
+            if log is not None:
+                log_event(log, event)
+
+        result = collect(key, options, progress=on_event)
     except KeyboardInterrupt:
         finish("cancelled", None, KILLED_BY_WORKER)
         raise

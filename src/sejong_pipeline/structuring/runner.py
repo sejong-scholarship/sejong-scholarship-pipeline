@@ -62,11 +62,14 @@ def _finish(summary: Summary, notice: Notice, result: LlmResult, handle: Handle,
 
 
 def run_sync(notices: list[Notice], client, handle: Handle, *, mock: bool,
-             usage_path: pathlib.Path | None, progress: Callable[[str], None] = lambda s: None
-             ) -> Summary:
+             usage_path: pathlib.Path | None, progress: Callable[[str], None] = lambda s: None,
+             should_stop: Callable[[], bool] | None = None) -> Summary:
+    """`should_stop`(관리자 화면 워커용)이 참이면 다음 공고를 시작하기 전에 멈춘다 (그때까지 분은 저장됨)."""
     summary = Summary()
     consecutive = 0
     for i, notice in enumerate(notices, 1):
+        if should_stop is not None and should_stop():
+            break
         try:
             result = client.structure(notice)
         except Exception as e:  # noqa: BLE001  SDK 오류 (인증·한도·네트워크 …) — 공고 상태는 건드리지 않는다
