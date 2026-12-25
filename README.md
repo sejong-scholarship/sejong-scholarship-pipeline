@@ -67,6 +67,19 @@ uv run python -m sejong_pipeline.collect kosaf-api             # DB notices에 u
 학교(학생지원과·전산정보처) 서면 허가 전에는 운영 환경에서 켜지 않는다. 로컬 개발에서는 지도교수 승인 범위에서만 켠다.
 켜도 신청 공고의 PDF만 받으며(크기 상한 20MB, `%PDF-` 확인), HWP/HWPX는 `unsupported`로 남긴다.
 
+## 드림스폰 — 새 장학금 후보 (`dreamspon`, 기본 꺼짐)
+
+모집 중인 글의 **제목·운영기관·신청기간·원문 공고 링크만** `data/raw/dreamspon/`에 저장한다. 요약 본문·이미지·첨부는 저장하지 않고,
+DB에도 쓰지 않는다. 관리자가 원문 공고를 보고 수동 등록한다. 요청 간격 10초, 목록 최대 5페이지. robots.txt는 장학 목록·상세를 허용한다(2026-12-25 확인).
+이용약관은 공개 페이지에서 찾지 못했다 — 업체가 중단을 요청하거나 차단하면 스위치를 끈다.
+
+```bash
+DREAMSPON_ENABLED=true uv run python -m sejong_pipeline.collect dreamspon --dry-run    # 목록만
+DREAMSPON_ENABLED=true uv run python -m sejong_pipeline.collect dreamspon --only-new   # 새 후보 저장
+```
+
+끄기: `.env`의 `DREAMSPON_ENABLED=false`(또는 줄 삭제). 꺼져 있으면 요청을 한 건도 보내지 않는다.
+
 ## 수집 워커 (관리자 화면 버튼 · 자동 실행)
 
 관리자 화면의 "수집 실행" 버튼(BE `POST /admin/collection-runs`)과 자동 실행 시각(`collection_schedules`)은 DB `collection_runs`에 **요청만 넣는다.**

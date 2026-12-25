@@ -4,6 +4,7 @@
     uv run python -m sejong_pipeline.collect sejong-board --max-pages 1 --only-new   # 증분
     uv run python -m sejong_pipeline.collect sejong-board --max-pages 1 --dry-run    # 목록만
     uv run python -m sejong_pipeline.collect kosaf-api --dry-run                     # 한국장학재단 API
+    uv run python -m sejong_pipeline.collect dreamspon --dry-run                     # 후보 찾기 (기본 꺼짐)
     uv run python -m sejong_pipeline.collect import-files --from data/raw/sejong_board
 
 저장소: `--store db`(기본, `DATABASE_URL`의 `notices`) 또는 `--store file`(`data/raw`). `DATABASE_URL`이
@@ -151,9 +152,17 @@ def main(argv: list[str] | None = None) -> int:
     # 인증키는 .env에서 그 한 줄만 읽어 옵션으로 넘긴다 (os.environ에 넣지 않고 출력도 안 한다)
     service_key = os.environ.get(KEY_ENV) or read_env_value(args.env_file, KEY_ENV) or None
 
+    spec = SOURCES[args.source]
+    source_enabled = None
+    if spec.enabled_env is not None:
+        source_enabled = env_flag(os.environ.get(spec.enabled_env)
+                                  or read_env_value(args.env_file, spec.enabled_env))
+    if spec.file_only and args.store == "db":
+        p.error(f"{args.source}은 파일로만 저장한다 (--store file)")
+
     store = None
     conn = None
-    if not args.dry_run and args.store != "file":
+    if not args.dry_run and args.store != "file" and not spec.file_only:
         try:
             conn, where = open_db(args.env_file)
         except (psycopg.Error, DbNotReady) as e:
@@ -176,6 +185,7 @@ def main(argv: list[str] | None = None) -> int:
             since=args.since, max_pages=args.max_pages, dry_run=args.dry_run,
             only_new=args.only_new, attachments_enabled=attachments, should_cancel=cancel,
             data_dir=args.data_dir, store=store, service_key=service_key,
+            source_enabled=source_enabled,
         ), progress=_print_event)
     finally:
         signal.signal(signal.SIGINT, previous)

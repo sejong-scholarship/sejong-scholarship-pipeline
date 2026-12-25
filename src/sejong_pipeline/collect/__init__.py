@@ -32,6 +32,7 @@ from sejong_pipeline.http_client import (
     RetryableStatusError,
     RobotsDisallowed,
 )
+from sejong_pipeline.sources import dreamspon
 from sejong_pipeline.sources.base import Source, SourceError
 from sejong_pipeline.sources.kosaf_api import (
     BASE_URL as KOSAF_BASE_URL,
@@ -82,6 +83,7 @@ class CollectOptions:
     client: PoliteClient | None = None  # 테스트용 주입. 없으면 make_client()
     store: NoticeStore | None = None  # 없으면 FileNoticeStore(data_dir)
     service_key: str | None = None  # 인증키가 필요한 출처용. 없으면 환경변수 (os.environ은 바꾸지 않는다)
+    source_enabled: bool | None = None  # 스위치가 있는 출처용. None이면 환경변수 `spec.enabled_env`
 
 
 @dataclass
@@ -123,6 +125,8 @@ class SourceSpec:
     min_interval: float | None = None  # None이면 PoliteClient 기본(세종대 10초)
     attachments: bool = True  # 첨부파일을 받는 출처인가 (API 출처는 아니다)
     needs_key: bool = False  # `build`가 세 번째 인자로 인증키(`CollectOptions.service_key`)를 받는다
+    enabled_env: str | None = None  # 있으면 이 환경변수가 true일 때만 요청한다 (기본 꺼짐)
+    file_only: bool = False  # 후보 확인용 출처 — DB notices에 쓰지 않는다
 
 
 def _build_sejong_board(client: PoliteClient, attachments_enabled: bool) -> Source:
@@ -140,6 +144,11 @@ SOURCES: dict[str, SourceSpec] = {
     "kosaf-api": SourceSpec("한국장학재단 학자금지원정보 API", KOSAF_BASE_URL, _build_kosaf_api,
                             hosts=KOSAF_HOSTS, min_interval=KOSAF_MIN_INTERVAL, attachments=False,
                             needs_key=True),
+    "dreamspon": SourceSpec("드림스폰 (새 장학금 후보)", dreamspon.BASE_URL,
+                            lambda client, attachments: dreamspon.DreamsponSource(client),
+                            hosts=frozenset({dreamspon.HOST}),
+                            min_interval=dreamspon.MIN_INTERVAL, attachments=False,
+                            enabled_env=dreamspon.ENABLED_ENV, file_only=True),
 }
 
 
@@ -156,6 +165,17 @@ def make_client_for(options: CollectOptions, spec: SourceSpec) -> PoliteClient:
     return PoliteClient(allowed_hosts=set(spec.hosts), min_intervals=dict.fromkeys(
         spec.hosts, spec.min_interval), default_interval=spec.min_interval,
         request_log=pathlib.Path(options.data_dir) / "requests.log")
+
+
+def _check_allowed(spec: SourceSpec, options: CollectOptions) -> None:
+    if spec.enabled_env is not None:
+        enabled = (options.source_enabled if options.source_enabled is not None
+                   else env_flag(os.environ.get(spec.enabled_env)))
+        if not enabled:
+            raise SourceError(f"{spec.label} 수집이 꺼져 있다 — 켜려면 {spec.enabled_env}=true")
+    if spec.file_only and options.store is not None \
+            and not isinstance(options.store, FileNoticeStore):
+        raise SourceError(f"{spec.label}은 파일로만 저장한다 (--store file)")
 
 
 def estimate_message(*, max_pages: int | None, interval: float) -> str:
@@ -183,6 +203,7 @@ def run_collection(source: str, options: CollectOptions,
     client.should_cancel = options.should_cancel
     store = options.store or FileNoticeStore(pathlib.Path(options.data_dir))
     try:
+        _check_allowed(spec, options)
         src = (spec.build(client, attachments, options.service_key) if spec.needs_key
                else spec.build(client, attachments))
     except SourceError as e:  # 인증키 없음 등 — 이번 실행만 실패로 끝낸다
