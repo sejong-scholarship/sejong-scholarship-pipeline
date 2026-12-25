@@ -17,6 +17,7 @@
   - 워커·DB 저장소는 DDL을 실행하지 않는다 (ADR-004). 테스트용 DDL 사본 `tests/sql/collection_runs.sql`·`tests/sql/notices.sql`·`tests/sql/structuring_runs.sql`은 BE `prisma/migrations`가 바뀌면 같이 고친다 (`notices.sql`은 BE 마이그레이션이 push되기 전 docs `tech/erd/tables.md` 계약 기준으로 썼다 — 대조 필요). SQL은 파라미터 바인딩만.
   - 저장소: `--store db`(기본, `notices` upsert — `store_db.py`)·`--store file`. CLI·워커 테스트가 개발 DB에 쓰지 않게 테스트는 `DATABASE_URL`을 비우고 임시 DB만 쓴다. 파일 → DB 이전은 `collect import-files --from <폴더>` (사람이 개발 DB에).
   - `kosaf_api`(한국장학재단 API, 세종대 아님): 에이전트도 `--dry-run`으로 확인 가능(개발 DB에는 쓰지 않는다). 인증키 `DATA_GO_KR_SERVICE_KEY`는 로그·예외·출력·커밋에 절대 넣지 않는다 (헤더로만 보내고 `mask_secret`). 요청 간격 호스트당 0.5초 이상.
+  - `dreamspon`(새 장학금 후보 찾기, `DREAMSPON_ENABLED` 기본 꺼짐): 제목·운영기관·신청기간·원문 링크만 **파일로** 저장한다. 요약 본문·이미지·첨부를 받거나 DB에 쓰게 바꾸지 않는다. 에이전트는 `--dry-run`만, 저장하는 실행은 사람이.
   - `.env`는 읽거나 출력하지 않는다 (공공데이터포털 키 등). 키 이름은 `.env.example`에.
 - LLM 호출은 공고당 1회. 테스트·CI는 `LLM_MOCK=true`로 외부 API를 부르지 않는다.
   - **에이전트는 실제 Anthropic API를 부르지 않는다.** 구조화 CLI(`python -m sejong_pipeline.structure`)·`eval run`은 항상 `LLM_MOCK=true`로만 실행 (`--help`·`--dry-run`은 가능). 실제 실행은 사람이 한다. `ANTHROPIC_API_KEY`가 든 `.env`는 읽지도 출력하지도 않는다. 명령·예상 비용은 README "공고 구조화".
